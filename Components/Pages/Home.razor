@@ -1,45 +1,32 @@
 
 @page "/";
-
+@inject AppDbContext Context
+@using Microsoft.EntityFrameworkCore
 
 <div class="card-grid">
-    <ListCard
-        ImageUrl="images/Logo.png"
-        Title="Summer Festival"
-        Date="September 15, 2026"
-        Location="Montreal, QC"
-        AvailableSpots="25"
-        DetailsUrl="/events/1" />
-
-    <ListCard
-        ImageUrl="images/Logo.png"
-        Title="Summer Festival"
-        Date="September 15, 2026"
-        Location="Montreal, QC"
-        AvailableSpots="25"
-        DetailsUrl="/events/1" />
-
-    <ListCard
-        ImageUrl="images/Logo.png"
-        Title="Summer Festival"
-        Date="September 15, 2026"
-        Location="Montreal, QC"
-        AvailableSpots="25"
-        DetailsUrl="/events/1" />
-
-    <ListCard
-        ImageUrl="images/Logo.png"
-        Title="Summer Festival"
-        Date="September 15, 2026"
-        Location="Montreal, QC"
-        AvailableSpots="25"
-        DetailsUrl="/events/1" />
-
-    <ListCard
-        ImageUrl="images/Logo.png"
-        Title="Summer Festival"
-        Date="September 15, 2026"
-        Location="Montreal, QC"
-        AvailableSpots="25"
-        DetailsUrl="/events/1" />
+    @if (enChargement){
+        <p>Chargement des activités...</p>
+    }
+    else{
+    @foreach (var a in activites){
+        <ListCard
+            ImageUrl="@a.ImageRef"
+            Title="@a.Titre"
+            Date="@a.DateHeure.ToString("MMMM d, yyyy")"
+            Location="@a.Lieu"
+            AvailableSpots=@a.CapaciteMax
+            DetailsUrl="@($"/activites/{a.Id}")" />
+        }
+    }
 </div>
+
+@code {
+    List<Activite> activites = new();
+    bool enChargement = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        activites = await Context.Activites.ToListAsync();
+        enChargement = false;
+    }
+}
