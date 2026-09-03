@@ -1,0 +1,112 @@
+@font-face {
+    font-family: 'tt_hoverBold';
+    src: url('/fonts/tt_hoves_pro/TT Hoves Pro Trial Bold.ttf');
+}
+
+@font-face {
+    font-family: 'tt_hoverRegular';
+    src: url('/fonts/tt_hoves_pro/TT Hoves Pro Trial Regular.ttf');
+}
+
+footer {
+    background-color: #0076d5;
+    padding: 40px 35px;
+}
+
+.footer-content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.footer-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-title {
+    font-family: 'tt_hoverBold', sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #f8f9fa;
+}
+
+.footer-text {
+    font-family: 'tt_hoverRegular', sans-serif;
+    color: #0b2341;
+    font-size: 18px;
+    margin-bottom: 6px;
+    text-decoration: none;
+}
+
+.footer-text-special {
+    font-family: 'tt_hoverRegular', sans-serif;
+    color: #0b2341;
+    font-size: 24px;
+    margin-bottom: 6px;
+    text-decoration: none;
+}
+
+.footer-text-special a {
+    color: #0b2341;
+    text-decoration: none;
+    font-size: 24px;
+}
+
+.footer-text:hover {
+    text-decoration: underline;
+}
+
+.footer-text-special a:hover {
+    text-decoration: underline;
+}
+
+.footer-logo img {
+    width: 120px;
+}
+
+.footer-socials {
+    display: flex;
+    gap: 12px;
+    align-self: flex-end;
+}
+
+.footer-socials img {
+    width: 50px;
+    height: 50px;
+    border-radius: 100%;
+    border: 1px solid #0b2341;
+}
+
+.copyright {
+    font-family: 'tt_hoverRegular', sans-serif;
+    margin-top: 50px;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    footer {
+        padding: 40px;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-logo {
+        width: 120px;
+        align-self: flex-end;
+    }
+
+    .footer-socials {
+        align-self: flex-start;
+        margin-top: 20px;
+    }
+
+    .copyright {
+        margin-top: 50px;
+    }
+}
