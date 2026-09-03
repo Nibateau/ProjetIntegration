@@ -37,7 +37,7 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 
 
 
-
+// Setup de la connexion
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
@@ -58,8 +58,8 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
 
 var app = builder.Build();
 
-// ### TEST BD ###
-/*await using (var scope = app.Services.CreateAsyncScope())
+// ### TEST CONNEXION BD ###
+await using (var scope = app.Services.CreateAsyncScope())
 {
     var dbFactory = scope.ServiceProvider
         .GetRequiredService<IDbContextFactory<AppDbContext>>();
@@ -71,29 +71,6 @@ var app = builder.Build();
     Console.WriteLine("DATABASE CONNECTION SUCCESSFUL");
 
     await db.Database.CloseConnectionAsync();
-}*/
-
-
-
-try
-{
-    await using var scope = app.Services.CreateAsyncScope();
-
-    var dbFactory = scope.ServiceProvider
-        .GetRequiredService<IDbContextFactory<AppDbContext>>();
-
-    await using var db = await dbFactory.CreateDbContextAsync();
-
-    await db.Database.OpenConnectionAsync();
-
-    Console.WriteLine("🎉 DATABASE CONNECTION SUCCESSFUL!");
-
-    await db.Database.CloseConnectionAsync();
-}
-catch (Exception ex)
-{
-    Console.WriteLine("💀 DATABASE CONNECTION FAILED:");
-    Console.WriteLine(ex.ToString());
 }
 
 
