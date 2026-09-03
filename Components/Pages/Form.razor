@@ -1,0 +1,62 @@
+
+@page "/Form"
+
+<div class="form-page">
+
+    <div class="form-container">
+
+        <div class="form-header">
+            <h1>Inscription</h1>
+        </div>
+
+        <div class="form-group">
+            <label for="nom">Nom complet</label>
+
+            <input id="nom"
+                   type="text"
+                   @bind="Nom"
+                   placeholder="Votre nom complet" />
+        </div>
+
+        <div class="form-group">
+            <label for="courriel">Courriel</label>
+
+            <input id="courriel"
+                   type="email"
+                   @bind="Courriel"
+                   placeholder="exemple@courriel.com" />
+        </div>
+
+        <button class="submit-button"
+                @onclick="Inscrire">
+            S'inscrire
+        </button>
+
+        @if (InscriptionReussie)
+        {
+            <div class="success-message">
+                ✅ Votre inscription a bien été enregistrée !
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@code {
+
+    private string Nom { get; set; } = "";
+    private string Courriel { get; set; } = "";
+
+    private bool InscriptionReussie { get; set; } = false;
+
+    private void Inscrire()
+    {
+        Console.WriteLine($"Nom : {Nom}");
+        Console.WriteLine($"Courriel : {Courriel}");
+
+        // Pour l'instant, on affiche simplement le message
+        InscriptionReussie = true;
+    }
+}
+```

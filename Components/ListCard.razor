@@ -1,0 +1,40 @@
+<div class="card-body">
+    <img src="@ImageUrl" alt="@Title" class="card-image" />
+
+    <div class="card-content">
+        <h3 class="tt-hoves-bold text-darkblue">@Title</h3>
+
+        <div class="card-info tt-hoves-medium text-darkblue">
+            <span>@Date</span>
+            <span>@Location</span>
+            <span>Places disponibles: @AvailableSpots</span>
+        </div>
+
+        <div class="card-bottom">
+            <div class="card-actions">
+                <a href="" class="btn tt-hoves-medium text-white">S'inscrire</a>
+                <a href="@DetailsUrl" class="btn tt-hoves-medium text-white">Détails</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string ImageUrl { get; set; } = "";
+
+    [Parameter]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public string Date { get; set; } = "";
+
+    [Parameter]
+    public string Location { get; set; } = "";
+
+    [Parameter]
+    public int AvailableSpots { get; set; }
+
+    [Parameter]
+    public string DetailsUrl { get; set; } = "#";
+}

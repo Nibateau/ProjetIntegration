@@ -1,0 +1,41 @@
+.card-body {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    background-color: #78C6E0;
+}
+
+.card-image {
+    width: 30%;
+    max-width: 10rem;
+    object-fit: cover;
+}
+
+.card-content {
+    flex: 1;
+    min-width: 0;
+    padding: 1.25rem;
+}
+
+.card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-bottom: 0.75rem;
+}
+
+.card-actions {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem;
+}
+
+.card-actions .btn {
+    width: 100%;
+}
+
+.btn {
+    background-color: #0B2341;
+    border-radius: 0;
+}
