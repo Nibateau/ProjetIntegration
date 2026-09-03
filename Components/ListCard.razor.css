@@ -2,17 +2,18 @@
     display: flex;
     width: 100%;
     min-width: 0;
-    background-color: #78C6E0;
+    background-color: #ffffff;
 }
 
 .card-image {
-    width: 30%;
-    max-width: 10rem;
+    width: 50%;
+    max-width: none; /* Removed the 10rem cap so it can fill 50% */
     object-fit: cover;
 }
 
 .card-content {
     flex: 1;
+    width: 50%;
     min-width: 0;
     padding: 1.25rem;
 }
@@ -38,4 +39,10 @@
 .btn {
     background-color: #0B2341;
     border-radius: 0;
+}
+
+.btn:hover, .btn:focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
 }
