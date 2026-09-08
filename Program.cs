@@ -35,6 +35,8 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
+// register services
+builder.Services.AddScoped<ActiviteService>();
 
 
 // Setup de la connexion

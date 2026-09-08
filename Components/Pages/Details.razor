@@ -1,0 +1,50 @@
+@page "/activites/{id:int}"
+@inject ActiviteService activiteService
+
+@if (activite is null)
+{
+    <p class="text-center mt-5">Chargement...</p>
+}
+else
+{
+    <div class="activite-card">
+
+        <div class="activite-header">
+        </div>
+
+        <div class="activite-image">
+            @if (!string.IsNullOrEmpty(activite.ImageRef))
+            {
+                <img src="@activite.ImageRef" alt="@activite.Titre" />
+            }
+        </div>
+
+        <div class="activite-content" id="contenu">
+            <h1 class="activite-titre">@activite.Titre</h1>
+
+            <p><strong>Date :</strong> @activite.DateHeure.ToString("d MMMM yyyy")</p>
+            <p>@activite.CapaciteMax places disponibles</p>
+
+            <p class="mt-3"><strong>Responsable :</strong></p>
+
+            <div class="mt-3">
+                <strong>Description:</strong>
+                <p>@activite.Description</p>
+            </div>
+
+        </div>
+    </div>
+}
+
+@code{
+    // transfer de Id from Home to Detail
+    [Parameter]
+    public int Id { get; set; }
+
+    private Activite? activite;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        activite = await activiteService.ReadPerID(Id);
+    }
+}

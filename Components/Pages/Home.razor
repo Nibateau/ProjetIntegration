@@ -1,12 +1,11 @@
 
 @page "/";
-@inject AppDbContext Context
-@using Microsoft.EntityFrameworkCore
+@inject ActiviteService activiteService
 
 <h1 class="alumni-sans-extra-bold text-white text-center">Activité</h1>
 
 <div class="card-grid">
-    @if (enChargement){
+    @if (isLoad){
         <p>Chargement des activités...</p>
     }
     else{
@@ -22,12 +21,13 @@
 </div>
 
 @code {
-    List<Activite> activites = new();
-    bool enChargement = true;
+    private Activite activite = new Activite();
+    private List<Activite> activites = new();
+    bool isLoad = true;
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await Context.Activites.ToListAsync();
-        enChargement = false;
+        activites = await activiteService.GetAll();
+        isLoad = false;
     }
 }
