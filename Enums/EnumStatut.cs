@@ -4,5 +4,5 @@ public enum Statut
     Complète,
     Annulée,
     Passée,
-    Confirmée
+    Confirmée,
 }

@@ -33,6 +33,10 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 .AddSignInManager()
 .AddDefaultTokenProviders();
 
+//builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();// C'est bon
+
+// register services
+builder.Services.AddScoped<ActiviteService>();
 
 
 // Setup de la connexion
