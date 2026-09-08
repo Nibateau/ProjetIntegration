@@ -39,24 +39,12 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 builder.Services.AddScoped<ActiviteService>();
 
 
-// Setup de la connexion
+// Setup de la connexion à la BD
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         ServerVersion.AutoDetect(
             builder.Configuration.GetConnectionString("DefaultConnection"))));
-
-/* ### EXEMPLE INTÉGRATION DANS RAZOR ###
-@inject IDbContextFactory<AppDbContext> DbFactory
-
-@code{
-    await using var db = await DbFactory.CreateDbContextAsync();
-
-    var activities = await db.Activities
-        .Include(a => a.Inscriptions)
-        .ToListAsync();
-}
-*/
 
 var app = builder.Build();
 
