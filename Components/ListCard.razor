@@ -6,14 +6,13 @@
 
         <div class="card-info tt-hoves-medium text-darkblue">
             <span>@Date</span>
-            <span>@Location</span>
             <span>Places disponibles: @AvailableSpots</span>
         </div>
 
         <div class="card-bottom">
             <div class="card-actions">
-                <a href="" class="btn tt-hoves-medium text-white">S'inscrire</a>
                 <a href="@DetailsUrl" class="btn tt-hoves-medium text-white">Détails</a>
+                <a href="" class="btn tt-hoves-medium text-white">S'inscrire</a>
             </div>
         </div>
     </div>
@@ -28,9 +27,6 @@
 
     [Parameter]
     public string Date { get; set; } = "";
-
-    [Parameter]
-    public string Location { get; set; } = "";
 
     [Parameter]
     public int AvailableSpots { get; set; }
