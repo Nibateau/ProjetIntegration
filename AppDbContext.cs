@@ -18,7 +18,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(modelBuilder);
 
+        // ACTIVITE
+        
+        // CITOYEN
 
+        // INSCRIPTION
         modelBuilder.Entity<Inscription>()
             .HasOne(i => i.Citoyen)
             .WithMany(u => u.Inscriptions)
