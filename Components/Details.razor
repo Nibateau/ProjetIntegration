@@ -1,0 +1,52 @@
+<div class="panel-backdrop @(IsVisible ? "active" : "")" @onclick="OnClose"></div>
+
+<div class="slide-up-panel @(IsVisible ? "open" : "")">
+    @if (SelectedActivite != null)
+    {
+        <div class="panel-content-overlay" style="background-image: linear-gradient(rgba(10, 25, 47, 0.75), rgba(10, 25, 47, 0.85)), url('@SelectedActivite.ImageRef');">
+            
+            <!-- Dismiss Arrow Atop Title -->
+            <div class="panel-dismiss-wrapper">
+                <button class="dismiss-btn" @onclick="OnClose" aria-label="Fermer">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 9L12 15L18 9" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Main Title -->
+            <h2 class="panel-title alumni-sans-extra-bold">@SelectedActivite.Titre</h2>
+
+            <!-- Details List -->
+            <div class="panel-details-list tt-hoves-medium">
+                <p><strong>Lieu :</strong> <span class="text-underline">@SelectedActivite.Lieu</span></p>
+                <p><strong>Date :</strong> @SelectedActivite.DateHeure.ToString("d MMMM yyyy")</p>
+                <p>@SelectedActivite.CapaciteMax places disponibles</p>
+
+                @if (!string.IsNullOrWhiteSpace(SelectedActivite.Description))
+                {
+                    <div class="description-block mt-3">
+                        <p><strong>Description:</strong></p>
+                        <p>@SelectedActivite.Description</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Action Button -->
+            <div class="panel-actions">
+                <a href="/inscription/@SelectedActivite.Id" class="btn-sinscrire tt-hoves-bold">S'inscrire</a>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public Activite? SelectedActivite { get; set; }
+
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+}

@@ -1,33 +1,38 @@
-
-@page "/";
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
 @inject ActiviteService activiteService
 
 <h1 class="alumni-sans-extra-bold text-white text-center">Activité</h1>
 
 <div class="card-grid">
-    @if (isLoad){
+    @if (isLoad)
+    {
         <p>Chargement des activités...</p>
     }
-    else{
-    @foreach (var a in activites){
-        <ListCard
-            ImageUrl="@a.ImageRef"
-            Title="@a.Titre"
-            Date="@a.DateHeure.ToString("MMMM d, yyyy")"
-            AvailableSpots="@a.CapaciteMax"
-            Statut="@a.Statut"
-            OnDetailsClick="ShowDetail"
-        />
+    else
+    {
+        @foreach (var a in activites)
+        {
+            <ListCard
+                Id="@a.Id"
+                ImageUrl="@a.ImageRef"
+                Title="@a.Titre"
+                Date="@a.DateHeure.ToString("MMMM d, yyyy")"
+                AvailableSpots="@a.CapaciteMax"
+                Statut="@a.Statut"
+                OnDetailsClick="ShowDetail"
+            />
         }
     }
-}
 </div>
 
-@code {
-    public Activite activite = new Activite();
-    private List<Activite> activites = new();
-    bool isLoad = true;
+<Details SelectedActivite="selectedActivite" IsVisible="showDetail" OnClose="CloseDetail" />
 
+@code {
+    private List<Activite> activites = new();
+    private Activite? selectedActivite;
+    private bool isLoad = true;
+    private bool showDetail = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -35,8 +40,22 @@
         isLoad = false;
     }
 
-    private async Task ShowDetail(int id){
-        await activiteService.GetByID(id);
+    private void ShowDetail(int id)
+    {
+        
+        // Check if FirstOrDefault actually finds the item
+        selectedActivite = activites.FirstOrDefault(a => a.Id == id);
+
+        if (selectedActivite != null)
+        {
+            showDetail = true;
+            StateHasChanged();
+        }
     }
 
+    private void CloseDetail()
+    {
+        showDetail = false;
+        selectedActivite = null;
+    }
 }
