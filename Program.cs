@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using ProjetIntegration.Components.Account;
 using Microsoft.EntityFrameworkCore;
 using ProjetIntegration.Data;
-
+using ProjetIntegration.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -12,7 +12,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddCascadingAuthenticationState();
-
+builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<IdentityRedirectManager>();
 
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
