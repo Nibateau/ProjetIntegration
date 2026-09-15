@@ -8,7 +8,7 @@
         </div>
         <div class="card-bottom">
             <div class="card-actions">
-                <a href="@DetailsUrl" class="btn tt-hoves-medium text-white">Détails</a>
+                <button @onclick="HandleDetailsClick" class="btn tt-hoves-medium text-white">Détails</button>
                 <a href="" class="btn tt-hoves-medium text-white">S'inscrire</a>
             </div>
         </div>
@@ -16,6 +16,9 @@
 </div>
 
 @code {
+    [Parameter]
+    public int Id { get; set; }
+
     [Parameter]
     public string ImageUrl { get; set; } = "";
 
@@ -29,5 +32,9 @@
     public int AvailableSpots { get; set; }
 
     [Parameter]
-    public string DetailsUrl { get; set; } = "#";
+    public EventCallback<int> OnDetailsClick { get; set; }
+
+    protected async Task HandleDetailsClick(){
+        await OnDetailsClick.InvokeAsync(Id);
+    }
 }
