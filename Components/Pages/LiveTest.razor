@@ -1,0 +1,72 @@
+@page "/livetest";
+@using System.Data
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing SignalR</title>
+</head>
+<body>
+    <h1>Page to test SignalR</h1>
+    <div></div>
+
+    @if (statutActivite == Statut.Ouverte)
+    {
+        <span>Ouverte</span>
+    }
+    else if (statutActivite == Statut.Complétée)
+    {
+        <span>Complete</span>
+    }
+
+
+    
+    @implements IAsyncDisposable
+
+    @code {
+        
+        private IDbConnection? _hubConnection;
+
+        [Parameter]
+        public int ID_Activite { get; set; }
+
+        private Statut statutActivite;
+
+        
+        protected override async Task OnInitializedAsync()
+        {
+            _hubConnection = new HubConnectionBuilder()
+                .WithUrl(Navigation.ToAbsoluteUri("/hubs/activities"))
+                .WithAutomaticReconnect()
+                .Build();
+
+            _hubConnection.On<int, statutActivite>(
+                "ActivityStatusChanged",
+                async (activityId, status) =>
+                {
+                    if (activityId != ActivityId)
+                        return;
+
+                    Status = status;
+
+                    await InvokeAsync(StateHasChanged);
+                });
+
+            await _hubConnection.StartAsync();
+
+            await _hubConnection.SendAsync(
+                "JoinActivity",
+                ActivityId);
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            if (_hubConnection is not null)
+                await _hubConnection.DisposeAsync();
+        }
+    }
+
+</body>
+</html>

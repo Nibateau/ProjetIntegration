@@ -1,12 +1,15 @@
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 public class ActiviteService
 {
     private AppDbContext _dbContext;
+    private IHubContext<ActiviteHub> _hubContext;
 
-    public ActiviteService(AppDbContext dbContext)
+    public ActiviteService(AppDbContext dbContext, IHubContext<ActiviteHub> hubContext)
     {
         _dbContext = dbContext;
+        _hubContext = hubContext;
     }
 
     // read all
@@ -42,5 +45,30 @@ public class ActiviteService
         _dbContext.Activites.Add(a);
 
         await _dbContext.SaveChangesAsync();
+    }
+
+
+    public async Task SubscribeAsync(int ID_Activite, int ID_Citoyen)
+    {
+        Activite? activite = await _dbContext.Activites.FindAsync(ID_Activite);
+        if (activite is null)
+            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+        
+
+        int numInscriptions = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
+
+        if (numInscriptions >= activite.CapaciteMax && activite.Statut == Statut.Ouverte)
+        {
+            activite.Statut = Statut.Complétée;
+
+            await _dbContext.SaveChangesAsync();
+
+            //_hubContext.EventNotifierService.ActiviteStatutChange(ID_Activite);
+        }
+        else
+        {
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
+            await _dbContext.SaveChangesAsync();
+        }
     }
 }

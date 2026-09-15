@@ -37,6 +37,10 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 // register services
 builder.Services.AddScoped<ActiviteService>();
+builder.Services.AddSignalR();
+
+
+
 
 
 // Setup de la connexion à la BD
@@ -63,7 +67,8 @@ await using (var scope = app.Services.CreateAsyncScope())
     await db.Database.CloseConnectionAsync();
 }
 
-
+// ### SIGNALR SERVICES ###
+app.MapHub<ActiviteHub>("/livetest");
 
 
 // Configure the HTTP request pipeline.
