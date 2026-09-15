@@ -19,7 +19,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         base.OnModelCreating(modelBuilder);
 
         // ACTIVITE
-        
+        modelBuilder.Entity<Activite>()
+            .Property(a => a.Statut)
+            .HasConversion<string>();
         // CITOYEN
 
         // INSCRIPTION

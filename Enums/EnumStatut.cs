@@ -1,7 +1,9 @@
+using System.ComponentModel;
+
 public enum Statut
 {
     Ouverte,
-    Complète,
+    Complete,
     Annulée,
     Passée,
     Confirmée,

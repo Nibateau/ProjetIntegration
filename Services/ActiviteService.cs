@@ -16,7 +16,7 @@ public class ActiviteService
     }
 
     // read one 
-    public async Task<Activite?> ReadPerID(int id)
+    public async Task<Activite?> GetByID(int id)
     {
         return await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
     }

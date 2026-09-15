@@ -1,16 +1,26 @@
+@using System.Linq.Expressions
+
 <div class="card-body">
     <img src="@ImageUrl" alt="@Title" class="card-image" />
+
     <div class="card-content">
+        <span class="status-badge @GetStatutClass()">
+            @if (Statut == Statut.Ouverte)
+            {
+                <svg class="status-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 6L9 17L4 12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            }
+            @GetStatusName()
+        </span>
         <h3 class="tt-hoves-bold text-darkblue">@Title</h3>
         <div class="card-info tt-hoves-medium text-darkblue">
             <span>@Date</span>
             <span>Places disponibles: @AvailableSpots</span>
         </div>
-        <div class="card-bottom">
-            <div class="card-actions">
-                <button @onclick="HandleDetailsClick" class="btn tt-hoves-medium text-white">Détails</button>
-                <a href="" class="btn tt-hoves-medium text-white">S'inscrire</a>
-            </div>
+        <div class="card-actions">
+            <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
+            <a href="" class="btn tt-hoves-medium text-white">S'inscrire</a>
         </div>
     </div>
 </div>
@@ -34,7 +44,53 @@
     [Parameter]
     public EventCallback<int> OnDetailsClick { get; set; }
 
-    protected async Task HandleDetailsClick(){
+    [Parameter]
+    public Statut Statut { get; set; }
+
+    private async Task HandleDetailClick()
+    {
         await OnDetailsClick.InvokeAsync(Id);
+    }
+
+    private string GetStatusName()
+    {
+        switch (Statut)
+        {
+            case Statut.Ouverte:
+                return "Ouverte";
+
+            case Statut.Annulée:
+                return "Annulée";
+
+            case Statut.Passée:
+                return "Passée";
+
+            case Statut.Confirmée:
+                return "Confirmée";
+
+            default:
+                return "";
+        }
+    }
+
+    private string GetStatutClass()
+    {
+        switch (Statut)
+        {
+            case Statut.Ouverte:
+                return "status-ouverte";
+
+            case Statut.Annulée:
+                return "status-annulee";
+
+            case Statut.Passée:
+                return "status-passee";
+
+            case Statut.Confirmée:
+                return "status-confirmee";
+
+            default:
+                return "";
+        }
     }
 }

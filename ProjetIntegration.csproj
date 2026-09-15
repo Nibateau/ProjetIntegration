@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
     <UserSecretsId>e5baaa1d-08eb-414c-a3c0-0b78c4a2f6c0</UserSecretsId>
   </PropertyGroup>
 
