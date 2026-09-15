@@ -37,6 +37,8 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 // register services
 builder.Services.AddScoped<ActiviteService>();
+builder.Services.AddScoped<CitoyenService>();
+builder.Services.AddScoped<InscriptionService>();
 
 
 // Setup de la connexion à la BD

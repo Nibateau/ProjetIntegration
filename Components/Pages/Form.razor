@@ -1,6 +1,9 @@
-@page "/Form/{id:int}"
+@page "/Form/{id:int}";
 
+@using System.ComponentModel.DataAnnotations;
+@using Microsoft.AspNetCore.Components.Forms;
 @inject ActiviteService activiteService
+@inject CitoyenService citoyenService
 
 <div class="container">
     <header>
@@ -15,17 +18,20 @@
         <p><strong>Date :</strong> @activiteSelected?.DateHeure</p>
     </div>
 
-    <EditForm Model="@formData" OnValidSubmit="HandleSubmit">
+    <EditForm Model="@citoyen" OnValidSubmit="@SaveCitoyen" FormName="inscriptionForm">
+        <DataAnnotationsValidator />
         <div class="formulaire">
             <label for="prenom">Prénom</label>
-            <InputText id="prenom" @bind-Value="formData.Prenom" />
+            <InputText id="prenom" @bind-Value="citoyen.Prenom" />
+            &nbsp;<ValidationMessage For="@(()=>citoyen.Prenom)"/>
 
             <label for="nom">Nom</label>
-            <InputText id="nom" @bind-Value="formData.Nom" />
+            <InputText id="nom" @bind-Value="citoyen.Nom" />
+            &nbsp;<ValidationMessage For="@(()=>citoyen.Nom)"/>
 
             <label for="email">Adresse courriel</label>
-            <InputText id="email" @bind-Value="formData.Email" />
-
+            <InputText id="email" @bind-Value="citoyen.Courriel" />
+            &nbsp;<ValidationMessage For="@(()=>citoyen.Courriel)"/>
             <button type="submit">S’inscrire</button>
         </div>
     </EditForm>
@@ -35,24 +41,19 @@
 
     [Parameter]
     public int Id {get; set;}
-    FormData formData = new();
 
-    void HandleSubmit()
-    {
-        // Ici tu peux envoyer les données à une API, BD, etc.
-        Console.WriteLine($"Inscription : {formData.Prenom} {formData.Nom} - {formData.Email}");
-    }
-
-    public class FormData
-    {
-        public string? Prenom { get; set; }
-        public string? Nom { get; set; }
-        public string? Email { get; set; }
-    }
+    public Citoyen citoyen = new Citoyen(); 
 
     private Activite? activiteSelected = new Activite();
     protected override async Task OnInitializedAsync()
     {
         activiteSelected = await activiteService.GetByID(Id);
+    }
+
+    private void SaveCitoyen()
+    {
+        Console.WriteLine("FORMULAIRE SOUMIS !");
+        citoyenService?.Add(citoyen);
+        citoyen = new Citoyen ();
     }
 }

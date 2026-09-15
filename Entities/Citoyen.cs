@@ -5,7 +5,7 @@ public class Citoyen
     public int Id { get; set; }
 
     [Required(ErrorMessage="Veuillez fournir votre nom")]
-    [StringLength(32, MinimumLength=2)]
+    [StringLength(32, MinimumLength =2)]
     public string Nom { get; set; } = string.Empty;
 
     [Required(ErrorMessage="Veuillez fournir votre prénom")]
