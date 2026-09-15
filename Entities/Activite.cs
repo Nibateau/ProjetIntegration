@@ -26,6 +26,6 @@ public class Activite
     [Url]
     public string ImageRef {get; set;} = String.Empty;
 
-    public ICollection<Inscription> Inscriptions { get; set; } = [];
+    public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 
 }

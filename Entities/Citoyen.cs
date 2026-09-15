@@ -16,5 +16,5 @@ public class Citoyen
     [EmailAddress]
     public string Courriel { get; set; } = string.Empty;
 
-    public ICollection<Inscription> Inscriptions { get; set; } = [];
+    public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }

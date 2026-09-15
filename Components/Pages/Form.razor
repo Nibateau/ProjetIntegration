@@ -48,10 +48,11 @@
     {
         activiteSelected = await activiteService.GetByID(Id);
     }
-    private async Task SaveCitoyen()
+        private async Task SaveCitoyen()
     {
         Console.WriteLine("FORMULAIRE SOUMIS !");
         await citoyenService.Add(citoyen);
+        await activiteService.DecrementCapacity(Id);
         Console.WriteLine("CITOYEN AJOUTÉ !");
     }
 }
