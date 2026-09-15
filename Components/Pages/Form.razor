@@ -74,7 +74,7 @@
     {
         try
         {
-            // Vérification simple
+          
             if (string.IsNullOrWhiteSpace(Prenom) ||
                 string.IsNullOrWhiteSpace(Nom) ||
                 string.IsNullOrWhiteSpace(Courriel))
@@ -83,13 +83,13 @@
                 return;
             }
 
-            // Contenu du courriel
+        
             string message =
                 $"Bonjour {Prenom},\n\n" +
                 $"Votre inscription a bien été reçue.\n\n" +
                 $"Merci !";
 
-            // Envoi avec Brevo
+         
             await EmailService.EnvoyerEmailAsync(
                 Courriel,
                 "Confirmation d'inscription",
