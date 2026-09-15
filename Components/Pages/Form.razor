@@ -1,70 +1,58 @@
-@page "/Form"
+@page "/Form/{id:int}"
 
-<div class="form-page">
+@inject ActiviteService activiteService
 
-    <div class="form-container">
-
-        <div class="form-header">
-            <h1>Inscription</h1>
+<div class="container">
+    <header>
+        <div class="logo">
+            <!-- logo -->
         </div>
+        <h1> @activiteSelected?.Titre</h1>
+    </header>
 
-        <div class="form-group">
-            <label for="prenom">Prénom</label>
-
-            <input id="prenom"
-                   type="text"
-                   @bind="Prenom"
-                   placeholder="Votre prénom" />
-        </div>
-
-        <div class="form-group">
-            <label for="nom">Nom</label>
-
-            <input id="nom"
-                   type="text"
-                   @bind="Nom"
-                   placeholder="Votre nom" />
-        </div>
-
-        <div class="form-group">
-            <label for="courriel">Courriel</label>
-
-            <input id="courriel"
-                   type="email"
-                   @bind="Courriel"
-                   placeholder="exemple@courriel.com" />
-        </div>
-
-        <button class="submit-button"
-                @onclick="Inscrire">
-            S'inscrire
-        </button>
-
-        @if (InscriptionReussie)
-        {
-            <div class="success-message">
-                ✅ Votre inscription a bien été enregistrée !
-            </div>
-        }
-
+    <div class="info">
+        <p><strong>Lieu :</strong> @activiteSelected?.Lieu</p>
+        <p><strong>Date :</strong> @activiteSelected?.DateHeure</p>
     </div>
 
+    <EditForm Model="@formData" OnValidSubmit="HandleSubmit">
+        <div class="formulaire">
+            <label for="prenom">Prénom</label>
+            <InputText id="prenom" @bind-Value="formData.Prenom" />
+
+            <label for="nom">Nom</label>
+            <InputText id="nom" @bind-Value="formData.Nom" />
+
+            <label for="email">Adresse courriel</label>
+            <InputText id="email" @bind-Value="formData.Email" />
+
+            <button type="submit">S’inscrire</button>
+        </div>
+    </EditForm>
 </div>
 
 @code {
 
-    private string Prenom { get; set; } = "";
-    private string Nom { get; set; } = "";
-    private string Courriel { get; set; } = "";
+    [Parameter]
+    public int Id {get; set;}
+    FormData formData = new();
 
-    private bool InscriptionReussie { get; set; } = false;
-
-    private void Inscrire()
+    void HandleSubmit()
     {
-        Console.WriteLine($"Prénom : {Prenom}");
-        Console.WriteLine($"Nom : {Nom}");
-        Console.WriteLine($"Courriel : {Courriel}");
+        // Ici tu peux envoyer les données à une API, BD, etc.
+        Console.WriteLine($"Inscription : {formData.Prenom} {formData.Nom} - {formData.Email}");
+    }
 
-        InscriptionReussie = true;
+    public class FormData
+    {
+        public string? Prenom { get; set; }
+        public string? Nom { get; set; }
+        public string? Email { get; set; }
+    }
+
+    private Activite? activiteSelected = new Activite();
+    protected override async Task OnInitializedAsync()
+    {
+        activiteSelected = await activiteService.GetByID(Id);
     }
 }

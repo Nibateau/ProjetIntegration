@@ -2,7 +2,6 @@
 
 <div class="card-body">
     <img src="@ImageUrl" alt="@Title" class="card-image" />
-
     <div class="card-content">
         <span class="status-badge @GetStatutClass()">
             @if (Statut == Statut.Ouverte)
@@ -20,7 +19,7 @@
         </div>
         <div class="card-actions">
             <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
-            <a href="" class="btn tt-hoves-medium text-white">S'inscrire</a>
+            <a href="/Form/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
         </div>
     </div>
 </div>

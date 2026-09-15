@@ -11,6 +11,7 @@
     else{
     @foreach (var a in activites){
         <ListCard
+            Id="@a.Id"
             ImageUrl="@a.ImageRef"
             Title="@a.Titre"
             Date="@a.DateHeure.ToString("MMMM d, yyyy")"
@@ -38,5 +39,4 @@
     private async Task ShowDetail(int id){
         await activiteService.GetByID(id);
     }
-
 }
