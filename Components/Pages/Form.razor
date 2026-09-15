@@ -1,5 +1,5 @@
 @page "/Form/{id:int}";
-
+@rendermode InteractiveServer
 @using System.ComponentModel.DataAnnotations;
 @using Microsoft.AspNetCore.Components.Forms;
 @inject ActiviteService activiteService
@@ -29,8 +29,8 @@
             <InputText id="nom" @bind-Value="citoyen.Nom" />
             &nbsp;<ValidationMessage For="@(()=>citoyen.Nom)"/>
 
-            <label for="email">Adresse courriel</label>
-            <InputText id="email" @bind-Value="citoyen.Courriel" />
+            <label for="courriel">Adresse courriel</label>
+            <InputText id="courriel" @bind-Value="citoyen.Courriel" />
             &nbsp;<ValidationMessage For="@(()=>citoyen.Courriel)"/>
             <button type="submit">S’inscrire</button>
         </div>
@@ -38,7 +38,6 @@
 </div>
 
 @code {
-
     [Parameter]
     public int Id {get; set;}
 
@@ -49,11 +48,10 @@
     {
         activiteSelected = await activiteService.GetByID(Id);
     }
-
-    private void SaveCitoyen()
+    private async Task SaveCitoyen()
     {
         Console.WriteLine("FORMULAIRE SOUMIS !");
-        citoyenService?.Add(citoyen);
-        citoyen = new Citoyen ();
+        await citoyenService.Add(citoyen);
+        Console.WriteLine("CITOYEN AJOUTÉ !");
     }
 }
