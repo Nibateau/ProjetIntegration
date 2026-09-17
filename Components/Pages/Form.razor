@@ -70,8 +70,9 @@
     {
         Console.WriteLine("FORMULAIRE SOUMIS !");
         await citoyenService.Add(citoyen);
-        await inscriptionService.Add(new Inscription { ID_Citoyen = citoyen.Id, ID_Activite = Id , DateInscription = DateTime.Now, Statut = Statut.Confirmée });
-        await activiteService.DecrementCapacity(Id);
         Console.WriteLine("CITOYEN AJOUTÉ !");
+        await inscriptionService.Add(new Inscription { ID_Citoyen = citoyen.Id, ID_Activite = Id , DateInscription = DateTime.Now, Statut = Statut.Confirmée });
+        Console.WriteLine("INSCRIPTION ENREGISTRÉE !");
+        await activiteService.DecrementCapacity(Id);
     }
 }

@@ -1,0 +1,47 @@
+@page "/Login"
+
+<div class="container">
+    <header>
+        <h1>Connexion</h1>
+    </header>
+
+    <section>
+        <EditForm EditContext="@editContext" OnValidSubmit="@SignIn" FormName="loginForm">
+            <DataAnnotationsValidator />
+            <div class="form">
+                <label for="email">Adresse courriel *</label>
+                <InputText id="email" @bind-Value="user.Identifiant" />
+                <ValidationMessage For="@(()=>user.Identifiant)"/>
+
+                <label for="password">Mot de passe *</label>
+                <InputText id="password" type="password" @bind-Value="user.MotDePasseHash" />
+                <ValidationMessage For="@(()=>user.MotDePasseHash)"/>
+
+                <InputCheckbox @bind-Value="" />
+                <label for="rememberMe">Se souvenir de moi</label>
+
+                <div class="buttons">
+                    <button type="submit" class="confirm">Se connecter</button>
+                </div>
+            </div>
+        </EditForm>
+    </section>
+</div>
+
+@code{
+    public Utilisateur user = new Utilisateur();
+
+    public EditContext? editContext {get; set;}
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(user);
+    }
+
+    protected async Task SignIn()
+    {
+        // Logique de connexion ici
+        Console.WriteLine("Tentative de connexion avec l'identifiant : " + user.Identifiant);
+
+    }
+}
