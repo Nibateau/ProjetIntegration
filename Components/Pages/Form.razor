@@ -7,15 +7,15 @@
 
 <div class="container">
     <header>
-        <div class="logo">
-            <!-- logo -->
-        </div>
+        <a class="back-btn" href="/">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
         <h1> @activitySelected?.Titre</h1>
     </header>
 
     <article class="info">
-        <p><strong>Lieu :</strong> @activitySelected?.Lieu</p>
-        <p><strong>Date :</strong> @activitySelected?.DateHeure</p>
+        <p><strong>Lieu :</strong> <span class="lieu">@activitySelected?.Lieu</span> </p>
+        <p><strong>Date :</strong> @activitySelected?.DateHeure.ToString("dd MMMM yyyy à HH") h</p>
     </article>
 
     <section>
@@ -52,7 +52,7 @@
     public EditContext? editContext {get; set;}
 
     public ValidationMessageStore? MessageStore;
-    private Activite? activitySelected = new Activite();
+    public Activite? activitySelected = new Activite();
 
     protected override async Task OnInitializedAsync()
     {
@@ -61,11 +61,12 @@
         activitySelected = await activiteService.GetByID(Id);
     }
 
-    private async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
+    protected async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
     {
         await InvokeAsync(StateHasChanged);
     }
-    private async Task SaveCitoyen()
+
+    protected async Task SaveCitoyen()
     {
         Console.WriteLine("FORMULAIRE SOUMIS !");
         await citoyenService.Add(citoyen);
