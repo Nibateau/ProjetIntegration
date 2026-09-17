@@ -9,7 +9,7 @@
         <p>Chargement des activités...</p>
     }
     else{
-    @foreach (var a in activites){
+    @foreach (var a in activitys){
         <ListCard
             Id="@a.Id"
             ImageUrl="@a.ImageRef"
@@ -25,14 +25,14 @@
 </div>
 
 @code {
-    public Activite activite = new Activite();
-    private List<Activite> activites = new();
+    public Activite activity = new Activite();
+    private List<Activite> activitys = new();
     bool isLoad = true;
 
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await activiteService.GetAll();
+        activitys = await activiteService.GetAll();
         isLoad = false;
     }
 

@@ -10,31 +10,37 @@
         <div class="logo">
             <!-- logo -->
         </div>
-        <h1> @activiteSelected?.Titre</h1>
+        <h1> @activitySelected?.Titre</h1>
     </header>
 
-    <div class="info">
-        <p><strong>Lieu :</strong> @activiteSelected?.Lieu</p>
-        <p><strong>Date :</strong> @activiteSelected?.DateHeure</p>
-    </div>
+    <article class="info">
+        <p><strong>Lieu :</strong> @activitySelected?.Lieu</p>
+        <p><strong>Date :</strong> @activitySelected?.DateHeure</p>
+    </article>
 
-    <EditForm Model="@citoyen" OnValidSubmit="@SaveCitoyen" FormName="inscriptionForm">
+    <section>
+        <EditForm EditContext="@editContext" OnValidSubmit="@SaveCitoyen" FormName="inscriptionForm">
         <DataAnnotationsValidator />
-        <div class="formulaire">
-            <label for="prenom">Prénom</label>
-            <InputText id="prenom" @bind-Value="citoyen.Prenom" />
-            &nbsp;<ValidationMessage For="@(()=>citoyen.Prenom)"/>
+            <div class="form">
+                <label for="prenom">Prénom *</label>
+                <InputText id="prenom" @bind-Value="citoyen.Prenom" />
+                <ValidationMessage For="@(()=>citoyen.Prenom)"/>
 
-            <label for="nom">Nom</label>
-            <InputText id="nom" @bind-Value="citoyen.Nom" />
-            &nbsp;<ValidationMessage For="@(()=>citoyen.Nom)"/>
+                <label for="nom">Nom *</label>
+                <InputText id="nom" @bind-Value="citoyen.Nom" />
+                <ValidationMessage For="@(()=>citoyen.Nom)"/>
 
-            <label for="courriel">Adresse courriel</label>
-            <InputText id="courriel" @bind-Value="citoyen.Courriel" />
-            &nbsp;<ValidationMessage For="@(()=>citoyen.Courriel)"/>
-            <button type="submit">S’inscrire</button>
-        </div>
-    </EditForm>
+                <label for="courriel">Adresse courriel *</label>
+                <InputText id="courriel" @bind-Value="citoyen.Courriel" />
+                <ValidationMessage For="@(()=>citoyen.Courriel)"/>
+
+                <div class="buttons">
+                    <button type="button" class="cancel">Annuler</button>
+                    <button type="submit" class="confirm">Confirmer l'inscription</button>
+                </div>
+            </div>
+        </EditForm>
+    </section>
 </div>
 
 @code {
@@ -43,12 +49,23 @@
 
     public Citoyen citoyen = new Citoyen(); 
 
-    private Activite? activiteSelected = new Activite();
+    public EditContext? editContext {get; set;}
+
+    public ValidationMessageStore? MessageStore;
+    private Activite? activitySelected = new Activite();
+
     protected override async Task OnInitializedAsync()
     {
-        activiteSelected = await activiteService.GetByID(Id);
+        editContext = new EditContext(citoyen);
+        editContext.OnFieldChanged += HandleFieldChanged;
+        activitySelected = await activiteService.GetByID(Id);
     }
-        private async Task SaveCitoyen()
+
+    private async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task SaveCitoyen()
     {
         Console.WriteLine("FORMULAIRE SOUMIS !");
         await citoyenService.Add(citoyen);
