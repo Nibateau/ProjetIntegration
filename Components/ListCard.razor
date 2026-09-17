@@ -18,7 +18,7 @@
             <span>Places disponibles: @AvailableSpots</span>
         </div>
         <div class="card-actions">
-            <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
+            <button @onclick="() => OnDetailsClick.InvokeAsync(Id)" class="btn tt-hoves-medium text-white">Détails</button>
             <a href="/Form/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
         </div>
     </div>

@@ -1,27 +1,12 @@
 @page "/"
 @using Microsoft.AspNetCore.Components.Web
 @inject ActiviteService activiteService
-
 <h1 class="alumni-sans-extra-bold text-white text-center">Activité</h1>
-
 <div class="card-grid">
     @if (isLoad)
     {
         <p>Chargement des activités...</p>
     }
-<<<<<<< HEAD
-    else{
-    @foreach (var a in activitys){
-        <ListCard
-            Id="@a.Id"
-            ImageUrl="@a.ImageRef"
-            Title="@a.Titre"
-            Date="@a.DateHeure.ToString("MMMM d, yyyy")"
-            AvailableSpots="@a.CapaciteMax"
-            Statut="@a.Statut"
-            OnDetailsClick="ShowDetail"
-        />
-=======
     else
     {
         @foreach (var a in activites)
@@ -35,19 +20,11 @@
                 Statut="@a.Statut"
                 OnDetailsClick="ShowDetail"
             />
->>>>>>> main
         }
     }
 </div>
 
-<<<<<<< HEAD
-@code {
-    public Activite activity = new Activite();
-    private List<Activite> activitys = new();
-    bool isLoad = true;
-=======
 <Details SelectedActivite="selectedActivite" IsVisible="showDetail" OnClose="CloseDetail" />
->>>>>>> main
 
 @code {
     private List<Activite> activites = new();
@@ -57,7 +34,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        activitys = await activiteService.GetAll();
+        activites = await activiteService.GetAll();
         isLoad = false;
     }
 
@@ -73,14 +50,10 @@
             StateHasChanged();
         }
     }
-<<<<<<< HEAD
-}
-=======
-
     private void CloseDetail()
     {
         showDetail = false;
         selectedActivite = null;
     }
 }
->>>>>>> main
+
