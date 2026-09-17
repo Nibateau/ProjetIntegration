@@ -55,20 +55,11 @@
     {
         switch (Statut)
         {
-            case Statut.Ouverte:
-                return "Ouverte";
-
-            case Statut.Annulée:
-                return "Annulée";
-
-            case Statut.Passée:
-                return "Passée";
-
-            case Statut.Confirmée:
-                return "Confirmée";
-
-            default:
-                return "";
+            case Statut.Ouverte: return "Ouverte";
+            case Statut.Annulée: return "Annulée";
+            case Statut.Passée: return "Passée";
+            case Statut.Confirmée: return "Confirmée";
+            default: return "";
         }
     }
 
@@ -76,20 +67,11 @@
     {
         switch (Statut)
         {
-            case Statut.Ouverte:
-                return "status-ouverte";
-
-            case Statut.Annulée:
-                return "status-annulee";
-
-            case Statut.Passée:
-                return "status-passee";
-
-            case Statut.Confirmée:
-                return "status-confirmee";
-
-            default:
-                return "";
+            case Statut.Ouverte: return "status-ouverte";
+            case Statut.Annulée: return "status-annulee";
+            case Statut.Passée: return "status-passee";
+            case Statut.Confirmée: return "status-confirmee";
+            default: return "";
         }
     }
 }
