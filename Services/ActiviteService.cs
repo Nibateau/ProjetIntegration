@@ -63,7 +63,13 @@ public class ActiviteService
 
             await _dbContext.SaveChangesAsync();
 
-            //_hubContext.EventNotifierService.ActiviteStatutChange(ID_Activite);
+
+
+            EventNotifierService ens = new EventNotifierService(_dbContext, _hubContext);
+            await ens.ActiviteStatutChange(ID_Activite);
+
+
+            
         }
         else
         {

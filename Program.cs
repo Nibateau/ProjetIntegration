@@ -36,6 +36,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 //builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();// C'est bon
 
 // register services
+builder.Services.AddRazorPages();
 builder.Services.AddScoped<ActiviteService>();
 builder.Services.AddSignalR();
 
@@ -68,6 +69,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 // ### SIGNALR SERVICES ###
+app.MapRazorPages();
 app.MapHub<ActiviteHub>("/livetest");
 
 

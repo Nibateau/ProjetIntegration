@@ -7,4 +7,5 @@ public enum Statut
     Annulée,
     Passée,
     Confirmée,
+    Envoyée
 }

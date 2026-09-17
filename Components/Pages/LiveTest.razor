@@ -1,13 +1,19 @@
 @page "/livetest";
 @using System.Data
+@using Microsoft.AspNetCore.SignalR.Client
+@implements IAsyncDisposable
+
+
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Testing SignalR</title>
 </head>
+
 <body>
     <h1>Page to test SignalR</h1>
     <div></div>
@@ -23,50 +29,61 @@
 
 
     
-    @implements IAsyncDisposable
+    
+    
 
-    @code {
+@code {
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
+    private HubConnection? _hubConnection;
+
+    [Parameter]
+    public int ID_Activite { get; set; }
+
+    private Statut statutActivite;
+
         
-        private IDbConnection? _hubConnection;
+    protected override async Task OnInitializedAsync()
+    {
+        _hubConnection = new HubConnectionBuilder()
+            .WithUrl(Navigation.ToAbsoluteUri("/livetest"))
+            .WithAutomaticReconnect()
+            .Build();
 
-        [Parameter]
-        public int ID_Activite { get; set; }
+        _hubConnection.On<int, Statut>(
+            "ActiviteStatutChange",
+            async (idActivite, nouveauStatut) =>
+            {
+                if (idActivite != ID_Activite)
+                    return;
 
-        private Statut statutActivite;
+                statutActivite = nouveauStatut;
 
-        
-        protected override async Task OnInitializedAsync()
-        {
-            _hubConnection = new HubConnectionBuilder()
-                .WithUrl(Navigation.ToAbsoluteUri("/hubs/activities"))
-                .WithAutomaticReconnect()
-                .Build();
+                await InvokeAsync(StateHasChanged);
+            });
 
-            _hubConnection.On<int, statutActivite>(
-                "ActivityStatusChanged",
-                async (activityId, status) =>
-                {
-                    if (activityId != ActivityId)
-                        return;
+        await _hubConnection.StartAsync();
 
-                    Status = status;
+        await _hubConnection.SendAsync(
+            "JoinActivity",
+            ID_Activite);
 
-                    await InvokeAsync(StateHasChanged);
-                });
-
-            await _hubConnection.StartAsync();
-
-            await _hubConnection.SendAsync(
-                "JoinActivity",
-                ActivityId);
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            if (_hubConnection is not null)
-                await _hubConnection.DisposeAsync();
-        }
     }
 
+    public async ValueTask DisposeAsync()
+    {
+        if (_hubConnection is not null)
+            await _hubConnection.DisposeAsync();
+    }
+
+
+    
+
+
+
+}
+
 </body>
+
 </html>
