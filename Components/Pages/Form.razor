@@ -1,70 +1,76 @@
-@page "/Form"
+@page "/Form/{id:int}";
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations;
+@using Microsoft.AspNetCore.Components.Forms;
+@inject ActiviteService activiteService
+@inject CitoyenService citoyenService
 
-<div class="form-page">
+<div class="container">
+    <header>
+        <a class="back-btn" href="/">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        <h1> @activitySelected?.Titre</h1>
+    </header>
 
-    <div class="form-container">
+    <article class="info">
+        <p><strong>Lieu :</strong> <span class="lieu">@activitySelected?.Lieu</span> </p>
+        <p><strong>Date :</strong> @activitySelected?.DateHeure.ToString("dd MMMM yyyy à HH") h</p>
+    </article>
 
-        <div class="form-header">
-            <h1>Inscription</h1>
-        </div>
+    <section>
+        <EditForm EditContext="@editContext" OnValidSubmit="@SaveCitoyen" FormName="inscriptionForm">
+        <DataAnnotationsValidator />
+            <div class="form">
+                <label for="prenom">Prénom *</label>
+                <InputText id="prenom" @bind-Value="citoyen.Prenom" />
+                <ValidationMessage For="@(()=>citoyen.Prenom)"/>
 
-        <div class="form-group">
-            <label for="prenom">Prénom</label>
+                <label for="nom">Nom *</label>
+                <InputText id="nom" @bind-Value="citoyen.Nom" />
+                <ValidationMessage For="@(()=>citoyen.Nom)"/>
 
-            <input id="prenom"
-                   type="text"
-                   @bind="Prenom"
-                   placeholder="Votre prénom" />
-        </div>
+                <label for="courriel">Adresse courriel *</label>
+                <InputText id="courriel" @bind-Value="citoyen.Courriel" />
+                <ValidationMessage For="@(()=>citoyen.Courriel)"/>
 
-        <div class="form-group">
-            <label for="nom">Nom</label>
-
-            <input id="nom"
-                   type="text"
-                   @bind="Nom"
-                   placeholder="Votre nom" />
-        </div>
-
-        <div class="form-group">
-            <label for="courriel">Courriel</label>
-
-            <input id="courriel"
-                   type="email"
-                   @bind="Courriel"
-                   placeholder="exemple@courriel.com" />
-        </div>
-
-        <button class="submit-button"
-                @onclick="Inscrire">
-            S'inscrire
-        </button>
-
-        @if (InscriptionReussie)
-        {
-            <div class="success-message">
-                ✅ Votre inscription a bien été enregistrée !
+                <div class="buttons">
+                    <button type="button" class="cancel">Annuler</button>
+                    <button type="submit" class="confirm">Confirmer l'inscription</button>
+                </div>
             </div>
-        }
-
-    </div>
-
+        </EditForm>
+    </section>
 </div>
 
 @code {
+    [Parameter]
+    public int Id {get; set;}
 
-    private string Prenom { get; set; } = "";
-    private string Nom { get; set; } = "";
-    private string Courriel { get; set; } = "";
+    public Citoyen citoyen = new Citoyen(); 
 
-    private bool InscriptionReussie { get; set; } = false;
+    public EditContext? editContext {get; set;}
 
-    private void Inscrire()
+    public ValidationMessageStore? MessageStore;
+    public Activite? activitySelected = new Activite();
+
+    protected override async Task OnInitializedAsync()
     {
-        Console.WriteLine($"Prénom : {Prenom}");
-        Console.WriteLine($"Nom : {Nom}");
-        Console.WriteLine($"Courriel : {Courriel}");
+        editContext = new EditContext(citoyen);
+        editContext.OnFieldChanged += HandleFieldChanged;
+        activitySelected = await activiteService.GetByID(Id);
+    }
 
-        InscriptionReussie = true;
+    protected async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    protected async Task SaveCitoyen()
+    {
+        Console.WriteLine("FORMULAIRE SOUMIS !");
+        await citoyenService.Add(citoyen);
+        await activiteService.DecrementCapacity(Id);
+        Console.WriteLine("CITOYEN AJOUTÉ !");
     }
 }

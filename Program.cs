@@ -42,6 +42,8 @@ builder.Services.AddSignalR();
 
 
 
+builder.Services.AddScoped<CitoyenService>();
+builder.Services.AddScoped<InscriptionService>();
 
 
 // Setup de la connexion à la BD

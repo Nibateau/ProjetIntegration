@@ -2,7 +2,6 @@
 
 <div class="card-body">
     <img src="@ImageUrl" alt="@Title" class="card-image" />
-
     <div class="card-content">
         <span class="status-badge @GetStatutClass()">
             @if (Statut == Statut.Ouverte)
@@ -19,8 +18,8 @@
             <span>Places disponibles: @AvailableSpots</span>
         </div>
         <div class="card-actions">
-            <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
-            <a href="" class="btn tt-hoves-medium text-white">S'inscrire</a>
+            <button @onclick="() => OnDetailsClick.InvokeAsync(Id)" class="btn tt-hoves-medium text-white">Détails</button>
+            <a href="/Form/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
         </div>
     </div>
 </div>
@@ -56,20 +55,11 @@
     {
         switch (Statut)
         {
-            case Statut.Ouverte:
-                return "Ouverte";
-
-            case Statut.Annulée:
-                return "Annulée";
-
-            case Statut.Passée:
-                return "Passée";
-
-            case Statut.Confirmée:
-                return "Confirmée";
-
-            default:
-                return "";
+            case Statut.Ouverte: return "Ouverte";
+            case Statut.Annulée: return "Annulée";
+            case Statut.Passée: return "Passée";
+            case Statut.Confirmée: return "Confirmée";
+            default: return "";
         }
     }
 
@@ -77,20 +67,11 @@
     {
         switch (Statut)
         {
-            case Statut.Ouverte:
-                return "status-ouverte";
-
-            case Statut.Annulée:
-                return "status-annulee";
-
-            case Statut.Passée:
-                return "status-passee";
-
-            case Statut.Confirmée:
-                return "status-confirmee";
-
-            default:
-                return "";
+            case Statut.Ouverte: return "status-ouverte";
+            case Statut.Annulée: return "status-annulee";
+            case Statut.Passée: return "status-passee";
+            case Statut.Confirmée: return "status-confirmee";
+            default: return "";
         }
     }
 }

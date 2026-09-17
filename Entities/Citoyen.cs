@@ -4,17 +4,19 @@ public class Citoyen
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage="Veuillez fournir votre nom")]
-    [StringLength(32, MinimumLength=2)]
+    [Required(ErrorMessage="Veuillez fournir votre nom !")]
+    [MinLength(2, ErrorMessage = "Votre nom doit avoir plus de 2 lettres !")]
+    [MaxLength(32, ErrorMessage = "Votre nom doit avoir moins de 32 lettres !")]
     public string Nom { get; set; } = string.Empty;
 
-    [Required(ErrorMessage="Veuillez fournir votre prénom")]
-    [StringLength(32, MinimumLength=2)]
+    [Required(ErrorMessage="Veuillez fournir votre prénom !")]
+    [MinLength(2, ErrorMessage = "Votre prénom doit avoir plus de 2 lettres !")]
+    [MaxLength(32, ErrorMessage = "Votre prénom doit avoir moins de 32 lettres !")]
     public string Prenom { get; set; } = string.Empty;
 
-    [Required(ErrorMessage="Veuillez fournir votre adresse courriel")]
-    [EmailAddress]
+    [Required(ErrorMessage="Veuillez fournir votre adresse courriel !")]
+    [EmailAddress(ErrorMessage = "Le format de votre adresse courriel n'est pas bonne !")]
     public string Courriel { get; set; } = string.Empty;
 
-    public ICollection<Inscription> Inscriptions { get; set; } = [];
+    public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }

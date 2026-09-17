@@ -77,4 +77,15 @@ public class ActiviteService
             await _dbContext.SaveChangesAsync();
         }
     }
+
+
+    public async Task DecrementCapacity(int id)
+    {
+        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        if (activiteSelected is null)
+            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+
+        activiteSelected.CapaciteMax -= 1;
+        await _dbContext.SaveChangesAsync();
+    }
 }
