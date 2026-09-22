@@ -1,175 +1,113 @@
-@page "/Form/{id:int}";
+@page "/Form/{id:int}"
 @rendermode InteractiveServer
-@using System.ComponentModel.DataAnnotations;
-@using Microsoft.AspNetCore.Components.Forms;
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using ProjetIntegration.Services
+
 @inject ActiviteService activiteService
 @inject CitoyenService citoyenService
+@inject EmailService EmailService
 
 <div class="container">
     <header>
         <a class="back-btn" href="/">
             <i class="fa-solid fa-chevron-left"></i>
         </a>
-        <h1> @activitySelected?.Titre</h1>
+        <h1>@activitySelected?.Titre</h1>
     </header>
 
     <article class="info">
-        <p><strong>Lieu :</strong> <span class="lieu">@activitySelected?.Lieu</span> </p>
-        <p><strong>Date :</strong> @activitySelected?.DateHeure.ToString("dd MMMM yyyy à HH") h</p>
+        <p><strong>Lieu :</strong> <span class="lieu">@activitySelected?.Lieu</span></p>
+        <p>
+            <strong>Date :</strong>
+            @activitySelected?.DateHeure.ToString("dd MMMM yyyy à HH") h
+        </p>
     </article>
 
     <section>
-        <EditForm EditContext="@editContext" OnValidSubmit="@SaveCitoyen" FormName="inscriptionForm">
-        <DataAnnotationsValidator />
+        <EditForm EditContext="@editContext"
+                  OnValidSubmit="@SaveCitoyen"
+                  FormName="inscriptionForm">
+            <DataAnnotationsValidator />
+
             <div class="form">
                 <label for="prenom">Prénom *</label>
                 <InputText id="prenom" @bind-Value="citoyen.Prenom" />
-                <ValidationMessage For="@(()=>citoyen.Prenom)"/>
+                <ValidationMessage For="@(() => citoyen.Prenom)" />
 
                 <label for="nom">Nom *</label>
                 <InputText id="nom" @bind-Value="citoyen.Nom" />
-                <ValidationMessage For="@(()=>citoyen.Nom)"/>
+                <ValidationMessage For="@(() => citoyen.Nom)" />
 
                 <label for="courriel">Adresse courriel *</label>
-                <InputText id="courriel" @bind-Value="citoyen.Courriel" />
-                <ValidationMessage For="@(()=>citoyen.Courriel)"/>
+                <InputText id="courriel" type="email" @bind-Value="citoyen.Courriel" />
+                <ValidationMessage For="@(() => citoyen.Courriel)" />
 
                 <div class="buttons">
-                    <button type="button" class="cancel">Annuler</button>
-                    <button type="submit" class="confirm">Confirmer l'inscription</button>
+                    <a class="cancel" href="/">Annuler</a>
+                    <button type="submit" class="confirm">
+                        Confirmer l'inscription
+                    </button>
                 </div>
+
+                @if (InscriptionReussie)
+                {
+                    <div class="success-message">
+                        Votre inscription a bien été enregistrée !
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(MessageErreur))
+                {
+                    <div class="error-message">
+                        @MessageErreur
+                    </div>
+                }
             </div>
         </EditForm>
     </section>
-@page "/Form"
-@rendermode InteractiveServer
-@using ProjetIntegration.Services
-@inject EmailService EmailService
-
-<div class="form-page">
-
-    <div class="form-container">
-
-        <div class="form-header">
-            <h1>Inscription</h1>
-        </div>
-
-        <div class="form-group">
-            <label for="prenom">Prénom</label>
-
-            <input id="prenom"
-                   type="text"
-                   @bind="Prenom"
-                   placeholder="Votre prénom" />
-        </div>
-
-        <div class="form-group">
-            <label for="nom">Nom</label>
-
-            <input id="nom"
-                   type="text"
-                   @bind="Nom"
-                   placeholder="Votre nom" />
-        </div>
-
-        <div class="form-group">
-            <label for="courriel">Courriel</label>
-
-            <input id="courriel"
-                   type="email"
-                   @bind="Courriel"
-                   placeholder="exemple@courriel.com" />
-        </div>
-
-        <button class="submit-button"
-                @onclick="Inscrire">
-            S'inscrire
-        </button>
-
-        @if (InscriptionReussie)
-        {
-            <div class="success-message">
-                ✅ Votre inscription a bien été enregistrée !
-            </div>
-        }
-
-        @if (!string.IsNullOrEmpty(MessageErreur))
-        {
-            <div class="error-message">
-                ❌ @MessageErreur
-            </div>
-        }
-
-    </div>
-
 </div>
 
 @code {
     [Parameter]
-    public int Id {get; set;}
+    public int Id { get; set; }
 
-    public Citoyen citoyen = new Citoyen(); 
+    private readonly Citoyen citoyen = new();
+    private EditContext editContext = null!;
+    private Activite? activitySelected;
 
-    public EditContext? editContext {get; set;}
-
-    public ValidationMessageStore? MessageStore;
-    public Activite? activitySelected = new Activite();
+    private bool InscriptionReussie;
+    private string MessageErreur = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         editContext = new EditContext(citoyen);
-        editContext.OnFieldChanged += HandleFieldChanged;
         activitySelected = await activiteService.GetByID(Id);
     }
 
-    protected async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
-    {
-        await InvokeAsync(StateHasChanged);
-    }
-
-    protected async Task SaveCitoyen()
-    {
-        Console.WriteLine("FORMULAIRE SOUMIS !");
-        await citoyenService.Add(citoyen);
-        await activiteService.DecrementCapacity(Id);
-        Console.WriteLine("CITOYEN AJOUTÉ !");
-    private bool InscriptionReussie { get; set; } = false;
-    private string MessageErreur { get; set; } = "";
-
-    private async Task Inscrire()
+    private async Task SaveCitoyen()
     {
         try
         {
-          
-            if (string.IsNullOrWhiteSpace(Prenom) ||
-                string.IsNullOrWhiteSpace(Nom) ||
-                string.IsNullOrWhiteSpace(Courriel))
-            {
-                MessageErreur = "Veuillez remplir tous les champs.";
-                return;
-            }
+            await citoyenService.Add(citoyen);
+            await activiteService.DecrementCapacity(Id);
 
-        
-            string message =
-                $"Bonjour {Prenom},\n\n" +
-                $"Votre inscription a bien été reçue.\n\n" +
-                $"Merci !";
-
-         
             await EmailService.EnvoyerEmailAsync(
-                Courriel,
+                citoyen.Courriel,
                 "Confirmation d'inscription",
-                message);
+                $"Bonjour {citoyen.Prenom},\n\n" +
+                "Votre inscription a bien été reçue.\n\n" +
+                "Merci !");
 
             InscriptionReussie = true;
-            MessageErreur = "";
-
-            Console.WriteLine($"Courriel envoyé à : {Courriel}");
+            MessageErreur = string.Empty;
         }
         catch (Exception ex)
         {
-            MessageErreur = "Une erreur est survenue lors de l'envoi du courriel.";
-            Console.WriteLine($"ERREUR EMAIL : {ex.Message}");
+            MessageErreur = "Une erreur est survenue lors de l'inscription.";
+            Console.WriteLine($"Erreur : {ex.Message}");
         }
     }
 }
