@@ -1,0 +1,15 @@
+
+
+<div class="alert-popup" role="status" aria-live="polite">
+    <div class="alert-icon" aria-hidden="true">OK</div>
+    <div>
+        <strong>Confirmation</strong>
+        <p>@Message</p>
+    </div>
+</div>
+
+
+@code {
+    [Parameter]
+    public string? Message { get; set; }
+}

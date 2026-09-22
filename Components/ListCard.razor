@@ -4,7 +4,7 @@
     <img src="@ImageUrl" alt="@Title" class="card-image" />
     <div class="card-content">
         <span class="status-badge @GetStatutClass()">
-            @if (Statut == Statut.Ouverte)
+            @if (Statut == StatutActivité.Ouverte)
             {
                 <svg class="status-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M20 6L9 17L4 12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -44,7 +44,7 @@
     public EventCallback<int> OnDetailsClick { get; set; }
 
     [Parameter]
-    public Statut Statut { get; set; }
+    public StatutActivité Statut { get; set; }
 
     private async Task HandleDetailClick()
     {
@@ -55,10 +55,10 @@
     {
         switch (Statut)
         {
-            case Statut.Ouverte: return "Ouverte";
-            case Statut.Annulée: return "Annulée";
-            case Statut.Passée: return "Passée";
-            case Statut.Confirmée: return "Confirmée";
+            case StatutActivité.Ouverte: return "Ouverte";
+            case StatutActivité.Annulée: return "Annulée";
+            case StatutActivité.Passée: return "Passée";
+            case StatutActivité.Confirmée: return "Confirmée";
             default: return "";
         }
     }
@@ -67,10 +67,10 @@
     {
         switch (Statut)
         {
-            case Statut.Ouverte: return "status-ouverte";
-            case Statut.Annulée: return "status-annulee";
-            case Statut.Passée: return "status-passee";
-            case Statut.Confirmée: return "status-confirmee";
+            case StatutActivité.Ouverte: return "status-ouverte";
+            case StatutActivité.Annulée: return "status-annulee";
+            case StatutActivité.Passée: return "status-passee";
+            case StatutActivité.Confirmée: return "status-confirmee";
             default: return "";
         }
     }

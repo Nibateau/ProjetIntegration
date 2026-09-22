@@ -51,4 +51,11 @@ public class ActiviteService
         activiteSelected.CapaciteMax -= 1;
         await _dbContext.SaveChangesAsync();
     }
+
+    public async Task<int> CountCapacity(int id)
+    {
+        Activite activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        int capacity = activiteSelected.CapaciteMax;
+        return capacity;
+    }
 }

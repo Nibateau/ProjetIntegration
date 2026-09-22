@@ -2,11 +2,21 @@
 @rendermode InteractiveServer
 @using System.ComponentModel.DataAnnotations;
 @using Microsoft.AspNetCore.Components.Forms;
+@using ProjetIntegration.Enums;
 @inject ActiviteService activiteService
 @inject CitoyenService citoyenService
 @inject InscriptionService inscriptionService
 
 <div class="container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <AlertPopUp Message="@successMessage" />
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <AlertPopUp Message="@errorMessage" />
+    }
     <header>
         <a class="back-btn" href="/">
             <i class="fa-solid fa-chevron-left"></i>
@@ -52,9 +62,10 @@
 
     public EditContext? editContext {get; set;}
 
-    public ValidationMessageStore? MessageStore;
+    //public ValidationMessageStore? MessageStore;
     public Activite? activitySelected = new Activite();
-
+    public string ?errorMessage = null;
+    public string? successMessage = null;
     protected override async Task OnInitializedAsync()
     {
         editContext = new EditContext(citoyen);
@@ -68,11 +79,37 @@
     }
     protected async Task SaveCitoyen()
     {
-        Console.WriteLine("FORMULAIRE SOUMIS !");
-        await citoyenService.Add(citoyen);
-        Console.WriteLine("CITOYEN AJOUTÉ !");
-        await inscriptionService.Add(new Inscription { ID_Citoyen = citoyen.Id, ID_Activite = Id , DateInscription = DateTime.Now, Statut = Statut.Confirmée });
-        Console.WriteLine("INSCRIPTION ENREGISTRÉE !");
-        await activiteService.DecrementCapacity(Id);
+        errorMessage = null;        
+        if(activitySelected?.Statut != StatutActivité.Ouverte )
+        {
+            errorMessage = "L'activité n'est plus ouverte";
+            return;
+        }
+
+        int nbCapacity = await activiteService.CountCapacity(Id);
+        if(nbCapacity <= 0)
+        {
+            errorMessage = "L'activité est complète";
+            return;
+        }
+
+        if (await citoyenService.EmailExists(citoyen.Courriel))
+        {
+            errorMessage = "Un citoyen avec ce courriel existe déjà";
+        }
+        else
+        {
+            Console.WriteLine("FORMULAIRE SOUMIS !");
+            await citoyenService.Add(citoyen);
+            Console.WriteLine("CITOYEN AJOUTÉ !");
+            await inscriptionService.Add(new Inscription { ID_Citoyen = citoyen.Id, ID_Activite = Id , DateInscription = DateTime.Now, Statut = Enums.StatutInscription.Confirmée });
+            Console.WriteLine("INSCRIPTION ENREGISTRÉE !");
+            await activiteService.DecrementCapacity(Id);
+            successMessage = $"{citoyen.Prenom} {citoyen.Nom} a été inscrit avec succès à l'activité {activitySelected?.Titre}";
+            citoyen = new Citoyen();
+            editContext = new EditContext(citoyen);
+            await Task.Delay(3000);
+            
+        }
     }
 }
