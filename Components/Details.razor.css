@@ -47,13 +47,18 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background-color: #0d233a;
+    background-color: #0B2341;
     border: none;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.dismiss-btn:hover, .dismiss-btn:focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
 }
 
 .dismiss-btn svg {
@@ -98,16 +103,21 @@
     justify-content: center;
 }
 
-.btn-sinscrire {
-    background-color: #0b2238;
-    color: #ffffff;
+.btn {
+    background-color: #0B2341;
     text-decoration: none;
     text-align: center;
     padding: 12px 48px;
     font-size: 1.5rem;
-    border: none;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    border: 1px solid transparent;
+    border-radius: 0px;
     display: inline-block;
     width: 60%;
     max-width: 300px;
+}
+
+.btn:hover, .btn:focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
 }

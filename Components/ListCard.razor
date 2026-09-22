@@ -1,8 +1,8 @@
 @using System.Linq.Expressions
 
 <div class="card-body">
-    <img src="@ImageUrl" alt="@Title" class="card-image" />
-    <div class="card-content">
+    <div class="card-image-wrapper">
+        <img src="@ImageUrl" alt="@Title" class="card-image" />
         <span class="status-badge @GetStatutClass()">
             @if (Statut == StatutActivité.Ouverte)
             {
@@ -12,13 +12,16 @@
             }
             @GetStatusName()
         </span>
-        <h3 class="tt-hoves-bold text-darkblue">@Title</h3>
+    </div>
+
+    <div class="card-content">
+        <h4 class="tt-hoves-bold text-darkblue">@Title</h4>
         <div class="card-info tt-hoves-medium text-darkblue">
             <span>@Date</span>
             <span>Places disponibles: @AvailableSpots</span>
         </div>
         <div class="card-actions">
-            <button @onclick="() => OnDetailsClick.InvokeAsync(Id)" class="btn tt-hoves-medium text-white">Détails</button>
+            <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
             <a href="/Form/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
         </div>
     </div>
