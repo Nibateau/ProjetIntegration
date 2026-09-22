@@ -1,3 +1,4 @@
+
 @page "/Form/{id:int}"
 @rendermode InteractiveServer
 
@@ -125,51 +126,100 @@
 
     private string MessageErreur = string.Empty;
 
+
     protected override async Task OnInitializedAsync()
     {
         editContext = new EditContext(citoyen);
+
         activitySelected = await activiteService.GetByID(Id);
     }
+
 
     private async Task SaveCitoyen()
     {
         try
         {
+            MessageErreur = string.Empty;
+            InscriptionReussie = false;
+
+            // Vérifier que l'activité existe
             if (activitySelected == null)
             {
                 MessageErreur = "Cette activité n'existe pas.";
                 return;
             }
 
-            await citoyenService.Add(citoyen);
 
+            // Chercher si le citoyen existe déjà
             var citoyenBD = await Db.Citoyens
-                .FirstOrDefaultAsync(c => c.Courriel == citoyen.Courriel);
+                .FirstOrDefaultAsync(c =>
+                    c.Courriel == citoyen.Courriel);
 
+
+            // Si le citoyen n'existe pas, le créer
             if (citoyenBD == null)
             {
-                MessageErreur = "Impossible de récupérer le citoyen.";
+                citoyenBD = new Citoyen
+                {
+                    Prenom = citoyen.Prenom,
+                    Nom = citoyen.Nom,
+                    Courriel = citoyen.Courriel
+                };
+
+                Db.Citoyens.Add(citoyenBD);
+
+                await Db.SaveChangesAsync();
+            }
+
+
+            // Vérifier si le citoyen est déjà inscrit
+            var inscriptionExistante =
+                await Db.Inscriptions
+                    .FirstOrDefaultAsync(i =>
+                        i.ID_Citoyen == citoyenBD.Id &&
+                        i.ID_Activite == Id);
+
+
+            if (inscriptionExistante != null)
+            {
+                MessageErreur =
+                    "Vous êtes déjà inscrit à cette activité.";
+
                 return;
             }
 
+
+            // Créer un token unique
             var token = Guid.NewGuid().ToString();
 
+
+            // Créer l'inscription
             var inscription = new Inscription
             {
                 ID_Citoyen = citoyenBD.Id,
                 ID_Activite = Id,
+                DateInscription = DateTime.Now,
                 Token = token
             };
 
-            await inscriptionService.Add(inscription);
 
+            Db.Inscriptions.Add(inscription);
+
+            await Db.SaveChangesAsync();
+
+
+            // Diminuer la capacité de l'activité
             await activiteService.DecrementCapacity(Id);
 
-            var lienDesinscription =
-                $"https://http://localhost:5184/desinscription/{token}";
 
+            // Créer le lien de désinscription
+            var lienDesinscription =
+                $"http://localhost:5184/desinscription/{token}";
+
+
+            // Créer le contenu du courriel
             var message = $@"
-Bonjour {citoyen.Prenom},
+Bonjour {citoyenBD.Prenom},
 
 Votre inscription à l'activité a bien été confirmée !
 
@@ -195,29 +245,46 @@ DATE
 
 Merci pour votre inscription !
 
-Si vous ne pouvez finalement plus participer à cette activité, vous pouvez vous désinscrire de cette activité en cliquant sur le lien suivant :
+Si vous ne pouvez finalement plus participer à cette activité,
+vous pouvez vous désinscrire en cliquant sur le lien suivant :
 
-{lienDesinscription}
+<a href=""{lienDesinscription}"">
+    Se désinscrire de cette activité
+</a>
 
 ------------------------------------------
 
 Merci et au plaisir !
 ";
 
+
+            // Envoyer le courriel
             await EmailService.EnvoyerEmailAsync(
-                citoyen.Courriel,
+                citoyenBD.Courriel,
                 "Confirmation d'inscription",
                 message);
 
+
+            // Afficher la confirmation
             InscriptionReussie = true;
+
             MessageErreur = string.Empty;
+
+
+            // Afficher dans la console pour faciliter les tests
+            Console.WriteLine(
+                $"Token de désinscription : {token}");
+
+            Console.WriteLine(
+                $"Lien de désinscription : {lienDesinscription}");
         }
         catch (Exception ex)
         {
             MessageErreur =
                 "Une erreur est survenue lors de l'inscription.";
 
-            Console.WriteLine($"Erreur lors de l'inscription : {ex}");
+            Console.WriteLine(
+                $"Erreur lors de l'inscription : {ex}");
         }
     }
 }

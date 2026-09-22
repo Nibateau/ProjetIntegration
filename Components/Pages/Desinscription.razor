@@ -1,11 +1,10 @@
 
 @page "/desinscription/{Token}"
+@rendermode InteractiveServer
 
 @using Microsoft.EntityFrameworkCore
-@using ProjetIntegration.Services
 
 @inject AppDbContext Db
-@inject EmailService EmailService
 
 <div class="container">
 
@@ -15,65 +14,19 @@
 
     @if (Chargement)
     {
-        <p>Chargement de votre inscription...</p>
+        <div class="success-message">
+            <p>Traitement de votre désinscription...</p>
+        </div>
     }
     else if (Succes)
     {
         <div class="success-message">
 
-            <h2>Désinscription confirmée</h2>
+            <h2>Vous avez été désinscrit avec succès !</h2>
 
             <p>
-                @Message
+                Votre inscription à l'activité a été supprimée.
             </p>
-
-        </div>
-    }
-    else if (Inscription != null)
-    {
-        <div class="confirmation-message">
-
-            <h2>Voulez-vous vous désinscrire ?</h2>
-
-            <p>
-                Bonjour
-                <strong>@Inscription.Citoyen.Prenom</strong>,
-            </p>
-
-            <p>
-                Vous êtes actuellement inscrit à l'activité :
-            </p>
-
-            <h3>
-                @Inscription.Activite.Titre
-            </h3>
-
-            <p>
-                Êtes-vous certain de vouloir vous désinscrire
-                de cette activité ?
-            </p>
-
-            <button class="btn btn-danger"
-                    @onclick="Desinscrire"
-                    disabled="@Traitement">
-
-                @if (Traitement)
-                {
-                    <span>Désinscription...</span>
-                }
-                else
-                {
-                    <span>Se désinscrire</span>
-                }
-
-            </button>
-
-            @if (!string.IsNullOrEmpty(Message))
-            {
-                <p class="text-danger">
-                    @Message
-                </p>
-            }
 
         </div>
     }
@@ -81,10 +34,11 @@
     {
         <div class="error-message">
 
-            <h2>Erreur</h2>
+            <h2>Lien invalide</h2>
 
             <p>
-                @Message
+                Ce lien de désinscription est invalide ou
+                l'inscription a déjà été supprimée.
             </p>
 
         </div>
@@ -92,125 +46,67 @@
 
 </div>
 
-
 @code {
-
 
     [Parameter]
     public string Token { get; set; } = "";
 
-
-
-    private Inscription? Inscription;
-
     private bool Chargement = true;
-
     private bool Succes = false;
-
-    private bool Traitement = false;
-
-    private string Message = "";
-
-
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            Inscription = await Db.Inscriptions
+            Console.WriteLine("=================================");
+            Console.WriteLine("DÉSINSCRIPTION");
+            Console.WriteLine($"Token reçu : [{Token}]");
+            Console.WriteLine("=================================");
 
-                .Include(i => i.Activite)
+            // Chercher l'inscription
+            var inscription = await Db.Inscriptions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(i => i.Token == Token);
 
-                .Include(i => i.Citoyen)
-
-                .FirstOrDefaultAsync(i =>
-                    i.Token == Token);
-
-
-          
-            if (Inscription == null)
+            if (inscription == null)
             {
-                Message =
-                    "Ce lien de désinscription est invalide " +
-                    "ou l'inscription a déjà été supprimée.";
+                Console.WriteLine(
+                    "AUCUNE INSCRIPTION TROUVÉE.");
+
+                return;
             }
+
+            Console.WriteLine(
+                $"Inscription trouvée : {inscription.Id}");
+
+            // Recharger l'inscription pour pouvoir la supprimer
+            var inscriptionASupprimer =
+                await Db.Inscriptions
+                    .FirstOrDefaultAsync(i => i.Id == inscription.Id);
+
+            if (inscriptionASupprimer == null)
+            {
+                return;
+            }
+
+            // Supprimer l'inscription
+            Db.Inscriptions.Remove(inscriptionASupprimer);
+
+            await Db.SaveChangesAsync();
+
+            Console.WriteLine(
+                "INSCRIPTION SUPPRIMÉE.");
+
+            Succes = true;
         }
         catch (Exception ex)
         {
-            Message =
-                "Une erreur est survenue lors du chargement " +
-                "de votre inscription.";
-
             Console.WriteLine(
-                $"Erreur désinscription : {ex.Message}");
+                $"ERREUR : {ex}");
         }
         finally
         {
             Chargement = false;
         }
     }
-
-
-
-    private async Task Desinscrire()
-    {
-        if (Inscription == null)
-            return;
-
-        try
-        {
-            Traitement = true;
-
-            Message = "";
-
-
-
-            string courriel =
-                Inscription.Citoyen.Courriel;
-
-            string prenom =
-                Inscription.Citoyen.Prenom;
-
-            string nomActivite =
-                Inscription.Activite.Titre;
-
-
-
-            Db.Inscriptions.Remove(Inscription);
-
-            await Db.SaveChangesAsync();
-
-
-
-            await EmailService.EnvoyerConfirmationDesinscription(
-                courriel,
-                prenom,
-                nomActivite);
-
-
-
-
-            Succes = true;
-
-            Inscription = null;
-
-            Message =
-                $"Vous avez été désinscrit avec succès " +
-                $"de l'activité « {nomActivite} ». " +
-                "Un courriel de confirmation vous a été envoyé.";
-        }
-        catch (Exception ex)
-        {
-            Message =
-                "Une erreur est survenue lors de votre désinscription.";
-
-            Console.WriteLine(
-                $"Erreur désinscription : {ex.Message}");
-        }
-        finally
-        {
-            Traitement = false;
-        }
-    }
 }
-
