@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Security;
 
 public class ActiviteService
 {
@@ -41,6 +42,13 @@ public class ActiviteService
     {
         _dbContext.Activites.Add(a);
 
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task DecrementCapacity(int id)
+    {
+        Activite activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        activiteSelected.CapaciteMax -= 1;
         await _dbContext.SaveChangesAsync();
     }
 }

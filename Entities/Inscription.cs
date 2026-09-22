@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 public class Inscription
 {
     public int Id { get; set; }

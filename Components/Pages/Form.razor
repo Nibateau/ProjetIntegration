@@ -1,3 +1,46 @@
+@page "/Form/{id:int}";
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations;
+@using Microsoft.AspNetCore.Components.Forms;
+@inject ActiviteService activiteService
+@inject CitoyenService citoyenService
+
+<div class="container">
+    <header>
+        <a class="back-btn" href="/">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        <h1> @activitySelected?.Titre</h1>
+    </header>
+
+    <article class="info">
+        <p><strong>Lieu :</strong> <span class="lieu">@activitySelected?.Lieu</span> </p>
+        <p><strong>Date :</strong> @activitySelected?.DateHeure.ToString("dd MMMM yyyy à HH") h</p>
+    </article>
+
+    <section>
+        <EditForm EditContext="@editContext" OnValidSubmit="@SaveCitoyen" FormName="inscriptionForm">
+        <DataAnnotationsValidator />
+            <div class="form">
+                <label for="prenom">Prénom *</label>
+                <InputText id="prenom" @bind-Value="citoyen.Prenom" />
+                <ValidationMessage For="@(()=>citoyen.Prenom)"/>
+
+                <label for="nom">Nom *</label>
+                <InputText id="nom" @bind-Value="citoyen.Nom" />
+                <ValidationMessage For="@(()=>citoyen.Nom)"/>
+
+                <label for="courriel">Adresse courriel *</label>
+                <InputText id="courriel" @bind-Value="citoyen.Courriel" />
+                <ValidationMessage For="@(()=>citoyen.Courriel)"/>
+
+                <div class="buttons">
+                    <button type="button" class="cancel">Annuler</button>
+                    <button type="submit" class="confirm">Confirmer l'inscription</button>
+                </div>
+            </div>
+        </EditForm>
+    </section>
 @page "/Form"
 @rendermode InteractiveServer
 @using ProjetIntegration.Services
@@ -62,11 +105,34 @@
 </div>
 
 @code {
+    [Parameter]
+    public int Id {get; set;}
 
-    private string Prenom { get; set; } = "";
-    private string Nom { get; set; } = "";
-    private string Courriel { get; set; } = "";
+    public Citoyen citoyen = new Citoyen(); 
 
+    public EditContext? editContext {get; set;}
+
+    public ValidationMessageStore? MessageStore;
+    public Activite? activitySelected = new Activite();
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(citoyen);
+        editContext.OnFieldChanged += HandleFieldChanged;
+        activitySelected = await activiteService.GetByID(Id);
+    }
+
+    protected async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    protected async Task SaveCitoyen()
+    {
+        Console.WriteLine("FORMULAIRE SOUMIS !");
+        await citoyenService.Add(citoyen);
+        await activiteService.DecrementCapacity(Id);
+        Console.WriteLine("CITOYEN AJOUTÉ !");
     private bool InscriptionReussie { get; set; } = false;
     private string MessageErreur { get; set; } = "";
 
