@@ -1,0 +1,216 @@
+
+@page "/desinscription/{Token}"
+
+@using Microsoft.EntityFrameworkCore
+@using ProjetIntegration.Services
+
+@inject AppDbContext Db
+@inject EmailService EmailService
+
+<div class="container">
+
+    <header>
+        <h1>Désinscription</h1>
+    </header>
+
+    @if (Chargement)
+    {
+        <p>Chargement de votre inscription...</p>
+    }
+    else if (Succes)
+    {
+        <div class="success-message">
+
+            <h2>Désinscription confirmée</h2>
+
+            <p>
+                @Message
+            </p>
+
+        </div>
+    }
+    else if (Inscription != null)
+    {
+        <div class="confirmation-message">
+
+            <h2>Voulez-vous vous désinscrire ?</h2>
+
+            <p>
+                Bonjour
+                <strong>@Inscription.Citoyen.Prenom</strong>,
+            </p>
+
+            <p>
+                Vous êtes actuellement inscrit à l'activité :
+            </p>
+
+            <h3>
+                @Inscription.Activite.Titre
+            </h3>
+
+            <p>
+                Êtes-vous certain de vouloir vous désinscrire
+                de cette activité ?
+            </p>
+
+            <button class="btn btn-danger"
+                    @onclick="Desinscrire"
+                    disabled="@Traitement">
+
+                @if (Traitement)
+                {
+                    <span>Désinscription...</span>
+                }
+                else
+                {
+                    <span>Se désinscrire</span>
+                }
+
+            </button>
+
+            @if (!string.IsNullOrEmpty(Message))
+            {
+                <p class="text-danger">
+                    @Message
+                </p>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="error-message">
+
+            <h2>Erreur</h2>
+
+            <p>
+                @Message
+            </p>
+
+        </div>
+    }
+
+</div>
+
+
+@code {
+
+
+    [Parameter]
+    public string Token { get; set; } = "";
+
+
+
+    private Inscription? Inscription;
+
+    private bool Chargement = true;
+
+    private bool Succes = false;
+
+    private bool Traitement = false;
+
+    private string Message = "";
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Inscription = await Db.Inscriptions
+
+                .Include(i => i.Activite)
+
+                .Include(i => i.Citoyen)
+
+                .FirstOrDefaultAsync(i =>
+                    i.Token == Token);
+
+
+          
+            if (Inscription == null)
+            {
+                Message =
+                    "Ce lien de désinscription est invalide " +
+                    "ou l'inscription a déjà été supprimée.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Message =
+                "Une erreur est survenue lors du chargement " +
+                "de votre inscription.";
+
+            Console.WriteLine(
+                $"Erreur désinscription : {ex.Message}");
+        }
+        finally
+        {
+            Chargement = false;
+        }
+    }
+
+
+
+    private async Task Desinscrire()
+    {
+        if (Inscription == null)
+            return;
+
+        try
+        {
+            Traitement = true;
+
+            Message = "";
+
+
+
+            string courriel =
+                Inscription.Citoyen.Courriel;
+
+            string prenom =
+                Inscription.Citoyen.Prenom;
+
+            string nomActivite =
+                Inscription.Activite.Titre;
+
+
+
+            Db.Inscriptions.Remove(Inscription);
+
+            await Db.SaveChangesAsync();
+
+
+
+            await EmailService.EnvoyerConfirmationDesinscription(
+                courriel,
+                prenom,
+                nomActivite);
+
+
+
+
+            Succes = true;
+
+            Inscription = null;
+
+            Message =
+                $"Vous avez été désinscrit avec succès " +
+                $"de l'activité « {nomActivite} ». " +
+                "Un courriel de confirmation vous a été envoyé.";
+        }
+        catch (Exception ex)
+        {
+            Message =
+                "Une erreur est survenue lors de votre désinscription.";
+
+            Console.WriteLine(
+                $"Erreur désinscription : {ex.Message}");
+        }
+        finally
+        {
+            Traitement = false;
+        }
+    }
+}
+
