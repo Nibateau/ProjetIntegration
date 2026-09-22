@@ -41,6 +41,67 @@
             </div>
         </EditForm>
     </section>
+@page "/Form"
+@rendermode InteractiveServer
+@using ProjetIntegration.Services
+@inject EmailService EmailService
+
+<div class="form-page">
+
+    <div class="form-container">
+
+        <div class="form-header">
+            <h1>Inscription</h1>
+        </div>
+
+        <div class="form-group">
+            <label for="prenom">Prénom</label>
+
+            <input id="prenom"
+                   type="text"
+                   @bind="Prenom"
+                   placeholder="Votre prénom" />
+        </div>
+
+        <div class="form-group">
+            <label for="nom">Nom</label>
+
+            <input id="nom"
+                   type="text"
+                   @bind="Nom"
+                   placeholder="Votre nom" />
+        </div>
+
+        <div class="form-group">
+            <label for="courriel">Courriel</label>
+
+            <input id="courriel"
+                   type="email"
+                   @bind="Courriel"
+                   placeholder="exemple@courriel.com" />
+        </div>
+
+        <button class="submit-button"
+                @onclick="Inscrire">
+            S'inscrire
+        </button>
+
+        @if (InscriptionReussie)
+        {
+            <div class="success-message">
+                ✅ Votre inscription a bien été enregistrée !
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(MessageErreur))
+        {
+            <div class="error-message">
+                ❌ @MessageErreur
+            </div>
+        }
+
+    </div>
+
 </div>
 
 @code {
@@ -72,5 +133,43 @@
         await citoyenService.Add(citoyen);
         await activiteService.DecrementCapacity(Id);
         Console.WriteLine("CITOYEN AJOUTÉ !");
+    private bool InscriptionReussie { get; set; } = false;
+    private string MessageErreur { get; set; } = "";
+
+    private async Task Inscrire()
+    {
+        try
+        {
+          
+            if (string.IsNullOrWhiteSpace(Prenom) ||
+                string.IsNullOrWhiteSpace(Nom) ||
+                string.IsNullOrWhiteSpace(Courriel))
+            {
+                MessageErreur = "Veuillez remplir tous les champs.";
+                return;
+            }
+
+        
+            string message =
+                $"Bonjour {Prenom},\n\n" +
+                $"Votre inscription a bien été reçue.\n\n" +
+                $"Merci !";
+
+         
+            await EmailService.EnvoyerEmailAsync(
+                Courriel,
+                "Confirmation d'inscription",
+                message);
+
+            InscriptionReussie = true;
+            MessageErreur = "";
+
+            Console.WriteLine($"Courriel envoyé à : {Courriel}");
+        }
+        catch (Exception ex)
+        {
+            MessageErreur = "Une erreur est survenue lors de l'envoi du courriel.";
+            Console.WriteLine($"ERREUR EMAIL : {ex.Message}");
+        }
     }
 }
