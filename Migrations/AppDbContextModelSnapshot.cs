@@ -72,7 +72,8 @@ namespace ProjetIntegration.Migrations
 
                     b.Property<string>("Courriel")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
 
                     b.Property<string>("Nom")
                         .IsRequired()
@@ -85,6 +86,9 @@ namespace ProjetIntegration.Migrations
                         .HasColumnType("varchar(32)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Courriel")
+                        .IsUnique();
 
                     b.ToTable("Citoyens");
                 });
@@ -335,6 +339,31 @@ namespace ProjetIntegration.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("Utilisateur", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Identifiant")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("MotDePasseHash")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Utilisateurs");
                 });
 
             modelBuilder.Entity("Inscription", b =>

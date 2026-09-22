@@ -1,6 +1,18 @@
 @page "/Login"
+@using Microsoft.Extensions.Configuration.UserSecrets
+@using ProjetIntegration.Services
+@inject UtilisateurService utilisateurService
 
 <div class="container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <AlertPopUp Message="@successMessage" />
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <AlertPopUp Message="@errorMessage" />
+    }
     <header>
         <h1>Connexion</h1>
     </header>
@@ -17,7 +29,7 @@
                 <InputText id="password" type="password" @bind-Value="user.MotDePasseHash" />
                 <ValidationMessage For="@(()=>user.MotDePasseHash)"/>
 
-                <InputCheckbox @bind-Value="" />
+                <input type="checkbox" checked="@isChecked" @oninput="CheckboxChanged"/>
                 <label for="rememberMe">Se souvenir de moi</label>
 
                 <div class="buttons">
@@ -29,6 +41,17 @@
 </div>
 
 @code{
+    [Parameter]
+    public bool IsChecked {get; set;} = true;
+
+    private bool isChecked;
+
+    public string errorMessage;
+    public string successMessage;
+    private void CheckboxChanged(ChangeEventArgs e)
+    {
+        
+    }
     public Utilisateur user = new Utilisateur();
 
     public EditContext? editContext {get; set;}
@@ -41,7 +64,7 @@
     protected async Task SignIn()
     {
         // Logique de connexion ici
-        Console.WriteLine("Tentative de connexion avec l'identifiant : " + user.Identifiant);
-
+        await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
+        successMessage = $"{user.Identifiant} est bien entré dans la liste";
     }
 }

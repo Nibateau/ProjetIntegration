@@ -39,7 +39,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 builder.Services.AddScoped<ActiviteService>();
 builder.Services.AddScoped<CitoyenService>();
 builder.Services.AddScoped<InscriptionService>();
-
+builder.Services.AddScoped<UtilisateurService>();
 
 // Setup de la connexion à la BD
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
