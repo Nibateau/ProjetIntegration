@@ -21,6 +21,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Activite>()
             .Property(a => a.Statut)
             .HasConversion<string>();
+            
         // CITOYEN
 
         // INSCRIPTION

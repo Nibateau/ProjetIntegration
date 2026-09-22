@@ -8,6 +8,7 @@ public class Inscription
     public Citoyen Citoyen { get; set; } = null!;
     public DateTime DateInscription { get; set; } = DateTime.Now;
     public Statut Statut { get; set; }
+    public String Token { get; set; } = null!;
 
 
     public Inscription(int id_Activite, int id_Citoyen, Statut statut)

@@ -1,5 +1,6 @@
 @page "/livetest/{id:int}";
 @using Microsoft.AspNetCore.SignalR.Client
+@using Microsoft.AspNetCore.Components.Forms;
 @implements IAsyncDisposable
 @inject ActiviteService activiteService
 
@@ -17,7 +18,7 @@
 <body>
     <h1>Page to test SignalR</h1>
 
-    @if(activite is null)
+    @if (activite is null)
     {
         <h2>No Activity Found</h2>
     }
@@ -25,9 +26,30 @@
     {
         <h2>@activite?.Titre</h2>
         <div>@activite?.Statut</div>
+        <div>@activite?.Inscriptions.Count(inscription => inscription.ID_Activite == Id); / @activite?.CapaciteMax</div>
+
+
+
+        <EditForm EditContext="@editContext" OnValidSubmit="@SaveCitoyen" FormName="inscriptionForm">
+            <DataAnnotationsValidator />
+            <div class="form">
+                
+
+                <div class="buttons">
+                    <button type="submit" class="confirm">Ajouter Inscription</button>
+                </div>
+            </div>
+        </EditForm>
+
+
+
+
     }
 
     
+
+
+
 
 
     
@@ -45,11 +67,27 @@
 
     private Activite? activite;
 
+
+
+    public Citoyen citoyen = new Citoyen();
+
+    public EditContext? editContext { get; set; }
+
+    public ValidationMessageStore? MessageStore;
+
+
+
+    
+
+
+
         
     protected override async Task OnInitializedAsync()
     {
 
         activite = await activiteService.GetByID(Id);
+        editContext = new EditContext(citoyen);
+        editContext.OnFieldChanged += HandleFieldChanged;
 
 
         _hubConnection = new HubConnectionBuilder()
@@ -77,13 +115,23 @@
 
     }
 
+    protected async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (_hubConnection is not null)
             await _hubConnection.DisposeAsync();
     }
 
-
+    protected async Task SaveCitoyen()
+    {
+        Console.WriteLine("FORMULAIRE SOUMIS !");
+        await activiteService.SignalRTest_Increment(Id);
+        Console.WriteLine("CITOYEN AJOUTÉ !");
+    }
     
 
 

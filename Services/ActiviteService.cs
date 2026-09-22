@@ -57,19 +57,18 @@ public class ActiviteService
 
         int numInscriptions = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
 
-        if (numInscriptions >= activite.CapaciteMax && activite.Statut == Statut.Ouverte)
+        if (numInscriptions >= activite.CapaciteMax)
+        {
+            Console.WriteLine("LIMIT REACHED");
+        }
+        else if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == Statut.Ouverte)
         {
             activite.Statut = Statut.Complétée;
-
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
             await _dbContext.SaveChangesAsync();
-
-
 
             EventNotifierService ens = new EventNotifierService(_dbContext, _hubContext);
             await ens.ActiviteStatutChange(ID_Activite);
-
-
-            
         }
         else
         {
@@ -79,13 +78,29 @@ public class ActiviteService
     }
 
 
-    public async Task DecrementCapacity(int id)
+    public async Task SignalRTest_Increment(int id)
     {
-        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
-        if (activiteSelected is null)
+        Activite? activite = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
-        activiteSelected.CapaciteMax -= 1;
+        
         await _dbContext.SaveChangesAsync();
+
+
+        if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == Statut.Ouverte)
+        {
+            activite.Statut = Statut.Complétée;
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
+            await _dbContext.SaveChangesAsync();
+
+            EventNotifierService ens = new EventNotifierService(_dbContext, _hubContext);
+            await ens.ActiviteStatutChange(ID_Activite);
+        }
+        else
+        {
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
+            await _dbContext.SaveChangesAsync();
+        }
     }
 }
