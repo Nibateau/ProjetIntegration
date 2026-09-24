@@ -1,0 +1,112 @@
+
+@page "/desinscription/{Token}"
+@rendermode InteractiveServer
+
+@using Microsoft.EntityFrameworkCore
+
+@inject AppDbContext Db
+
+<div class="container">
+
+    <header>
+        <h1>Désinscription</h1>
+    </header>
+
+    @if (Chargement)
+    {
+        <div class="success-message">
+            <p>Traitement de votre désinscription...</p>
+        </div>
+    }
+    else if (Succes)
+    {
+        <div class="success-message">
+
+            <h2>Vous avez été désinscrit avec succès !</h2>
+
+            <p>
+                Votre inscription à l'activité a été supprimée.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="error-message">
+
+            <h2>Lien invalide</h2>
+
+            <p>
+                Ce lien de désinscription est invalide ou
+                l'inscription a déjà été supprimée.
+            </p>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    [Parameter]
+    public string Token { get; set; } = "";
+
+    private bool Chargement = true;
+    private bool Succes = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Console.WriteLine("=================================");
+            Console.WriteLine("DÉSINSCRIPTION");
+            Console.WriteLine($"Token reçu : [{Token}]");
+            Console.WriteLine("=================================");
+
+            // Chercher l'inscription
+            var inscription = await Db.Inscriptions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(i => i.Token == Token);
+
+            if (inscription == null)
+            {
+                Console.WriteLine(
+                    "AUCUNE INSCRIPTION TROUVÉE.");
+
+                return;
+            }
+
+            Console.WriteLine(
+                $"Inscription trouvée : {inscription.Id}");
+
+            // Recharger l'inscription pour pouvoir la supprimer
+            var inscriptionASupprimer =
+                await Db.Inscriptions
+                    .FirstOrDefaultAsync(i => i.Id == inscription.Id);
+
+            if (inscriptionASupprimer == null)
+            {
+                return;
+            }
+
+            // Supprimer l'inscription
+            Db.Inscriptions.Remove(inscriptionASupprimer);
+
+            await Db.SaveChangesAsync();
+
+            Console.WriteLine(
+                "INSCRIPTION SUPPRIMÉE.");
+
+            Succes = true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(
+                $"ERREUR : {ex}");
+        }
+        finally
+        {
+            Chargement = false;
+        }
+    }
+}

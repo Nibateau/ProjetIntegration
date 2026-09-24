@@ -1,3 +1,4 @@
+
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
@@ -32,17 +33,14 @@ public class EmailService
                 "Brevo:Port est invalide.");
         }
 
-        // Identifiant SMTP Brevo
         var username = _configuration["Brevo:Username"]
             ?? throw new InvalidOperationException(
                 "Brevo:Username est manquant.");
 
-        // Clé SMTP Brevo
         var password = _configuration["Brevo:Password"]
             ?? throw new InvalidOperationException(
                 "Brevo:Password est manquant.");
 
-        // Expéditeur validé dans Brevo
         var fromEmail = _configuration["Brevo:FromEmail"]
             ?? throw new InvalidOperationException(
                 "Brevo:FromEmail est manquant.");
@@ -62,7 +60,10 @@ public class EmailService
 
         email.Subject = sujet;
 
-        email.Body = new TextPart("plain")
+        // IMPORTANT :
+        // On utilise "html" pour que les boutons et liens
+        // soient cliquables dans le courriel.
+        email.Body = new TextPart("html")
         {
             Text = message
         };
@@ -82,4 +83,124 @@ public class EmailService
 
         await smtp.DisconnectAsync(true);
     }
+
+
+    // ============================================================
+    // COURRIEL DE CONFIRMATION D'INSCRIPTION
+    // ============================================================
+
+    public async Task EnvoyerConfirmationInscription(
+        string destinataire,
+        string prenom,
+        string nomActivite,
+        string token)
+    {
+        // URL de désinscription
+        string lienDesinscription =
+            $"http://localhost:5184/desinscription/{token}";
+
+        string sujet = "Confirmation de votre inscription";
+
+        string message = $@"
+<html>
+<body style=""font-family: Arial, sans-serif;"">
+
+    <h2>Inscription confirmée</h2>
+
+    <p>
+        Bonjour <strong>{prenom}</strong>,
+    </p>
+
+    <p>
+        Votre inscription à l'activité
+        <strong>{nomActivite}</strong>
+        a bien été enregistrée.
+    </p>
+
+    <p>
+        Si vous souhaitez vous désinscrire de cette activité,
+        vous pouvez utiliser le bouton ci-dessous.
+    </p>
+
+    <p>
+        <a href=""{lienDesinscription}""
+           style=""
+               display:inline-block;
+               padding:12px 20px;
+               background-color:#dc3545;
+               color:white;
+               text-decoration:none;
+               border-radius:5px;
+               font-weight:bold;
+           "">
+            Se désinscrire
+        </a>
+    </p>
+
+    <p>
+        Si le bouton ne fonctionne pas, vous pouvez également
+        copier ce lien dans votre navigateur :
+    </p>
+
+    <p>
+        <a href=""{lienDesinscription}"">
+            {lienDesinscription}
+        </a>
+    </p>
+
+</body>
+</html>";
+
+        await EnvoyerEmailAsync(
+            destinataire,
+            sujet,
+            message);
+    }
+
+
+    // ============================================================
+    // COURRIEL DE CONFIRMATION DE DÉSINSCRIPTION
+    // ============================================================
+
+    public async Task EnvoyerConfirmationDesinscription(
+        string destinataire,
+        string prenom,
+        string nomActivite)
+    {
+        string sujet = "Confirmation de votre désinscription";
+
+        string message = $@"
+<html>
+<body style=""font-family: Arial, sans-serif;"">
+
+    <h2>Désinscription confirmée</h2>
+
+    <p>
+        Bonjour <strong>{prenom}</strong>,
+    </p>
+
+    <p>
+        Nous vous confirmons que votre désinscription
+        de l'activité
+        <strong>{nomActivite}</strong>
+        a bien été effectuée.
+    </p>
+
+    <p>
+        Vous n'êtes maintenant plus inscrit à cette activité.
+    </p>
+
+    <p>
+        Merci et au plaisir de vous revoir!
+    </p>
+
+</body>
+</html>";
+
+        await EnvoyerEmailAsync(
+            destinataire,
+            sujet,
+            message);
+    }
 }
+

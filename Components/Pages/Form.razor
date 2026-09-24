@@ -1,7 +1,10 @@
 @page "/Form/{id:int}";
+
+@page "/Form/{id:int}"
 @rendermode InteractiveServer
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.EntityFrameworkCore
 @using static Microsoft.AspNetCore.Components.Web.RenderMode
 @using ProjetIntegration.Services
 
@@ -9,6 +12,7 @@
 @inject CitoyenService citoyenService
 @inject InscriptionService inscriptionService
 @inject EmailService EmailService
+@inject AppDbContext Db
 
 <div class="container">
     @if (!string.IsNullOrWhiteSpace(successMessage))
@@ -20,69 +24,131 @@
     {
         <AlertPopUp Message="@errorMessage" />
     }
+
     <header>
         <a class="back-btn" href="/">
             <i class="fa-solid fa-chevron-left"></i>
         </a>
+
         <h1>@activitySelected?.Titre</h1>
     </header>
 
     <article class="info">
-        <p><strong>Lieu :</strong> <span class="lieu">@activitySelected?.Lieu</span></p>
+
+        <p>
+            <strong>Lieu :</strong>
+            <span class="lieu">@activitySelected?.Lieu</span>
+        </p>
+
         <p>
             <strong>Date :</strong>
             @activitySelected?.DateHeure.ToString("dd MMMM yyyy à HH") h
         </p>
+
     </article>
 
     <section>
+
         <EditForm EditContext="@editContext"
                   OnValidSubmit="@SaveCitoyen"
                   FormName="inscriptionForm">
+
             <DataAnnotationsValidator />
 
             <div class="form">
+
                 <label for="prenom">Prénom *</label>
-                <InputText id="prenom" @bind-Value="citoyen.Prenom" />
+
+                <InputText id="prenom"
+                           @bind-Value="citoyen.Prenom" />
+
                 <ValidationMessage For="@(() => citoyen.Prenom)" />
 
+
                 <label for="nom">Nom *</label>
-                <InputText id="nom" @bind-Value="citoyen.Nom" />
+
+                <InputText id="nom"
+                           @bind-Value="citoyen.Nom" />
+
                 <ValidationMessage For="@(() => citoyen.Nom)" />
 
+
                 <label for="courriel">Adresse courriel *</label>
-                <InputText id="courriel" type="email" @bind-Value="citoyen.Courriel" />
+
+                <InputText id="courriel"
+                           type="email"
+                           @bind-Value="citoyen.Courriel" />
+
                 <ValidationMessage For="@(() => citoyen.Courriel)" />
 
+
                 <div class="buttons">
-                    <a class="cancel" href="/">Annuler</a>
+
+                    <a class="cancel" href="/">
+                        Annuler
+                    </a>
+
                     <button type="submit" class="confirm">
                         Confirmer l'inscription
                     </button>
+
                 </div>
+
+
+                @if (InscriptionReussie)
+                {
+                    <div class="success-message">
+                        Votre inscription a bien été enregistrée !
+                        <br />
+                        Un courriel de confirmation vous a été envoyé.
+                    </div>
+                }
+
+
+                @if (!string.IsNullOrEmpty(MessageErreur))
+                {
+                    <div class="error-message">
+                        @MessageErreur
+                    </div>
+                }
+
             </div>
+
         </EditForm>
+
     </section>
+
 </div>
 
 @code {
+
     [Parameter]
     public int Id { get; set; }
 
     private  Citoyen citoyen = new();
+    private readonly Citoyen citoyen = new();
+
     private EditContext editContext = null!;
+
     private Activite? activitySelected;
 
     public string errorMessage;
     public string successMessage;
+    private bool InscriptionReussie;
+
+    private string MessageErreur = string.Empty;
+
 
     protected override async Task OnInitializedAsync()
     {
         editContext = new EditContext(citoyen);
+
         activitySelected = await activiteService.GetByID(Id);
     }
 
     protected async Task SaveCitoyen()
+
+    private async Task SaveCitoyen()
     {
         errorMessage = null;        
         if(activitySelected?.Statut != StatutActivité.Ouverte )
@@ -101,6 +167,144 @@
         if (await citoyenService.EmailExists(citoyen.Courriel))
         {
             errorMessage = "Un citoyen avec ce courriel existe déjà";
+            MessageErreur = string.Empty;
+            InscriptionReussie = false;
+
+            // Vérifier que l'activité existe
+            if (activitySelected == null)
+            {
+                MessageErreur = "Cette activité n'existe pas.";
+                return;
+            }
+
+
+            // Chercher si le citoyen existe déjà
+            var citoyenBD = await Db.Citoyens
+                .FirstOrDefaultAsync(c =>
+                    c.Courriel == citoyen.Courriel);
+
+
+            // Si le citoyen n'existe pas, le créer
+            if (citoyenBD == null)
+            {
+                citoyenBD = new Citoyen
+                {
+                    Prenom = citoyen.Prenom,
+                    Nom = citoyen.Nom,
+                    Courriel = citoyen.Courriel
+                };
+
+                Db.Citoyens.Add(citoyenBD);
+
+                await Db.SaveChangesAsync();
+            }
+
+
+            // Vérifier si le citoyen est déjà inscrit
+            var inscriptionExistante =
+                await Db.Inscriptions
+                    .FirstOrDefaultAsync(i =>
+                        i.ID_Citoyen == citoyenBD.Id &&
+                        i.ID_Activite == Id);
+
+
+            if (inscriptionExistante != null)
+            {
+                MessageErreur =
+                    "Vous êtes déjà inscrit à cette activité.";
+
+                return;
+            }
+
+
+            // Créer un token unique
+            var token = Guid.NewGuid().ToString();
+
+
+            // Créer l'inscription
+            var inscription = new Inscription
+            {
+                ID_Citoyen = citoyenBD.Id,
+                ID_Activite = Id,
+                DateInscription = DateTime.Now,
+                Token = token
+            };
+
+
+            Db.Inscriptions.Add(inscription);
+
+            await Db.SaveChangesAsync();
+
+
+            // Diminuer la capacité de l'activité
+            await activiteService.DecrementCapacity(Id);
+
+
+            // Créer le lien de désinscription
+            var lienDesinscription =
+                $"http://localhost:5184/desinscription/{token}";
+
+
+            // Créer le contenu du courriel
+            var message = $@"
+Bonjour {citoyenBD.Prenom},
+
+Votre inscription à l'activité a bien été confirmée !
+
+------------------------------------------
+
+ACTIVITÉ
+
+{activitySelected.Titre}
+
+------------------------------------------
+
+LIEU
+
+{activitySelected.Lieu}
+
+------------------------------------------
+
+DATE
+
+{activitySelected.DateHeure:dd MMMM yyyy à HH} h
+
+------------------------------------------
+
+Merci pour votre inscription !
+
+Si vous ne pouvez finalement plus participer à cette activité,
+vous pouvez vous désinscrire en cliquant sur le lien suivant :
+
+<a href=""{lienDesinscription}"">
+    Se désinscrire de cette activité
+</a>
+
+------------------------------------------
+
+Merci et au plaisir !
+";
+
+
+            // Envoyer le courriel
+            await EmailService.EnvoyerEmailAsync(
+                citoyenBD.Courriel,
+                "Confirmation d'inscription",
+                message);
+
+
+            // Afficher la confirmation
+            InscriptionReussie = true;
+
+            MessageErreur = string.Empty;
+
+
+            // Afficher dans la console pour faciliter les tests
+            Console.WriteLine(
+                $"Token de désinscription : {token}");
+
+            Console.WriteLine(
+                $"Lien de désinscription : {lienDesinscription}");
         }
         else
         {
@@ -135,6 +339,11 @@
             citoyen = new Citoyen();
             editContext = new EditContext(citoyen);
             await Task.Delay(3000);
+            MessageErreur =
+                "Une erreur est survenue lors de l'inscription.";
+
+            Console.WriteLine(
+                $"Erreur lors de l'inscription : {ex}");
         }
     }
 }
