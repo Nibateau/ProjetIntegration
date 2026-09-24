@@ -19,7 +19,17 @@
             <h2 class="panel-title alumni-sans-extra-bold">@currentActivite.Titre</h2>
             
             <div class="mt-4">
-                <LeafletMap Latitude="45.5017" Longitude="-73.5673" Zoom="12" />
+                <LeafletMap 
+                    @key="currentActivite.Id"
+                    Address="@currentActivite.Lieu" 
+                    Zoom="17"
+                    MinZoom="14"
+                    SouthLat="46.2600"
+                    WestLng="-72.7365"
+                    NorthLat="46.4308" 
+                    EastLng="-72.3872"
+                    PopupText="@currentActivite.Titre"
+                />
             </div>
 
             <!-- Details List -->

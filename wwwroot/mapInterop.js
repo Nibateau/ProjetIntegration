@@ -1,37 +1,49 @@
 window.mapInterop = {
-    initMap: function (elementId, latitude, longitude, zoomLevel) {
-        // 1. Guard against missing Leaflet library
-        if (typeof L === 'undefined') {
-            console.error('Leaflet library (L) is not loaded yet.');
-            return;
-        }
+    initMap: function (elementId, latitude, longitude, zoomLevel, options) {
+        if (typeof L === 'undefined') return;
 
-        // 2. Guard against missing DOM element
         var element = document.getElementById(elementId);
-        if (!element) {
-            console.warn('Map container element not found:', elementId);
-            return;
-        }
+        if (!element) return;
 
-        // 3. Clear existing Leaflet instance if container was reused
         if (element._leaflet_id) {
             element._leaflet_id = null;
         }
 
         try {
-            // Initialize map
-            var map = L.map(elementId).setView([latitude, longitude], zoomLevel);
+            var mapConfig = {
+                center: [latitude, longitude],
+                zoom: zoomLevel,
+                minZoom: options ? options.minZoom : 1,
+                maxZoom: 19
+            };
 
-            // Add tile layer
+            if (options && options.bounds) {
+                var southWest = L.latLng(options.bounds.southLat, options.bounds.westLng);
+                var northEast = L.latLng(options.bounds.northLat, options.bounds.eastLng);
+                mapConfig.maxBounds = L.latLngBounds(southWest, northEast);
+                mapConfig.maxBoundsViscosity = 1.0;
+            }
+
+            var map = L.map(elementId, mapConfig);
+
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                attribution: '&copy; OpenStreetMap'
             }).addTo(map);
 
-            // Add initial marker
-            L.marker([latitude, longitude]).addTo(map)
-                .bindPopup('Target Location')
+            var message = (options && options.popupText) ? options.popupText : 'Target Location';
+
+            // Place marker at the resolved coordinates
+            L.marker([latitude, longitude])
+                .addTo(map)
+                .bindPopup(message)
                 .openPopup();
+
+            // Force Leaflet to recalculate container size & recenter view
+            setTimeout(function () {
+                map.invalidateSize();
+                map.setView([latitude, longitude], zoomLevel);
+            }, 100);
 
             return map;
         } catch (err) {
