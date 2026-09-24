@@ -1,6 +1,9 @@
 @page "/Login"
+
 @using Microsoft.Extensions.Configuration.UserSecrets
 @using ProjetIntegration.Services
+
+@inject NavigationManager Navigation
 @inject UtilisateurService utilisateurService
 
 <div class="container">
@@ -29,9 +32,6 @@
                 <InputText id="password" type="password" @bind-Value="user.MotDePasseHash" />
                 <ValidationMessage For="@(()=>user.MotDePasseHash)"/>
 
-                <input type="checkbox" checked="@isChecked" @oninput="CheckboxChanged"/>
-                <label for="rememberMe">Se souvenir de moi</label>
-
                 <div class="buttons">
                     <button type="submit" class="confirm">Se connecter</button>
                 </div>
@@ -44,10 +44,8 @@
     [Parameter]
     public bool IsChecked {get; set;} = true;
 
-    private bool isChecked;
-
-    public string errorMessage;
-    public string successMessage;
+    public string? errorMessage;
+    public string? successMessage;
     private void CheckboxChanged(ChangeEventArgs e)
     {
         
@@ -63,8 +61,10 @@
 
     protected async Task SignIn()
     {
-        // Logique de connexion ici
+        
         await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
         successMessage = $"{user.Identifiant} est bien entré dans la liste";
+        Console.WriteLine("Connecté avec succès");
+        Navigation.NavigateTo("/Dashboard");
     }
 }

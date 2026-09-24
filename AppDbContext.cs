@@ -13,7 +13,6 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Citoyen> Citoyens => Set<Citoyen>();
     public DbSet<Activite> Activites => Set<Activite>();
     public DbSet<Inscription> Inscriptions => Set<Inscription>();
-
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
