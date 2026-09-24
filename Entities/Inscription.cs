@@ -12,6 +12,6 @@ public class Inscription
     public Citoyen Citoyen { get; set; } = null!;
     public DateTime DateInscription { get; set; } = DateTime.Now;
     public StatutInscription Statut { get; set; }
-    public Statut Statut { get; set; }
+
     public string Token { get; set; } = "";
 }
