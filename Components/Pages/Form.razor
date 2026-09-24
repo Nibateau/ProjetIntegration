@@ -1,7 +1,7 @@
+@page "/Form/{id:int}";
 
 @page "/Form/{id:int}"
 @rendermode InteractiveServer
-
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.EntityFrameworkCore
@@ -15,6 +15,15 @@
 @inject AppDbContext Db
 
 <div class="container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <AlertPopUp Message="@successMessage" />
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <AlertPopUp Message="@errorMessage" />
+    }
 
     <header>
         <a class="back-btn" href="/">
@@ -116,12 +125,15 @@
     [Parameter]
     public int Id { get; set; }
 
+    private  Citoyen citoyen = new();
     private readonly Citoyen citoyen = new();
 
     private EditContext editContext = null!;
 
     private Activite? activitySelected;
 
+    public string errorMessage;
+    public string successMessage;
     private bool InscriptionReussie;
 
     private string MessageErreur = string.Empty;
@@ -134,11 +146,27 @@
         activitySelected = await activiteService.GetByID(Id);
     }
 
+    protected async Task SaveCitoyen()
 
     private async Task SaveCitoyen()
     {
-        try
+        errorMessage = null;        
+        if(activitySelected?.Statut != StatutActivité.Ouverte )
         {
+            errorMessage = "L'activité n'est plus ouverte";
+            return;
+        }
+
+        int nbCapacity = await activiteService.CountCapacity(Id);
+        if(nbCapacity <= 0)
+        {
+            errorMessage = "L'activité est complète";
+            return;
+        }
+
+        if (await citoyenService.EmailExists(citoyen.Courriel))
+        {
+            errorMessage = "Un citoyen avec ce courriel existe déjà";
             MessageErreur = string.Empty;
             InscriptionReussie = false;
 
@@ -278,8 +306,39 @@ Merci et au plaisir !
             Console.WriteLine(
                 $"Lien de désinscription : {lienDesinscription}");
         }
-        catch (Exception ex)
+        else
         {
+            Console.WriteLine("FORMULAIRE SOUMIS !");
+            await citoyenService.Add(citoyen);
+            Console.WriteLine("CITOYEN AJOUTÉ !");
+            await inscriptionService.Add(new Inscription { ID_Citoyen = citoyen.Id, ID_Activite = Id , DateInscription = DateTime.Now, Statut = Enums.StatutInscription.Confirmée });
+            Console.WriteLine("INSCRIPTION ENREGISTRÉE !");
+            await activiteService.DecrementCapacity(Id);
+            var prenom = citoyen.Prenom;
+            var nom = citoyen.Nom;
+            var courriel = citoyen.Courriel;
+            successMessage = $"{prenom} {nom} a été inscrit avec succès à l'activité {activitySelected?.Titre}";
+            try
+            {
+                await EmailService.EnvoyerEmailAsync(
+                    courriel,
+                    "Confirmation d'inscription",
+                    $"Bonjour {prenom},\n\n" +
+                    "Votre inscription a bien été reçue.\n\n" +
+                    "Merci !");
+
+                errorMessage = null;
+            }
+            catch (Exception ex)
+            {
+                successMessage = null;
+                errorMessage = "L'inscription est enregistrée, mais le courriel n'a pas pu être envoyé.";
+                Console.WriteLine($"Erreur : {ex.Message}");
+            }
+
+            citoyen = new Citoyen();
+            editContext = new EditContext(citoyen);
+            await Task.Delay(3000);
             MessageErreur =
                 "Une erreur est survenue lors de l'inscription.";
 

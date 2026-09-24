@@ -1,0 +1,27 @@
+@inject IJSRuntime JSRuntime
+
+<div id="@MapId" style="height: 400px; width: 100%; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);"></div>
+
+@code {
+    [Parameter] public string MapId { get; set; } = "leaflet-map-" + Guid.NewGuid().ToString("N");
+    [Parameter] public double Latitude { get; set; } = 46.3432;
+    [Parameter] public double Longitude { get; set; } = -72.5429;
+    [Parameter] public int Zoom { get; set; } = 13;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                // Small delay ensures DOM container is rendered in Interactive Server mode
+                await Task.Delay(50);
+                await JSRuntime.InvokeVoidAsync("mapInterop.initMap", MapId, Latitude, Longitude, Zoom);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Map Interop Error: {ex.Message}");
+            }
+        }
+    }
+}

@@ -122,6 +122,26 @@ namespace ProjetIntegration.Migrations
                     b.ToTable("Inscriptions");
                 });
 
+            modelBuilder.Entity("Utilisateur", b =>
+            {
+                b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                b.Property<string>("Identifiant")
+                    .HasColumnType("string");
+
+                b.Property<string>("MotDePasseHash")
+                    .HasColumnType("string");
+
+                b.Property<string>("Role")
+                    .HasColumnType("string");
+                
+                b.ToTable("Utilisateur");
+            });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")

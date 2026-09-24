@@ -1,0 +1,33 @@
+.alert-popup {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(420px, calc(100% - 32px));
+    padding: 18px 20px;
+    color: white;
+    background: #123b68;
+    border-left: 5px solid #6ee7b7;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    transform: translateX(-50%);
+}
+
+.alert-icon {
+    display: grid;
+    flex: 0 0 42px;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    color: #123b68;
+    font-size: 11px;
+    font-weight: bold;
+    background: #6ee7b7;
+    border-radius: 50%;
+}
+
+.alert-popup strong { font-size: 15px; }
+.alert-popup p { margin: 4px 0 0; }
