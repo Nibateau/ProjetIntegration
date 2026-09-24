@@ -61,7 +61,6 @@
 
     protected async Task SignIn()
     {
-        
         await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
         successMessage = $"{user.Identifiant} est bien entré dans la liste";
         Console.WriteLine("Connecté avec succès");
