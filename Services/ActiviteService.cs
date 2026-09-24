@@ -47,15 +47,19 @@ public class ActiviteService
 
     public async Task DecrementCapacity(int id)
     {
-        Activite activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        if (activiteSelected is null)
+        {
+            return;
+        }
+
         activiteSelected.CapaciteMax -= 1;
         await _dbContext.SaveChangesAsync();
     }
 
     public async Task<int> CountCapacity(int id)
     {
-        Activite activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
-        int capacity = activiteSelected.CapaciteMax;
-        return capacity;
+        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        return activiteSelected?.CapaciteMax ?? 0;
     }
 }

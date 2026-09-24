@@ -12,10 +12,10 @@ public class UtilisateurService
 
     public async Task<Utilisateur?> Authenticate(string identifiant, string password)
     {
-        Utilisateur utiliateur = await _dbcontext.Utilisateurs.FirstOrDefaultAsync(u=> 
+        Utilisateur? utiliateur = await _dbcontext.Utilisateurs.FirstOrDefaultAsync(u=> 
             u.Identifiant == identifiant && u.MotDePasseHash == password
         );
-
+    
         return utiliateur;
     } 
 }
