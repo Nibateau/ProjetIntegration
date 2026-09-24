@@ -70,7 +70,7 @@
     {
         Console.WriteLine("FORMULAIRE SOUMIS !");
         await citoyenService.Add(citoyen);
-        await activiteService.DecrementCapacity(Id);
+        //await activiteService.DecrementCapacity(Id);
         Console.WriteLine("CITOYEN AJOUTÉ !");
     }
 }

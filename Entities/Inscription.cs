@@ -3,12 +3,12 @@ public class Inscription
 {
     public int Id { get; set; }
     public int ID_Activite { get; set; }
-    public Activite Activite { get; set; } = null!;
+    public Activite? Activite { get; set; }
     public int ID_Citoyen { get; set; }
-    public Citoyen Citoyen { get; set; } = null!;
+    public Citoyen? Citoyen { get; set; }
     public DateTime DateInscription { get; set; } = DateTime.Now;
     public Statut Statut { get; set; }
-    public String Token { get; set; } = null!;
+    public string? Token { get; set; }
 
 
     public Inscription(int id_Activite, int id_Citoyen, Statut statut)

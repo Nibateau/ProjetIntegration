@@ -18,13 +18,17 @@ public class EventNotifierService
         if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
+        int numInsc = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
+
         // Detail
         await _hubContext.Clients
             .Group($"activite-{ID_Activite}")
             .SendAsync(
                 "ActiviteStatutChange",
                 ID_Activite,
-                activite.Statut);
+                activite.Statut,
+                numInsc
+            );
 
         // Home
         await _hubContext.Clients
@@ -32,6 +36,8 @@ public class EventNotifierService
             .SendAsync(
                 "ActiviteStatutChange",
                 ID_Activite,
-                activite.Statut);
+                activite.Statut,
+                numInsc
+            );
     }
 }

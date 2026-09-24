@@ -26,20 +26,19 @@
     {
         <h2>@activite?.Titre</h2>
         <div>@activite?.Statut</div>
-        <div>@activite?.Inscriptions.Count(inscription => inscription.ID_Activite == Id); / @activite?.CapaciteMax</div>
+        <div>@inscCount / @activite?.CapaciteMax</div>
 
 
 
-        <EditForm EditContext="@editContext" OnValidSubmit="@SaveCitoyen" FormName="inscriptionForm">
-            <DataAnnotationsValidator />
+        <form method="post" @onsubmit="SaveCitoyen">
+            <AntiforgeryToken />
             <div class="form">
-                
-
                 <div class="buttons">
-                    <button type="submit" class="confirm">Ajouter Inscription</button>
+                    <button type="submit" class="confirm">Live</button>
                 </div>
             </div>
-        </EditForm>
+        </form>
+
 
 
 
@@ -66,6 +65,7 @@
     public int Id { get; set; }
 
     private Activite? activite;
+    private int inscCount;
 
 
 
@@ -86,8 +86,13 @@
     {
 
         activite = await activiteService.GetByID(Id);
+        if (activite is null)
+            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+
+        inscCount = activite.Inscriptions.Count(inscription => inscription.ID_Activite == Id);
         editContext = new EditContext(citoyen);
         editContext.OnFieldChanged += HandleFieldChanged;
+        
 
 
         _hubConnection = new HubConnectionBuilder()
@@ -95,23 +100,21 @@
             .WithAutomaticReconnect()
             .Build();
 
-        _hubConnection.On<int, Statut>(
+        _hubConnection.On<int, Statut, int>(
             "ActiviteStatutChange",
-            async (idActivite, nouveauStatut) =>
+            async (idActivite, nouveauStatut, numInsc) =>
             {
                 if (idActivite != Id)
                     return;
 
-                activite?.Statut = nouveauStatut;
+                activite.Statut = nouveauStatut;
+                inscCount = numInsc;
 
                 await InvokeAsync(StateHasChanged);
             });
 
         await _hubConnection.StartAsync();
-
-        await _hubConnection.SendAsync(
-            "JoinActivity",
-            Id);
+        await _hubConnection.SendAsync("JoinActivity", Id);
 
     }
 

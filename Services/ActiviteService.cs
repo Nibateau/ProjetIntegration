@@ -21,7 +21,12 @@ public class ActiviteService
     // read one 
     public async Task<Activite?> GetByID(int id)
     {
-        return await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        Activite? activite = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        if (activite is null)
+            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+
+        activite.Inscriptions = await _dbContext.Inscriptions.AsNoTracking().Where(i => i.ID_Activite == id).ToListAsync();
+        return activite;
     }
 
     public async Task Update (Activite a)
@@ -78,20 +83,27 @@ public class ActiviteService
     }
 
 
-    public async Task SignalRTest_Increment(int id)
+    public async Task SignalRTest_Increment(int ID_Activite)
     {
-        Activite? activite = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        Activite? activite = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == ID_Activite);
         if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
-        
+        if (activite.Statut == Statut.Envoyée)
+            activite.Statut = (Statut) 0;
+        else activite.Statut += 1;
+        _dbContext.Activites.Update(activite);
         await _dbContext.SaveChangesAsync();
+        EventNotifierService ens = new EventNotifierService(_dbContext, _hubContext);
+        await ens.ActiviteStatutChange(ID_Activite);
 
+        /*
+        int numInscriptions = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
 
         if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == Statut.Ouverte)
         {
             activite.Statut = Statut.Complétée;
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, 1, Statut.Passée));
             await _dbContext.SaveChangesAsync();
 
             EventNotifierService ens = new EventNotifierService(_dbContext, _hubContext);
@@ -99,8 +111,8 @@ public class ActiviteService
         }
         else
         {
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, 1, Statut.Passée));
             await _dbContext.SaveChangesAsync();
-        }
+        }*/
     }
 }
