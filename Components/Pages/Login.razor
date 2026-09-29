@@ -1,6 +1,9 @@
 @page "/Login"
-
 @using Microsoft.Extensions.Configuration.UserSecrets
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using System.ComponentModel.DataAnnotations
+@using ProjetIntegration.Data
 @using ProjetIntegration.Services
 
 @inject NavigationManager Navigation
@@ -11,7 +14,6 @@
     {
         <AlertPopUp Message="@successMessage" />
     }
-
     @if (!string.IsNullOrWhiteSpace(errorMessage))
     {
         <AlertPopUp Message="@errorMessage" />
@@ -30,8 +32,13 @@
 
                 <label for="password">Mot de passe *</label>
                 <InputText id="password" type="password" @bind-Value="user.MotDePasseHash" />
+                    <button type="button" id="toggle-password" onclick="togglePasswordVisibility()">
+                        <i id="toggle-icon" class="fas fa-eye"></i>
+                    </button>
                 <ValidationMessage For="@(()=>user.MotDePasseHash)"/>
 
+                <label class="form-label">Remember Me</label>
+                <InputCheckbox @bind-Value="user.RememberMe"></InputCheckbox>
                 <div class="buttons">
                     <button type="submit" class="confirm">Se connecter</button>
                 </div>
@@ -39,18 +46,28 @@
         </EditForm>
     </section>
 </div>
-
+<script>
+    function togglePasswordVisibility(){
+        const inputPassword = document.querySelector("#password")
+        const toggleIcon = document.querySelector("#toggle-icon")
+        if(inputPassword.type === "password"){
+            inputPassword.type = "text"
+            toggleIcon.classList.remove("fa-eye")
+            toggleIcon.classList.add("fa-eye-slash")
+        } else {
+            inputPassword.type = "password";
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+        }
+    }
+</script>
 @code{
-    [Parameter]
-    public bool IsChecked {get; set;} = true;
-
+    [CascadingParameter]
+    public HttpContext HttpContext {get; set;}
     public string? errorMessage;
     public string? successMessage;
-    private void CheckboxChanged(ChangeEventArgs e)
-    {
-        
-    }
-    public Utilisateur user = new Utilisateur();
+    [SupplyParameterFromForm]
+    public Utilisateur user { get; set; } = new Utilisateur();
 
     public EditContext? editContext {get; set;}
 
@@ -61,9 +78,29 @@
 
     protected async Task SignIn()
     {
+
+        Utilisateur userAuth = await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
+
+        if (userAuth == null)
+        {
+            errorMessage = "Identifiant ou mot de passe incorrect.";
+            return;
+        }
+        List <Claim>claims =  new List<Claim>
+        {
+            new Claim (ClaimTypes.Name, userAuth.Identifiant),
+            new Claim(ClaimTypes.Role, userAuth.Role)
+        };
+        var identity = new ClaimsIdentity(claims, AuthConstant.Scheme);
+        var principal = new ClaimsPrincipal(identity);
+        var authProperties = new AuthenticationProperties
+        {
+            IsPersistent = user.RememberMe,
+            ExpiresUtc = DateTimeOffset.UtcNow.AddHours(1)
+        };
+        await HttpContext.SignInAsync(AuthConstant.Scheme, principal, authProperties);
         
-        await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
-        successMessage = $"{user.Identifiant} est bien entré dans la liste";
+        successMessage = $"Rebonjour {user.Identifiant} ";
         Console.WriteLine("Connecté avec succès");
         Navigation.NavigateTo("/Dashboard");
     }

@@ -5,6 +5,7 @@ using ProjetIntegration.Components.Account;
 using Microsoft.EntityFrameworkCore;
 using ProjetIntegration.Data;
 using ProjetIntegration.Services;
+using Microsoft.Extensions.Options;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -13,25 +14,39 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<EmailService>();
-builder.Services.AddScoped<IdentityRedirectManager>();
 
-builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
-
-builder.Services.AddAuthentication(options =>
+builder.Services.AddAuthentication(AuthConstant.Scheme)
+    .AddCookie(AuthConstant.Scheme, options =>
     {
-        options.DefaultScheme = IdentityConstants.ApplicationScheme;
-        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
-    })
-    .AddIdentityCookies();
+        options.Cookie.Name = AuthConstant.CookieName;
+        options.LoginPath = "/login";
+        options.AccessDeniedPath = "/denied";
+        options.Cookie.HttpOnly = true;
+        options.ExpireTimeSpan = TimeSpan.FromHours(1);
+        options.SlidingExpiration = true;
+    });
 
-builder.Services.AddIdentityCore<ApplicationUser>(options =>
-{
-    options.SignIn.RequireConfirmedAccount = true;
-    options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
-})
-.AddEntityFrameworkStores<AppDbContext>()
-.AddSignInManager()
-.AddDefaultTokenProviders();
+builder.Services.AddAuthorization();
+//builder.Services.AddScoped<IPasswordHasher<Utilisateur>, PasswordHasher<Utilisateur>>();
+//builder.Services.AddScoped<IdentityRedirectManager>();
+
+//builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+
+//builder.Services.AddAuthentication(options =>
+//    {
+//        options.DefaultScheme = IdentityConstants.ApplicationScheme;
+//        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+//    })
+//    .AddIdentityCookies();
+
+//builder.Services.AddIdentityCore<ApplicationUser>(options =>
+//{
+//    options.SignIn.RequireConfirmedAccount = true;
+//    options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
+//})
+//.AddEntityFrameworkStores<AppDbContext>()
+//.AddSignInManager()
+//.AddDefaultTokenProviders();
 
 //builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();// C'est bon
 
@@ -79,12 +94,14 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-app.MapAdditionalIdentityEndpoints();;
+//app.MapAdditionalIdentityEndpoints();
 
 app.Run();

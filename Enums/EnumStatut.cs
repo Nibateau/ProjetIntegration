@@ -3,7 +3,7 @@ using System.ComponentModel;
 public enum StatutActivité
 {
     Ouverte,
-    Complete,
+    Complétée,
     Annulée,
     Passée,
     Confirmée,
