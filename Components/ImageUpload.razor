@@ -1,0 +1,106 @@
+@using System.IO
+@using ProjetIntegration.Enums
+@inject IWebHostEnvironment Environment
+
+<div class="card p-4 shadow-sm max-w-lg mx-auto">
+    <h3>Gestion de l'image de l'activité</h3>
+    <h5 class="text-muted">@ActiviteModel.Titre</h5>
+
+    <!-- Preview current relative path image -->
+    <div class="my-3 text-center">
+        @if (!string.IsNullOrWhiteSpace(ActiviteModel.ImageRef))
+        {
+            <img src="@GetFormattedImagePath(ActiviteModel.ImageRef)" 
+                 alt="@ActiviteModel.Titre" 
+                 class="img-fluid rounded border" 
+                 style="max-height: 250px; object-fit: cover;" />
+        }
+        else
+        {
+            <div class="p-4 bg-light border rounded text-muted">
+                <em>Aucune image associée à cette activité.</em>
+            </div>
+        }
+    </div>
+
+    <!-- Image Selector -->
+    <div class="mb-3">
+        <label for="imageInput" class="form-label">Sélectionner une nouvelle image</label>
+        <InputFile id="imageInput" OnChange="HandleImageUpload" accept=".png,.jpg,.jpeg,.webp" class="form-control" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(uploadMessage))
+    {
+        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show mt-2" role="alert">
+            @uploadMessage
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public Activite ActiviteModel { get; set; } = default!;
+
+    private string? uploadMessage;
+    private bool isError = false;
+
+    private async Task HandleImageUpload(InputFileChangeEventArgs e)
+    {
+        uploadMessage = null;
+        isError = false;
+
+        var file = e.File;
+        if (file == null) return;
+
+        // 1. Validate file format
+        var allowedExtensions = new[] { ".png", ".jpg", ".jpeg", ".webp" };
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+
+        if (!allowedExtensions.Contains(extension))
+        {
+            uploadMessage = "Format non supporté. Utilisez .png, .jpg, .jpeg ou .webp.";
+            isError = true;
+            return;
+        }
+
+        try
+        {
+            // 2. Define upload destination relative to wwwroot
+            var relativeFolder = Path.Combine("uploads", "activites");
+            var absoluteUploadFolder = Path.Combine(Environment.WebRootPath, relativeFolder);
+
+            Directory.CreateDirectory(absoluteUploadFolder);
+
+            // 3. Set file name based on ID or fallback GUID
+            var fileName = ActiviteModel.Id > 0 
+                ? $"activite_{ActiviteModel.Id}{extension}" 
+                : $"activite_{Guid.NewGuid()}{extension}";
+
+            var fullPath = Path.Combine(absoluteUploadFolder, fileName);
+
+            // 4. Save stream to disk (5MB limit)
+            long maxAllowedSize = 1024 * 1024 * 5;
+            await using var stream = new FileStream(fullPath, FileMode.Create);
+            await file.OpenReadStream(maxAllowedSize).CopyToAsync(stream);
+
+            // 5. Store relative path in Activite.ImageRef
+            // Output example: "uploads/activites/activite_1.png"
+            var relativePath = Path.Combine(relativeFolder, fileName).Replace('\\', '/');
+            ActiviteModel.ImageRef = relativePath;
+
+            uploadMessage = "Image enregistrée avec succès !";
+        }
+        catch (Exception ex)
+        {
+            uploadMessage = $"Erreur lors du chargement : {ex.Message}";
+            isError = true;
+        }
+    }
+
+    // Ensures browser resolves path starting from root and appends cache-busting timestamp
+    private string GetFormattedImagePath(string relativePath)
+    {
+        var cleanPath = relativePath.StartsWith("/") ? relativePath : $"/{relativePath}";
+        return $"{cleanPath}?v={DateTime.Now.Ticks}";
+    }
+}
