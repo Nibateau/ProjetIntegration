@@ -1,5 +1,58 @@
 @page "/Dashboard"
 @rendermode InteractiveServer
-<h1>
-    Compte Administrateur
-</h1>
+@inject ActiviteService activiteService
+<div class="container">
+    <h1>
+        Compte Administrateur
+        @if(user?.Identity?.IsAuthenticated == true)
+        {
+            <p> Bonjour @user.Identity?.Name !</p>
+        } else
+        {
+            <p> Tu n'es pas authentifié. </p>
+        }
+    </h1>
+    <div class="card-grid">
+        @foreach (var a in activites)
+            {
+                <ListCard
+                    Id="@a.Id"
+                    Activite="@a"
+                    ImageUrl="@a.ImageRef"
+                    Title="@a.Titre"
+                    Date="@a.DateHeure.ToString("MMMM d, yyyy")"
+                    AvailableSpots="@a.CapaciteMax"
+                    Statut="@a.Statut"
+                    IsVisible="false"
+                    OnDeleteClick="DeleteActivity"
+                />
+            }
+    </div>
+</div>
+
+
+@code{
+    private List<Activite> activites = new List<Activite>();
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState {get; set;}
+
+    private System.Security.Claims.ClaimsPrincipal? user;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if(authenticationState != null)
+        {
+            var authState = await authenticationState;
+            user = authState.User;
+        }
+        activites = await activiteService.GetAll();
+    }
+
+    private async Task DeleteActivity(Activite activite)
+    {
+        await activiteService.Delete(activite);
+        Console.WriteLine("Supprimer avec succès");
+        // refresh
+        activites = await activiteService.GetAll();
+    }
+}

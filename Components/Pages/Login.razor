@@ -21,7 +21,6 @@
     <header>
         <h1>Connexion</h1>
     </header>
-
     <section>
         <EditForm EditContext="@editContext" OnValidSubmit="@SignIn" FormName="loginForm">
             <DataAnnotationsValidator />
@@ -32,9 +31,10 @@
 
                 <label for="password">Mot de passe *</label>
                 <InputText id="password" type="password" @bind-Value="user.MotDePasseHash" />
-                    <button type="button" id="toggle-password" onclick="togglePasswordVisibility()">
-                        <i id="toggle-icon" class="fas fa-eye"></i>
-                    </button>
+                    <!--<button type="button" id="toggle-password" onclick="togglePasswordVisibility()">
+                            <i id="toggle-icon" class="fas fa-eye"></i>
+                        </button>
+                    -->
                 <ValidationMessage For="@(()=>user.MotDePasseHash)"/>
 
                 <label class="form-label">Remember Me</label>
@@ -47,19 +47,19 @@
     </section>
 </div>
 <script>
-    function togglePasswordVisibility(){
-        const inputPassword = document.querySelector("#password")
-        const toggleIcon = document.querySelector("#toggle-icon")
-        if(inputPassword.type === "password"){
-            inputPassword.type = "text"
-            toggleIcon.classList.remove("fa-eye")
-            toggleIcon.classList.add("fa-eye-slash")
-        } else {
-            inputPassword.type = "password";
-            toggleIcon.classList.remove('fa-eye-slash');
-            toggleIcon.classList.add('fa-eye');
-        }
-    }
+    //function togglePasswordVisibility(){
+        //const inputPassword = document.querySelector("#password")
+        //const toggleIcon = document.querySelector("#toggle-icon")
+        //if(inputPassword.type === "password"){
+            //inputPassword.type = "text"
+            //toggleIcon.classList.remove("fa-eye")
+            //toggleIcon.classList.add("fa-eye-slash")
+        //} else {
+            //inputPassword.type = "password";
+            //toggleIcon.classList.remove('fa-eye-slash');
+            //toggleIcon.classList.add('fa-eye');
+        //}
+    //}
 </script>
 @code{
     [CascadingParameter]
@@ -78,7 +78,6 @@
 
     protected async Task SignIn()
     {
-
         Utilisateur userAuth = await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
 
         if (userAuth == null)
@@ -100,7 +99,7 @@
         };
         await HttpContext.SignInAsync(AuthConstant.Scheme, principal, authProperties);
         
-        successMessage = $"Rebonjour {user.Identifiant} ";
+        //successMessage = $"Rebonjour {user.Identifiant} ";
         Console.WriteLine("Connecté avec succès");
         Navigation.NavigateTo("/Dashboard");
     }

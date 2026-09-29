@@ -30,7 +30,7 @@ public class ActiviteService
 
     public async Task Delete(Activite a)
     {
-        var activite = await _dbContext.Activites.FindAsync(a);
+        var activite = await _dbContext.Activites.FindAsync(a.Id);
         if (activite != null)
         {
             _dbContext.Activites.Remove(activite);

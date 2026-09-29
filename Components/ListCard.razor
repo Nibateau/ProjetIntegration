@@ -1,5 +1,6 @@
 @using System.Linq.Expressions
 
+@inject ActiviteService ActiviteService
 <div class="card-body">
     <div class="card-image-wrapper">
         <img src="@ImageUrl" alt="@Title" class="card-image" />
@@ -20,10 +21,20 @@
             <span>@Date</span>
             <span>Places disponibles: @AvailableSpots</span>
         </div>
-        <div class="card-actions">
-            <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
-            <a href="/Form/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
-        </div>
+        @if (IsVisible)
+        {
+            <div class="card-actions">
+                <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
+                <a href="/Form/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
+            </div>
+        }
+        else
+        {
+            <div class="card-actions">
+                <button @onclick="" class="btn tt-hoves-medium text-white">Modifier</button>
+                <button @onclick="HandleDeleteClick" class="btn tt-hoves-medium text-white">Supprimer</button>
+            </div>
+        }
     </div>
 </div>
 
@@ -42,6 +53,9 @@
 
     [Parameter]
     public int AvailableSpots { get; set; }
+
+    [Parameter]
+    public bool IsVisible {get; set;}
 
     [Parameter]
     public EventCallback<int> OnDetailsClick { get; set; }
@@ -79,4 +93,14 @@
             default: return "";
         }
     }
+
+    [Parameter]
+    public Activite Activite { get; set; }
+    private async Task HandleDeleteClick()
+    {
+        await OnDeleteClick.InvokeAsync(Activite);
+    }
+
+    [Parameter]
+    public EventCallback<Activite> OnDeleteClick {get; set;}
 }
