@@ -1,5 +1,7 @@
 @page "/Dashboard"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService activiteService
 <div class="container">
     <h1>
