@@ -1,0 +1,61 @@
+.panel-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 9998;
+}
+
+.panel-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Slide-Up Panel Container */
+.slide-up-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 85vh;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+}
+
+.slide-up-panel.open {
+    transform: translateY(0);
+}
+
+/* Circular Down-Chevron Dismiss Button */
+.panel-dismiss-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 15px 0;
+    background: transparent;
+}
+
+.dismiss-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #0B2341;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.dismiss-btn:hover, .dismiss-btn:focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}

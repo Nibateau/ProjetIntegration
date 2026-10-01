@@ -21,6 +21,13 @@ public class InscriptionService
         return await _dbContext.Inscriptions.FirstOrDefaultAsync(inscription => inscription.Id == id);
     }
 
+    public async Task<List<Inscription>> GetInscriptionsByActiviteId(int activiteId)
+    {
+        return await _dbContext.Inscriptions
+            .Where(inscription => inscription.ID_Activite == activiteId)
+            .ToListAsync();
+    }
+
     public async Task Update (Inscription a)
     {
         _dbContext.Inscriptions.Update(a);

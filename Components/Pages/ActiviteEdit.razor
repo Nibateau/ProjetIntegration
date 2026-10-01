@@ -4,6 +4,7 @@
 @attribute [Authorize(Roles = "Gestionnaire")]
 @using System.Threading.Tasks
 @inject ActiviteService ActiviteService
+@inject InscriptionService InscriptionsService
 @inject NavigationManager Navigation
 
 @if (!string.IsNullOrEmpty(errorMessage))
@@ -20,6 +21,31 @@ else if (activite == null)
 }
 else
 {
+    <button class="btn btn-info mb-3" @onclick="ShowInscriptions">Voir les inscriptions</button>
+    if (IsShowInscriptions == true)
+    {
+        <div class="panel-backdrop @(IsShowInscriptions ? "active" : "")" @onclick="OnClose"></div>
+
+        <div class="slide-up-panel @(IsShowInscriptions ? "open" : "")">
+            <div class="panel-dismiss-wrapper">
+                <button class="dismiss-btn" @onclick="OnClose" aria-label="Fermer">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 8 L12 15 L19 8" stroke="white" stroke-width="3"/>
+                    </svg>
+                </button>
+            </div>
+            @foreach (var inscription in activite.Inscriptions)
+            {
+                <div class="inscription-item">
+                    <p><strong>Nom :</strong> @inscription.Citoyen.Nom</p>
+                    <p><strong>Email :</strong> @inscription.Citoyen.Courriel</p>
+                    <p><strong>Date d'inscription :</strong> @inscription.DateInscription.ToString("d MMMM yyyy")</p>
+                </div>
+            }
+        }
+    </div>
+    }
+    
     <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm">
         <DataAnnotationsValidator />
         <ValidationSummary />
@@ -47,13 +73,12 @@ else
     [Parameter] public int Id { get; set; }
     private Activite? activite;
     private string? errorMessage;
-
+    public bool IsShowInscriptions { get; set; } = false;
     protected override async Task OnInitializedAsync()
     {
         try
         {
             activite = await ActiviteService.GetByID(Id);
-            if (activite == null)
             {
                 errorMessage = $"L'activité avec l'ID {Id} n'a pas été trouvée dans la base de données.";
             }
@@ -81,5 +106,13 @@ else
             Console.WriteLine("Activité supprimée avec succès");
             Navigation.NavigateTo("/Dashboard");
         }
+    }
+
+        [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private async Task ShowInscriptions()
+    {
+        IsShowInscriptions = true;
     }
 }

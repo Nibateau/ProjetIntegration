@@ -14,7 +14,6 @@
             @GetStatusName()
         </span>
     </div>
-
     <div class="card-content">
         <h4 class="tt-hoves-bold text-darkblue">@Title</h4>
         <div class="card-info tt-hoves-medium text-darkblue">
@@ -31,8 +30,7 @@
         else
         {
             <div class="card-actions">
-                <a href="/activites/edit/@Id" class="btn tt-hoves-medium text-white">Modifier</a>
-                <button @onclick="HandleDeleteClick" class="btn tt-hoves-medium text-white">Supprimer</button>
+                <a href="/activites/edit/@Id" class="btn tt-hoves-medium text-white">Gestion</a>
             </div>
         }
     </div>
@@ -96,11 +94,4 @@
 
     [Parameter]
     public Activite Activite { get; set; }
-    private async Task HandleDeleteClick()
-    {
-        await OnDeleteClick.InvokeAsync(Activite);
-    }
-
-    [Parameter]
-    public EventCallback<Activite> OnDeleteClick {get; set;}
 }
