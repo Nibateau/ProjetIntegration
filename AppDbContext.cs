@@ -12,6 +12,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Citoyen> Citoyens => Set<Citoyen>();
     public DbSet<Activite> Activites => Set<Activite>();
     public DbSet<Inscription> Inscriptions => Set<Inscription>();
+    public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +24,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .HasConversion<string>();
             
         // CITOYEN
+        modelBuilder.Entity<Citoyen>()
+            .HasIndex(c => c.Courriel)
+            .IsUnique(true); // Ensure unique email addresses for Citoyens
 
         // INSCRIPTION
         modelBuilder.Entity<Inscription>()

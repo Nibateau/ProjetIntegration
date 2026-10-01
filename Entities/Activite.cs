@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ProjetIntegration.Enums;
 
 public class Activite
 {
@@ -20,12 +21,12 @@ public class Activite
     [Range(0, 99999)]
     public int CapaciteMax { get; set; } = 0;
 
-    [EnumDataType(typeof(Statut), ErrorMessage="Sélectionnez le statut de l'activité")]
-    public Statut Statut { get; set; }
+    [EnumDataType(typeof(StatutActivité), ErrorMessage="Sélectionnez le statut de l'activité")]
+    public StatutActivité Statut { get; set; }
 
-    [Url]
     public string ImageRef {get; set;} = String.Empty;
 
+    // relations : Activity has many Inscriptions
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 
 }

@@ -1,0 +1,47 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+<div class="admin-dashboard">
+
+    <header class="dashboard-header">
+        <div class="dashboard-brand">
+            <img src="/images/Logo.svg" alt="Ville de Trois-Rivières" class="dashboard-logo" />
+        </div>
+
+        <div class="dashboard-account">
+            <button class="icon-btn" aria-label="Mon profil" title="Mon profil">
+                <i class="fas fa-user"></i>
+            </button>
+            <button class="icon-btn" aria-label="Déconnexion" title="Déconnexion" @onclick="SignOut">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="dashboard-body">
+
+        <aside class="dashboard-nav">
+            <nav aria-label="Navigation administrateur">
+                <ul>
+                    <li><a href="/Dashboard" class="nav-link">Activités</a></li>
+                    <li><a href="/citoyens" class="nav-link">Citoyens</a></li>
+                    <li><a href="/inscriptions" class="nav-link">Inscriptions</a></li>
+                    <li><a href="#" class="nav-link">Exporter (CSV/Excel)</a></li>
+                    <li><a href="#" class="nav-link">Mon profil</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="dashboard-main">
+            @Body
+        </main>
+
+    </div>
+</div>
+@code{
+    private void SignOut()
+    {
+        Console.WriteLine(">>> SignOut() a été appelé <<<");
+        Navigation.NavigateTo("/Logout");
+    }
+}

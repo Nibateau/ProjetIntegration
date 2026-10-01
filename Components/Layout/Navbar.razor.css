@@ -6,3 +6,7 @@
 nav{
     background-color: #0076D5;
 }
+
+nav i{
+    color: white;
+}

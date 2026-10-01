@@ -13,9 +13,22 @@
                     </svg>
                 </button>
             </div>
-
             <!-- Main Title -->
             <h2 class="panel-title alumni-sans-extra-bold">@currentActivite.Titre</h2>
+        
+            <div class="mt-4">
+                <LeafletMap 
+                    @key="currentActivite.Id"
+                    Address="@currentActivite.Lieu" 
+                    Zoom="17"
+                    MinZoom="14"
+                    SouthLat="46.2600"
+                    WestLng="-72.7365"
+                    NorthLat="46.4308" 
+                    EastLng="-72.3872"
+                    PopupText="@currentActivite.Titre"
+                />
+            </div>
 
             <!-- Details List -->
             <div class="panel-details-list tt-hoves-medium">

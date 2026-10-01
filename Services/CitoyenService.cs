@@ -43,4 +43,10 @@ public class CitoyenService
 
         await _dbContext.SaveChangesAsync();
     }
+
+    // check if email exists or not (email must be unique)
+    public async Task<bool> EmailExists(string email)
+    {
+        return await _dbContext.Citoyens.AnyAsync(c => c.Courriel == email);
+    }
 }

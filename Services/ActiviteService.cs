@@ -1,24 +1,30 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Hosting;
+using System.IO;
+using ProjetIntegration.Enums;
 
 public class ActiviteService
 {
-    private AppDbContext _dbContext;
-    private EventNotifierService _notifierService;
+    private readonly AppDbContext _dbContext;
+    private readonly EventNotifierService _notifierService;
+    private readonly IWebHostEnvironment _environment;
 
-    public ActiviteService(AppDbContext dbContext, EventNotifierService notifierService)
+    public ActiviteService(AppDbContext dbContext, EventNotifierService notifierService, IWebHostEnvironment environment)
     {
         _dbContext = dbContext;
         _notifierService = notifierService;
+        _environment = environment;
     }
 
-    // read all
-    public async Task <List<Activite>> GetAll()
+
+    // Read all
+    public async Task<List<Activite>> GetAll()
     {
         return await _dbContext.Activites.ToListAsync();
     }
 
-    // read one 
+    // Read one 
     public async Task<Activite?> GetByID(int id)
     {
         Activite? activite = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
@@ -29,27 +35,40 @@ public class ActiviteService
         return activite;
     }
 
-    public async Task Update (Activite a)
+    public async Task<int> CountCapacity(int id)
+    {
+        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        return activiteSelected?.CapaciteMax ?? 0;
+    }
+
+    // Create
+    public async Task Add(Activite a)
+    {
+        _dbContext.Activites.Add(a);
+        await _dbContext.SaveChangesAsync();
+    }
+
+    // Update
+    public async Task Update(Activite a)
     {
         _dbContext.Activites.Update(a);
         await _dbContext.SaveChangesAsync();
     }
 
-    public async Task Delete(Activite a)
+    // Delete (Accepts ID and cleans up wwwroot image)
+    public async Task Delete(int id)
     {
-        var activite = await _dbContext.Activites.FindAsync(a);
+        //var activite = await _dbContext.Activites.FindAsync(a.Id);
+
+        var activite = await _dbContext.Activites.FindAsync(id);
         if (activite != null)
         {
+            // Remove image from wwwroot before removing entity
+            DeleteImageFile(activite.ImageRef);
+
             _dbContext.Activites.Remove(activite);
             await _dbContext.SaveChangesAsync();
         }
-    }
-
-    public async Task Add(Activite a)
-    {
-        _dbContext.Activites.Add(a);
-
-        await _dbContext.SaveChangesAsync();
     }
 
 
@@ -66,10 +85,10 @@ public class ActiviteService
         {
             Console.WriteLine("LIMIT REACHED");
         }
-        else if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == Statut.Ouverte)
+        else if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == StatutActivité.Ouverte)
         {
-            activite.Statut = Statut.Complétée;
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
+            activite.Statut = StatutActivité.Complétée;
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, StatutInscription.EnAttente));
             await _dbContext.SaveChangesAsync();
 
             
@@ -77,7 +96,7 @@ public class ActiviteService
         }
         else
         {
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, StatutInscription.EnAttente));
             await _dbContext.SaveChangesAsync();
         }
     }
@@ -89,13 +108,37 @@ public class ActiviteService
         if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
-        if (activite.Statut == Statut.Envoyée)
-            activite.Statut = (Statut) 0;
+        if (activite.Statut == StatutActivité.Envoyée)
+            activite.Statut = (StatutActivité) 0;
         else activite.Statut += 1;
         
         _dbContext.Activites.Update(activite);
         await _dbContext.SaveChangesAsync();
         await _notifierService.ActiviteStatutChange(ID_Activite);
 
+    }
+
+    // Private helper method to delete the image from wwwroot
+    private void DeleteImageFile(string? imageRef)
+    {
+        if (string.IsNullOrWhiteSpace(imageRef)) return;
+
+        // Remove query parameters like "?v=638600000000000000" if present
+        var cleanPath = imageRef.Split('?')[0].TrimStart('/');
+
+        // Combine with wwwroot physical path
+        var fullPath = Path.Combine(_environment.WebRootPath, cleanPath);
+
+        if (File.Exists(fullPath))
+        {
+            try
+            {
+                File.Delete(fullPath);
+            }
+            catch
+            {
+                // Silently swallow or log if file is in use
+            }
+        }
     }
 }

@@ -16,7 +16,9 @@ public class Citoyen
 
     [Required(ErrorMessage="Veuillez fournir votre adresse courriel !")]
     [EmailAddress(ErrorMessage = "Le format de votre adresse courriel n'est pas bonne !")]
+    [MaxLength(150, ErrorMessage = "Votre adresse courriel doit avoir moins de 64 lettres !")]
     public string Courriel { get; set; } = string.Empty;
 
+    // relations : Citoyen has many Inscriptions
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }

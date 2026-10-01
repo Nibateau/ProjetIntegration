@@ -1,0 +1,82 @@
+@inject IJSRuntime JSRuntime
+
+@using ProjetIntegration.Services
+@inject GeocodingService GeocodingService
+
+<div id="@MapId" style="height: @Height; width: @Width;"></div>
+
+@code {
+    [Parameter] public string MapId { get; set; } = "leaflet-map-" + Guid.NewGuid().ToString("N");
+    
+    // Optional Address parameter
+    [Parameter] public string? Address { get; set; }
+    
+    // Coordinates & Zoom Parameters
+    [Parameter] public double Latitude { get; set; } = 46.3437;  
+    [Parameter] public double Longitude { get; set; } = -72.5528;
+    [Parameter] public int Zoom { get; set; } = 15;
+    [Parameter] public int MinZoom { get; set; } = 14; // Controls zoom-out floor
+
+    [Parameter] public string PopupText { get; set; } = "Target Location";
+    [Parameter] public string Height { get; set; } = "400px";
+    [Parameter] public string Width { get; set; } = "100%";
+
+    // Boundary corners for locking city limits (defaults to Trois-Rivières region)
+    [Parameter] public double? SouthLat { get; set; } = 46.2600;
+    [Parameter] public double? WestLng { get; set; } = -72.7365;
+    [Parameter] public double? NorthLat { get; set; } = 46.4308;
+    [Parameter] public double? EastLng { get; set; } = -72.3872;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                await Task.Delay(50);
+
+                double targetLat = Latitude;
+                double targetLng = Longitude;
+
+                // 1. Resolve address to GPS coordinates if provided
+                if (!string.IsNullOrWhiteSpace(Address))
+                {
+                    var coords = await GeocodingService.GetCoordinatesAsync(Address);
+                    if (coords.HasValue)
+                    {
+                        targetLat = coords.Value.Lat;
+                        targetLng = coords.Value.Lng;
+                    }
+                }
+
+                // 2. Build bounding box options
+                object? bounds = null;
+                if (SouthLat.HasValue && WestLng.HasValue && NorthLat.HasValue && EastLng.HasValue)
+                {
+                    bounds = new
+                    {
+                        southLat = SouthLat.Value,
+                        westLng = WestLng.Value,
+                        northLat = NorthLat.Value,
+                        eastLng = EastLng.Value
+                    };
+                }
+
+                // 3. Package configuration options
+                var mapOptions = new
+                {
+                    minZoom = MinZoom,
+                    bounds = bounds,
+                    popupText = string.IsNullOrWhiteSpace(Address) ? PopupText : Address
+                };
+
+                // 4. Initialize map via JS Interop
+                await JSRuntime.InvokeVoidAsync("mapInterop.initMap", MapId, targetLat, targetLng, Zoom, mapOptions);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Map Interop Error: {ex.Message}");
+            }
+        }
+    }
+}

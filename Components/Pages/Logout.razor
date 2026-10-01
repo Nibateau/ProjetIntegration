@@ -1,0 +1,13 @@
+@page "/Logout"
+@using Microsoft.AspNetCore.Authentication
+@using ProjetIntegration.Data
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await HttpContext.SignOutAsync(AuthConstant.Scheme);
+        HttpContext.Response.Redirect("/");
+    }
+}

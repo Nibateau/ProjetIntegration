@@ -1,0 +1,44 @@
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 500px));
+    gap: 24px;
+    justify-content: center;
+}
+
+.dashboard-intro h1 {
+    margin: 0 0 4px 0;
+    font-size: 24px;
+}
+
+.dashboard-intro p {
+    margin: 0 0 16px 0;
+}
+
+.btn-primary {
+    background-color: #ffffff;
+    color: #1976d2;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.activity-card-wrapper {
+    background-color: #ffffff;
+    color: #0b1e3d;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+@media (min-width: 640px) {
+    .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .card-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

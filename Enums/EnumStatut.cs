@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-public enum Statut
+public enum StatutActivité
 {
     Ouverte,
     Complétée,
