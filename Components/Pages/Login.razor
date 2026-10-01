@@ -83,6 +83,8 @@
         if (userAuth == null)
         {
             errorMessage = "Identifiant ou mot de passe incorrect.";
+            user.Identifiant = string.Empty;
+            user.MotDePasseHash = string.Empty;
             return;
         }
         List <Claim>claims =  new List<Claim>

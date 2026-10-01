@@ -1,11 +1,12 @@
 @page "/Dashboard"
+@layout DashboardLayout
 @rendermode InteractiveServer
+@inject NavigationManager Navigation
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService activiteService
 <div class="container">
     <h1>
-        Compte Administrateur
         @if(user?.Identity?.IsAuthenticated == true)
         {
             <p> Bonjour @user.Identity?.Name !</p>

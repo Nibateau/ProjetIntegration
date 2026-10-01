@@ -1,5 +1,6 @@
 @using System.IO
 @using ProjetIntegration.Enums
+@inject ActiviteService ActiviteService
 @inject IWebHostEnvironment Environment
 
 <div class="card p-4 shadow-sm max-w-lg mx-auto">
@@ -87,7 +88,7 @@
             // Output example: "uploads/activites/activite_1.png"
             var relativePath = Path.Combine(relativeFolder, fileName).Replace('\\', '/');
             ActiviteModel.ImageRef = relativePath;
-
+            await ActiviteService.Update(ActiviteModel);
             uploadMessage = "Image enregistrée avec succès !";
         }
         catch (Exception ex)
@@ -100,6 +101,11 @@
     // Ensures browser resolves path starting from root and appends cache-busting timestamp
     private string GetFormattedImagePath(string relativePath)
     {
+        if (relativePath.Contains("://"))
+        {
+            return relativePath;
+        }
+        
         var cleanPath = relativePath.StartsWith("/") ? relativePath : $"/{relativePath}";
         return $"{cleanPath}?v={DateTime.Now.Ticks}";
     }
