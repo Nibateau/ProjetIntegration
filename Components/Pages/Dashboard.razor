@@ -50,7 +50,7 @@
 
     private async Task DeleteActivity(Activite activite)
     {
-        await activiteService.Delete(activite);
+        await activiteService.Delete(activite.Id);
         Console.WriteLine("Supprimer avec succès");
         // refresh
         activites = await activiteService.GetAll();

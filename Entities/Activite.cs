@@ -24,7 +24,6 @@ public class Activite
     [EnumDataType(typeof(StatutActivité), ErrorMessage="Sélectionnez le statut de l'activité")]
     public StatutActivité Statut { get; set; }
 
-    [Url]
     public string ImageRef {get; set;} = String.Empty;
 
     // relations : Activity has many Inscriptions
