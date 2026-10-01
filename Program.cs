@@ -38,6 +38,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 // register services
 builder.Services.AddRazorPages();
 builder.Services.AddScoped<ActiviteService>();
+builder.Services.AddScoped<EventNotifierService>();
 builder.Services.AddSignalR();
 
 

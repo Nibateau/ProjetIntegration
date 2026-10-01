@@ -5,18 +5,18 @@ public class ActiviteHub : Hub
     //public EventNotifierService ens => new EventNotifierService();
 
 
-    public async Task JoinActivity(int ID_Activite)
+    public async Task JoinActivite(int ID_Activite)
     {
         await Groups.AddToGroupAsync(
             Context.ConnectionId,
-            $"activity-{ID_Activite}");
+            $"activite-{ID_Activite}");
     }
 
-    public async Task LeaveActivity(int ID_Activite)
+    public async Task LeaveActivite(int ID_Activite)
     {
         await Groups.RemoveFromGroupAsync(
             Context.ConnectionId,
-            $"activity-{ID_Activite}");
+            $"activite-{ID_Activite}");
     }
 
 

@@ -1,8 +1,6 @@
 @page "/livetest/{id:int}";
 @using Microsoft.AspNetCore.SignalR.Client
-@using Microsoft.AspNetCore.Components.Forms;
 @implements IAsyncDisposable
-@inject ActiviteService activiteService
 
 
 
@@ -30,97 +28,52 @@
 
 
 
-        <form method="post" @onsubmit="SaveCitoyen">
-            <AntiforgeryToken />
-            <div class="form">
-                <div class="buttons">
-                    <button type="submit" class="confirm">Live</button>
-                </div>
-            </div>
-        </form>
-
-
-
-
-
+        <button type="button" class="confirm" @onclick="SaveCitoyen">Live</button>
     }
 
     
 
-
-
-
-
-    
-    
-    
-
 @code {
-    [Inject]
-    private NavigationManager Navigation { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [Inject] private ActiviteService activiteService { get; set; } = default!;
+
+    [Parameter] public int Id { get; set; }
 
     private HubConnection? _hubConnection;
-
-    [Parameter]
-    public int Id { get; set; }
-
     private Activite? activite;
     private int inscCount;
 
-
-
-    public Citoyen citoyen = new Citoyen();
-
-    public EditContext? editContext { get; set; }
-
-    public ValidationMessageStore? MessageStore;
-
-
-
-    
-
-
-
-        
     protected override async Task OnInitializedAsync()
     {
-
         activite = await activiteService.GetByID(Id);
         if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
-        inscCount = activite.Inscriptions.Count(inscription => inscription.ID_Activite == Id);
-        editContext = new EditContext(citoyen);
-        editContext.OnFieldChanged += HandleFieldChanged;
-        
-
+        inscCount = activite.Inscriptions.Count(i => i.ID_Activite == Id);
 
         _hubConnection = new HubConnectionBuilder()
             .WithUrl(Navigation.ToAbsoluteUri("/livetest"))
             .WithAutomaticReconnect()
             .Build();
 
-        _hubConnection.On<int, Statut, int>(
-            "ActiviteStatutChange",
-            async (idActivite, nouveauStatut, numInsc) =>
-            {
-                if (idActivite != Id)
-                    return;
+        _hubConnection.On<int, Statut, int>("ActiviteStatutChange", async (idActivite, nouveauStatut, numInsc) =>
+        {
+            if (idActivite != Id)
+                return;
 
-                activite.Statut = nouveauStatut;
-                inscCount = numInsc;
+            inscCount = numInsc;
+            activite!.Statut = nouveauStatut;
 
-                await InvokeAsync(StateHasChanged);
-            });
+            await InvokeAsync(StateHasChanged);
+        });
 
         await _hubConnection.StartAsync();
-        await _hubConnection.SendAsync("JoinActivity", Id);
-
+        await _hubConnection.SendAsync("JoinActivite", Id);
     }
 
-    protected async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
+    private async Task SaveCitoyen()
     {
-        await InvokeAsync(StateHasChanged);
+        await activiteService.SignalRTest_Increment(Id);
     }
 
     public async ValueTask DisposeAsync()
@@ -128,17 +81,6 @@
         if (_hubConnection is not null)
             await _hubConnection.DisposeAsync();
     }
-
-    protected async Task SaveCitoyen()
-    {
-        Console.WriteLine("FORMULAIRE SOUMIS !");
-        await activiteService.SignalRTest_Increment(Id);
-        Console.WriteLine("CITOYEN AJOUTÉ !");
-    }
-    
-
-
-
 }
 
 </body>

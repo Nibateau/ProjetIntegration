@@ -4,12 +4,12 @@ using Microsoft.EntityFrameworkCore;
 public class ActiviteService
 {
     private AppDbContext _dbContext;
-    private IHubContext<ActiviteHub> _hubContext;
+    private EventNotifierService _notifierService;
 
-    public ActiviteService(AppDbContext dbContext, IHubContext<ActiviteHub> hubContext)
+    public ActiviteService(AppDbContext dbContext, EventNotifierService notifierService)
     {
         _dbContext = dbContext;
-        _hubContext = hubContext;
+        _notifierService = notifierService;
     }
 
     // read all
@@ -72,8 +72,8 @@ public class ActiviteService
             _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, Statut.Passée));
             await _dbContext.SaveChangesAsync();
 
-            EventNotifierService ens = new EventNotifierService(_dbContext, _hubContext);
-            await ens.ActiviteStatutChange(ID_Activite);
+            
+            await _notifierService.ActiviteStatutChange(ID_Activite);
         }
         else
         {
@@ -92,27 +92,10 @@ public class ActiviteService
         if (activite.Statut == Statut.Envoyée)
             activite.Statut = (Statut) 0;
         else activite.Statut += 1;
+        
         _dbContext.Activites.Update(activite);
         await _dbContext.SaveChangesAsync();
-        EventNotifierService ens = new EventNotifierService(_dbContext, _hubContext);
-        await ens.ActiviteStatutChange(ID_Activite);
+        await _notifierService.ActiviteStatutChange(ID_Activite);
 
-        /*
-        int numInscriptions = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
-
-        if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == Statut.Ouverte)
-        {
-            activite.Statut = Statut.Complétée;
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, 1, Statut.Passée));
-            await _dbContext.SaveChangesAsync();
-
-            EventNotifierService ens = new EventNotifierService(_dbContext, _hubContext);
-            await ens.ActiviteStatutChange(ID_Activite);
-        }
-        else
-        {
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, 1, Statut.Passée));
-            await _dbContext.SaveChangesAsync();
-        }*/
     }
 }
