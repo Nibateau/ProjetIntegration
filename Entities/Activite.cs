@@ -26,7 +26,6 @@ public class Activite
 
     public string ImageRef {get; set;} = String.Empty;
 
-    // relations : Activity has many Inscriptions
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 
 }
