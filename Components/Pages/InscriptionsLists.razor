@@ -1,0 +1,36 @@
+@page "/inscriptions/read"
+@inject InscriptionService InscriptionsService
+@inject ActiviteService ActiviteService
+
+<div>
+    <h1> Lanja </h1>
+    @foreach (Activite activite in activites)
+    {
+    <h2>@activite.Titre</h2>
+    <ul>
+        @foreach (var inscription in inscriptionByActivity[activite.Id])
+        {
+            <li>
+                <p>Nom : @inscription.Citoyen.Nom</p>
+                <p>Email : @inscription.Citoyen.Courriel</p>
+                <p>Date d'inscription : @inscription.DateInscription</p>
+            </li>
+        }
+    </ul>
+}
+</div>
+
+@code {
+    private Activite activite = new Activite();
+    private List<Activite> activites= new ();
+    private List<Inscription> inscriptions = new();
+    private Dictionary<int, List<Inscription>> inscriptionByActivity = new();
+    protected override async Task OnInitializedAsync()
+    {
+        activites = await ActiviteService.GetAll();
+        foreach (var activite in activites)
+        {
+            inscriptionByActivity[activite.Id] = await InscriptionsService.GetInscriptionsByActiviteId(activite.Id);
+        }
+    }
+}
