@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Authorization
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Gestionnaire")]
+@layout DashboardLayout
 @using System.Threading.Tasks
 @inject ActiviteService ActiviteService
 @inject InscriptionService InscriptionsService
