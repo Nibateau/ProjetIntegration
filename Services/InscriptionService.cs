@@ -24,6 +24,7 @@ public class InscriptionService
     public async Task<List<Inscription>> GetInscriptionsByActiviteId(int activiteId)
     {
         return await _dbContext.Inscriptions
+            .Include(inscription => inscription.Citoyen)
             .Where(inscription => inscription.ID_Activite == activiteId)
             .ToListAsync();
     }

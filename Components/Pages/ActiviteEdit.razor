@@ -34,7 +34,7 @@ else
                     </svg>
                 </button>
             </div>
-            @foreach (var inscription in activite.Inscriptions)
+            @foreach (var inscription in inscriptions)
             {
                 <div class="inscription-item">
                     <p><strong>Nom :</strong> @inscription.Citoyen.Nom</p>
@@ -42,8 +42,7 @@ else
                     <p><strong>Date d'inscription :</strong> @inscription.DateInscription.ToString("d MMMM yyyy")</p>
                 </div>
             }
-        }
-    </div>
+        </div>
     }
     
     <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm">
@@ -72,13 +71,15 @@ else
 @code {
     [Parameter] public int Id { get; set; }
     private Activite? activite;
-    private string? errorMessage;
+    private List<Inscription> inscriptions = new();
+    private string? errorMessage = string.Empty;
     public bool IsShowInscriptions { get; set; } = false;
     protected override async Task OnInitializedAsync()
     {
         try
         {
             activite = await ActiviteService.GetByID(Id);
+            if (activite == null)
             {
                 errorMessage = $"L'activité avec l'ID {Id} n'a pas été trouvée dans la base de données.";
             }
@@ -108,11 +109,12 @@ else
         }
     }
 
-        [Parameter]
+    [Parameter]
     public EventCallback OnClose { get; set; }
 
     private async Task ShowInscriptions()
     {
+        inscriptions = await InscriptionsService.GetInscriptionsByActiviteId(Id);
         IsShowInscriptions = true;
     }
 }
