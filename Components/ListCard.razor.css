@@ -94,6 +94,7 @@
 }
 
 .btn:hover, .btn:focus {
+    background-color: #0d6efd;
     border-color: #F3E700;
     outline: 1px solid #F3E700;
     outline-offset: 2px;
