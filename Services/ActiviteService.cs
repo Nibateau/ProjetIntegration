@@ -1,17 +1,22 @@
-using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Hosting;
 using System.IO;
+using ProjetIntegration.Enums;
 
 public class ActiviteService
 {
     private readonly AppDbContext _dbContext;
+    private readonly EventNotifierService _notifierService;
     private readonly IWebHostEnvironment _environment;
 
-    public ActiviteService(AppDbContext dbContext, IWebHostEnvironment environment)
+    public ActiviteService(AppDbContext dbContext, EventNotifierService notifierService, IWebHostEnvironment environment)
     {
         _dbContext = dbContext;
+        _notifierService = notifierService;
         _environment = environment;
     }
+
 
     // Read all
     public async Task<List<Activite>> GetAll()
@@ -22,7 +27,18 @@ public class ActiviteService
     // Read one 
     public async Task<Activite?> GetByID(int id)
     {
-        return await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        Activite? activite = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        if (activite is null)
+            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+
+        activite.Inscriptions = await _dbContext.Inscriptions.AsNoTracking().Where(i => i.ID_Activite == id).ToListAsync();
+        return activite;
+    }
+
+    public async Task<int> CountCapacity(int id)
+    {
+        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
+        return activiteSelected?.CapaciteMax ?? 0;
     }
 
     // Create
@@ -55,22 +71,51 @@ public class ActiviteService
         }
     }
 
-    public async Task DecrementCapacity(int id)
-    {
-        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
-        if (activiteSelected is null)
-        {
-            return;
-        }
 
-        activiteSelected.CapaciteMax -= 1;
-        await _dbContext.SaveChangesAsync();
+    public async Task SubscribeAsync(int ID_Activite, int ID_Citoyen)
+    {
+        Activite? activite = await _dbContext.Activites.FindAsync(ID_Activite);
+        if (activite is null)
+            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+        
+
+        int numInscriptions = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
+
+        if (numInscriptions >= activite.CapaciteMax)
+        {
+            Console.WriteLine("LIMIT REACHED");
+        }
+        else if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == StatutActivité.Ouverte)
+        {
+            activite.Statut = StatutActivité.Complétée;
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, StatutInscription.EnAttente));
+            await _dbContext.SaveChangesAsync();
+
+            
+            await _notifierService.ActiviteStatutChange(ID_Activite);
+        }
+        else
+        {
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, StatutInscription.EnAttente));
+            await _dbContext.SaveChangesAsync();
+        }
     }
 
-    public async Task<int> CountCapacity(int id)
+
+    public async Task SignalRTest_Increment(int ID_Activite)
     {
-        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
-        return activiteSelected?.CapaciteMax ?? 0;
+        Activite? activite = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == ID_Activite);
+        if (activite is null)
+            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+
+        if (activite.Statut == StatutActivité.Envoyée)
+            activite.Statut = 0;
+        else activite.Statut += 1;
+        
+        _dbContext.Activites.Update(activite);
+        await _dbContext.SaveChangesAsync();
+        await _notifierService.ActiviteStatutChange(ID_Activite);
+
     }
 
     // Private helper method to delete the image from wwwroot
