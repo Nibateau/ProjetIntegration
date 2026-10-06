@@ -1,4 +1,4 @@
-@page "/Form/{id:int}"
+@page "/Inscription/{id:int}"
 @rendermode InteractiveServer
 
 @using System.ComponentModel.DataAnnotations
@@ -164,7 +164,7 @@
 
 
         // Vérifier si le citoyen existe déjà
-        var citoyenBD = await Db.Citoyens
+        Citoyen? citoyenBD = await Db.Citoyens
             .FirstOrDefaultAsync(c =>
                 c.Courriel == citoyen.Courriel);
 
@@ -186,7 +186,7 @@
 
 
         // Vérifier si ce citoyen est déjà inscrit à cette activité
-        var inscriptionExistante = await Db.Inscriptions
+        Inscription? inscriptionExistante = await Db.Inscriptions
             .FirstOrDefaultAsync(i =>
                 i.ID_Citoyen == citoyenBD.Id &&
                 i.ID_Activite == Id);
@@ -204,23 +204,16 @@
 
 
         // Créer l'inscription
-        var inscription = new Inscription
-        {
-            ID_Citoyen = citoyenBD.Id,
-            ID_Activite = Id,
-            DateInscription = DateTime.Now,
-            Token = token,
-            Statut = StatutInscription.Confirmée
-        };
-
-
+        Inscription? inscription = new Inscription
+        (
+            Id,
+            citoyenBD.Id,
+            DateTime.Now,
+            token,
+            StatutInscription.EnAttente
+        );
         Db.Inscriptions.Add(inscription);
-
         await Db.SaveChangesAsync();
-
-
-        // Diminuer la capacité
-        await activiteService.DecrementCapacity(Id);
 
 
         // Créer le lien de désinscription
