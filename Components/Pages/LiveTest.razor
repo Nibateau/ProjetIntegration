@@ -1,9 +1,8 @@
 @page "/livetest/{id:int}";
+@rendermode InteractiveServer
 @using Microsoft.AspNetCore.SignalR.Client
 @implements IAsyncDisposable
 
-<!DOCTYPE html>
-<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -11,23 +10,23 @@
     <title>Testing SignalR</title>
 </head>
 
-<body>
-    <h1>Page to test SignalR</h1>
 
-    @if (activite is null)
-    {
-        <h2>No Activity Found</h2>
-    }
-    else
-    {
-        <h2>@activite?.Titre</h2>
-        <div>@activite?.Statut</div>
-        <div>@inscCount / @activite?.CapaciteMax</div>
+<h1>Page to test SignalR</h1>
+
+@if (activite is null)
+{
+    <h2>No Activity Found</h2>
+}
+else
+{
+    <h2>@activite?.Titre</h2>
+    <div>@activite?.Statut</div>
+    <div>@inscCount / @activite?.CapaciteMax</div>
 
 
 
-        <button type="button" class="confirm" @onclick="SaveCitoyen">Live</button>
-    }
+    <button @onclick="SaveCitoyen" type="button" class="confirm">Live</button>
+}
 
     
 
@@ -49,28 +48,43 @@
 
         inscCount = activite.Inscriptions.Count(i => i.ID_Activite == Id);
 
-        _hubConnection = new HubConnectionBuilder()
-            .WithUrl(Navigation.ToAbsoluteUri("/livetest"))
-            .WithAutomaticReconnect()
-            .Build();
+        
+    }
 
-        _hubConnection.On<int, StatutActivité, int>("ActiviteStatutChange", async (idActivite, nouveauStatut, numInsc) =>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
         {
-            if (idActivite != Id)
-                return;
+            _hubConnection = new HubConnectionBuilder()
+                .WithUrl(Navigation.ToAbsoluteUri("/livetest"))
+                .WithAutomaticReconnect()
+                .Build();
 
-            inscCount = numInsc;
-            activite!.Statut = nouveauStatut;
+            _hubConnection.On<int, StatutActivité, int>("ActiviteStatutChange", async (idActivite, nouveauStatut, numInsc) =>
+            {
+                if (idActivite != Id)
+                    return;
 
-            await InvokeAsync(StateHasChanged);
-        });
+                inscCount = numInsc;
+                activite!.Statut = nouveauStatut;
 
-        await _hubConnection.StartAsync();
-        await _hubConnection.SendAsync("JoinActivite", Id);
+                await InvokeAsync(StateHasChanged);
+            });
+
+            await _hubConnection.StartAsync();
+            await _hubConnection.SendAsync("JoinActivite", Id);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Hub connection failed: {e.Message}");
+        }
     }
 
     private async Task SaveCitoyen()
     {
+        Console.WriteLine("Executing Test...");
         await activiteService.SignalRTest_Increment(Id);
     }
 
@@ -80,7 +94,3 @@
             await _hubConnection.DisposeAsync();
     }
 }
-
-</body>
-
-</html>

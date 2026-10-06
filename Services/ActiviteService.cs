@@ -108,6 +108,8 @@ public class ActiviteService
         if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
+        StatutActivité s = activite.Statut; // remove
+
         if (activite.Statut == StatutActivité.Envoyée)
             activite.Statut = 0;
         else activite.Statut += 1;
@@ -115,6 +117,9 @@ public class ActiviteService
         _dbContext.Activites.Update(activite);
         await _dbContext.SaveChangesAsync();
         await _notifierService.ActiviteStatutChange(ID_Activite);
+
+        Console.WriteLine("Test Executed Successfully");
+        Console.WriteLine($"[{activite.Titre}]\n - Previous Status = {s}\n - Current Status = {activite.Statut}");
 
     }
 
