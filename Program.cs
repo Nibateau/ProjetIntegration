@@ -1,7 +1,6 @@
 using ProjetIntegration.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
-using ProjetIntegration.Components.Account;
 using Microsoft.EntityFrameworkCore;
 using ProjetIntegration.Data;
 using ProjetIntegration.Services;
