@@ -50,7 +50,13 @@ builder.Services.AddAuthorization();
 //builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();// C'est bon
 
 // register services
+builder.Services.AddRazorPages();
 builder.Services.AddScoped<ActiviteService>();
+builder.Services.AddScoped<EventNotifierService>();
+builder.Services.AddSignalR();
+
+
+
 builder.Services.AddScoped<CitoyenService>();
 builder.Services.AddScoped<InscriptionService>();
 builder.Services.AddScoped<UtilisateurService>();
@@ -80,7 +86,9 @@ await using (var scope = app.Services.CreateAsyncScope())
     await db.Database.CloseConnectionAsync();
 }
 
-
+// ### SIGNALR SERVICES ###
+app.MapRazorPages();
+app.MapHub<ActiviteHub>("/livetest");
 
 
 // Configure the HTTP request pipeline.

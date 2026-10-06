@@ -1,0 +1,122 @@
+.inscriptions-page {
+    width: min(100% - 2rem, 900px);
+    margin: 2rem auto;
+    color: #ffffff;
+}
+
+.inscriptions-page .btn-secondary {
+    color: #0B2341;
+    background-color: #F3E700;
+    border-color: #F3E700;
+    margin-bottom: 1rem;
+}
+
+.inscriptions-page .btn-secondary:hover {
+    color: #0B2341;
+    background-color: #e2d900;
+    border-color: #e2d900;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 2rem;
+    color: #F3E700;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.page-header {
+    padding-bottom: 1.25rem;
+    border-bottom: 2px solid #F3E700;
+}
+
+.eyebrow {
+    margin: 0 0 0.35rem;
+    color: #F3E700;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.activity-title {
+    margin: 0.35rem 0 0;
+    color: #ffffff;
+}
+
+.result-count {
+    margin: 1rem 0 0.4rem;
+    color: #ffffff;
+    font-size: 0.9rem;
+}
+
+.inscription-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.inscription-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #ffffff;
+}
+
+.participant {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.participant-name {
+    font-weight: 650;
+}
+
+.participant-email {
+    overflow-wrap: anywhere;
+    color: #F3E700;
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+
+.participant-email:hover {
+    text-decoration: underline;
+}
+
+.registration-date {
+    flex: 0 0 auto;
+    color: #ffffff;
+    font-size: 0.9rem;
+}
+
+.page-state {
+    margin: 1.5rem 0;
+    color: #ffffff;
+}
+
+.page-state.error {
+    color: #ffb4ab;
+}
+
+@media (max-width: 560px) {
+    .inscription-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .page-header h1 {
+        font-size: 1.7rem;
+    }
+}

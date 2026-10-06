@@ -1,0 +1,107 @@
+@page "/creerActivite"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using ProjetIntegration.Enums
+@attribute [Authorize(Roles = "Gestionnaire")]
+@inject ActiviteService ActiviteService
+@inject NavigationManager Navigation
+
+<main class="container py-4" style="max-width: 820px;">
+	<a class="btn btn-secondary mb-3" href="/Dashboard">
+		<i class="fa fa-arrow-left"></i> Retour
+	</a>
+
+	@if (activiteCreee)
+	{
+		<div class="alert alert-success" role="status">
+			L'activité « @activite.Titre » a été créée.
+		</div>
+
+		<ImageUpload ActiviteModel="activite" />
+
+		<a class="btn btn-primary mt-3" href="/Dashboard">Retour au tableau de bord</a>
+	}
+	else
+	{
+		<h1 class="h2 mb-4">Créer une activité</h1>
+
+		@if (!string.IsNullOrWhiteSpace(errorMessage))
+		{
+			<div class="alert alert-danger" role="alert">@errorMessage</div>
+		}
+
+		<EditForm Model="activite" OnValidSubmit="CreateActivity" FormName="CreateActivityForm">
+			<DataAnnotationsValidator />
+			<ValidationSummary class="alert alert-danger" />
+
+			<div class="mb-3">
+				<label for="titre" class="form-label">Titre</label>
+				<InputText id="titre" @bind-Value="activite.Titre" class="form-control" />
+				<ValidationMessage For="@(() => activite.Titre)" />
+			</div>
+
+			<div class="mb-3">
+				<label for="description" class="form-label">Description</label>
+				<InputTextArea id="description" @bind-Value="activite.Description" class="form-control" rows="4" />
+				<ValidationMessage For="@(() => activite.Description)" />
+			</div>
+
+			<div class="mb-3">
+				<label for="dateHeure" class="form-label">Date et heure</label>
+				<InputDate id="dateHeure" @bind-Value="activite.DateHeure" Type="InputDateType.DateTimeLocal" class="form-control" />
+				<ValidationMessage For="@(() => activite.DateHeure)" />
+			</div>
+
+			<div class="mb-3">
+				<label for="lieu" class="form-label">Lieu</label>
+				<InputText id="lieu" @bind-Value="activite.Lieu" class="form-control" />
+				<ValidationMessage For="@(() => activite.Lieu)" />
+			</div>
+
+			<div class="mb-3">
+				<label for="capacite" class="form-label">Capacité maximale</label>
+				<InputNumber id="capacite" @bind-Value="activite.CapaciteMax" class="form-control" />
+				<ValidationMessage For="@(() => activite.CapaciteMax)" />
+			</div>
+
+			<div class="mb-4">
+				<label for="statut" class="form-label">Statut</label>
+				<InputSelect id="statut" @bind-Value="activite.Statut" class="form-select">
+					@foreach (var statut in Enum.GetValues<StatutActivité>())
+					{
+						<option value="@statut">@statut</option>
+					}
+				</InputSelect>
+				<ValidationMessage For="@(() => activite.Statut)" />
+			</div>
+
+			<button type="submit" class="btn btn-primary">Créer l'activité</button>
+		</EditForm>
+	}
+</main>
+
+@code {
+	private Activite activite = new()
+	{
+		Statut = StatutActivité.Ouverte
+	};
+
+	private bool activiteCreee;
+	private string? errorMessage;
+
+	private async Task CreateActivity()
+	{
+		errorMessage = null;
+
+		try
+		{
+			await ActiviteService.Add(activite);
+			activiteCreee = true;
+		}
+		catch (Exception)
+		{
+			errorMessage = "La création de l'activité a échoué. Veuillez réessayer.";
+		}
+	}
+}
+
