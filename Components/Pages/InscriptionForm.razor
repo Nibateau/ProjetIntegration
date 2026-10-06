@@ -1,4 +1,4 @@
-@page "/Form/{id:int}"
+@page "/Inscription/{id:int}"
 @rendermode InteractiveServer
 
 @using System.ComponentModel.DataAnnotations
@@ -204,7 +204,7 @@
 
 
         // Créer l'inscription
-        var inscription = new Inscription
+        var inscription = new global::Inscription
         {
             ID_Citoyen = citoyenBD.Id,
             ID_Activite = Id,
