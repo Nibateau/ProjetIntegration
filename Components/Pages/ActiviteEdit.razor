@@ -4,7 +4,6 @@
 @attribute [Authorize(Roles = "Gestionnaire")]
 @using System.Threading.Tasks
 @inject ActiviteService ActiviteService
-@inject InscriptionService InscriptionsService
 @inject NavigationManager Navigation
 
 @if (!string.IsNullOrEmpty(errorMessage))
@@ -22,31 +21,7 @@ else if (activite == null)
 else
 {
     <a class="btn btn-secondary" href="/Dashboard"> <i class="fa fa-arrow-left"></i>Retour </a>
-    <button class="btn btn-info mb-3" @onclick="ShowInscriptions">Voir les inscriptions</button>
-    <a href="/activites/create/" class="btn btn-success mb-3"> creer une activité </a>
-    if (IsShowInscriptions == true)
-    {
-        <div class="panel-backdrop @(IsShowInscriptions ? "active" : "")" @onclick="OnClose"></div>
-        <div class="slide-up-panel @(IsShowInscriptions ? "open" : "")">
-            <div class="panel-dismiss-wrapper">
-                <button class="dismiss-btn" @onclick="OnClose" aria-label="Fermer">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5 8 L12 15 L19 8" stroke="white" stroke-width="3"/>
-                    </svg>
-                </button>
-            </div>
-            <div class="inscriptions-grid">
-                @foreach (var inscription in inscriptions)
-                {
-                    <div class="inscription-item">
-                        <p class="inscription-nom"><strong>Nom :</strong> @inscription.Citoyen.Nom</p>
-                        <p class="inscription-email"><strong>Email :</strong> @inscription.Citoyen.Courriel</p>
-                        <p class="inscription-date"><strong>Date d'inscription :</strong> @inscription.DateInscription.ToString("d MMMM yyyy")</p>
-                    </div>
-                }
-            </div>
-        </div>
-    }
+    <a href="/showInscription/@Id" class="btn btn-success mb-3">Voir les inscriptions</a>
     
     <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm">
         <DataAnnotationsValidator />
@@ -74,9 +49,7 @@ else
 @code {
     [Parameter] public int Id { get; set; }
     private Activite? activite;
-    private List<Inscription> inscriptions = new();
     private string? errorMessage = string.Empty;
-    public bool IsShowInscriptions { get; set; } = false;
     protected override async Task OnInitializedAsync()
     {
         try
@@ -112,15 +85,4 @@ else
         }
     }
 
-    private void OnClose()
-    {
-        Console.WriteLine("close cliqué");
-        IsShowInscriptions = false;
-    }
-
-    private async Task ShowInscriptions()
-    {
-        inscriptions = await InscriptionsService.GetInscriptionsByActiviteId(Id);
-        IsShowInscriptions = true;
-    }
 }

@@ -1,0 +1,84 @@
+@page "/showInscription/{Id:int}"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Gestionnaire")]
+@inject ActiviteService ActiviteService
+@inject InscriptionService InscriptionsService
+
+<PageTitle>Inscriptions</PageTitle>
+
+<main class="inscriptions-page">
+    <a class="btn btn-secondary" href="/activites/edit/@Id"> <i class="fa fa-arrow-left"></i>Retour </a>
+
+	@if (isLoading)
+	{
+		<p class="page-state">Chargement des inscriptions...</p>
+	}
+	else if (!string.IsNullOrEmpty(errorMessage))
+	{
+		<p class="page-state error" role="alert">@errorMessage</p>
+	}
+	else
+	{
+		<header class="page-header">
+			<p class="eyebrow">Gestion des participants</p>
+			<h1>Inscriptions</h1>
+			<p class="activity-title">@activityTitle</p>
+		</header>
+
+		@if (inscriptions.Count == 0)
+		{
+			<p class="page-state">Aucune inscription pour cette activité.</p>
+		}
+		else
+		{
+			<p class="result-count">@inscriptions.Count inscription(s)</p>
+			<ul class="inscription-list">
+				@foreach (var inscription in inscriptions)
+				{
+					<li class="inscription-row">
+						<div class="participant">
+							<span class="participant-name">@inscription.Citoyen.Prenom @inscription.Citoyen.Nom</span>
+							<a class="participant-email" href="mailto:@inscription.Citoyen.Courriel">@inscription.Citoyen.Courriel</a>
+						</div>
+						<time class="registration-date" datetime="@inscription.DateInscription.ToString("yyyy-MM-dd")">
+							@inscription.DateInscription.ToString("d MMMM yyyy")
+						</time>
+					</li>
+				}
+			</ul>
+		}
+	}
+</main>
+
+@code {
+	[Parameter] public int Id { get; set; }
+
+	private List<Inscription> inscriptions = new();
+	private string activityTitle = string.Empty;
+	private string? errorMessage;
+	private bool isLoading = true;
+
+	protected override async Task OnInitializedAsync()
+	{
+		try
+		{
+			var activity = await ActiviteService.GetByID(Id);
+			if (activity is null)
+			{
+				errorMessage = $"L'activité avec l'ID {Id} est introuvable.";
+				return;
+			}
+
+			activityTitle = activity.Titre;
+			inscriptions = await InscriptionsService.GetInscriptionsByActiviteId(Id);
+		}
+		catch
+		{
+			errorMessage = "Impossible de charger les inscriptions de cette activité.";
+		}
+		finally
+		{
+			isLoading = false;
+		}
+	}
+}
