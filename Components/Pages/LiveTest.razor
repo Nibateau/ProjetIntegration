@@ -2,8 +2,6 @@
 @using Microsoft.AspNetCore.SignalR.Client
 @implements IAsyncDisposable
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -56,7 +54,7 @@
             .WithAutomaticReconnect()
             .Build();
 
-        _hubConnection.On<int, Statut, int>("ActiviteStatutChange", async (idActivite, nouveauStatut, numInsc) =>
+        _hubConnection.On<int, StatutActivité, int>("ActiviteStatutChange", async (idActivite, nouveauStatut, numInsc) =>
         {
             if (idActivite != Id)
                 return;

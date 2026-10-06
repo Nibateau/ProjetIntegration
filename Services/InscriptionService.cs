@@ -38,7 +38,7 @@ public class InscriptionService
     }
 
 
-    // ### AJUSTER UNE FOIT LW SYSTEME DE MAIL TERMINE ###
+    // ### AJUSTER UNE FOIS LE SYSTEME DE MAIL TERMINE ###
     public async Task Add(Inscription a)
     {
         _dbContext.Inscriptions.Add(a);

@@ -109,7 +109,7 @@ public class ActiviteService
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
         if (activite.Statut == StatutActivité.Envoyée)
-            activite.Statut = (StatutActivité) 0;
+            activite.Statut = 0;
         else activite.Statut += 1;
         
         _dbContext.Activites.Update(activite);
