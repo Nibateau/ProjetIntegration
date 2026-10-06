@@ -37,8 +37,6 @@
                     -->
                 <ValidationMessage For="@(()=>user.MotDePasseHash)"/>
 
-                <label class="form-label">Remember Me</label>
-                <InputCheckbox @bind-Value="user.RememberMe"></InputCheckbox>
                 <div class="buttons">
                     <button type="submit" class="confirm">Se connecter</button>
                 </div>
@@ -96,7 +94,6 @@
         var principal = new ClaimsPrincipal(identity);
         var authProperties = new AuthenticationProperties
         {
-            IsPersistent = user.RememberMe,
             ExpiresUtc = DateTimeOffset.UtcNow.AddHours(1)
         };
         await HttpContext.SignInAsync(AuthConstant.Scheme, principal, authProperties);

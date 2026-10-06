@@ -79,13 +79,22 @@
 
             var fullPath = Path.Combine(absoluteUploadFolder, fileName);
 
+            // --- CLEANUP: Delete previous file(s) BEFORE writing the new one ---
+            if (ActiviteModel.Id > 0)
+            {
+                var existingFiles = Directory.GetFiles(absoluteUploadFolder, $"activite_{ActiviteModel.Id}.*");
+                foreach (var existingFile in existingFiles)
+                {
+                    try { File.Delete(existingFile); } catch { /* log or ignore */ }
+                }
+            }
+
             // 4. Save stream to disk (5MB limit)
             long maxAllowedSize = 1024 * 1024 * 5;
             await using var stream = new FileStream(fullPath, FileMode.Create);
             await file.OpenReadStream(maxAllowedSize).CopyToAsync(stream);
 
             // 5. Store relative path in Activite.ImageRef
-            // Output example: "uploads/activites/activite_1.png"
             var relativePath = Path.Combine(relativeFolder, fileName).Replace('\\', '/');
             ActiviteModel.ImageRef = relativePath;
             await ActiviteService.Update(ActiviteModel);
