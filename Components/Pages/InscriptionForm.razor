@@ -12,6 +12,8 @@
 @inject EmailService EmailService
 @inject AppDbContext Db
 
+<CitizenOnly/>
+
 <div class="container">
 
     @if (!string.IsNullOrWhiteSpace(successMessage))
