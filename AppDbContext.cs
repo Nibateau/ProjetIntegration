@@ -5,8 +5,7 @@ using ProjetIntegration.Data;
 public class AppDbContext : IdentityDbContext<ApplicationUser>
 
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options)
-        : base(options)
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
 
@@ -22,8 +21,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         // ACTIVITE
         modelBuilder.Entity<Activite>()
             .Property(a => a.Statut)
-            .HasConversion<string>(); // convert enum to string for database storage
-        
+            .HasConversion<string>();
+            
         // CITOYEN
         modelBuilder.Entity<Citoyen>()
             .HasIndex(c => c.Courriel)

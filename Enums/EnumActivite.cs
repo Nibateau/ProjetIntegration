@@ -7,4 +7,5 @@ public enum StatutActivité
     Annulée,
     Passée,
     Confirmée,
+    Envoyée
 }
