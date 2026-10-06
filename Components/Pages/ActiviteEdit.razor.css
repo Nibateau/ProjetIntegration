@@ -59,3 +59,34 @@
     outline: 1px solid #F3E700;
     outline-offset: 2px;
 }
+
+.inscription-item {
+    background: #f8f9fa;
+    border-left: 4px solid #0dcaf0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 16px;
+}
+
+.inscription-nom {
+    font-weight: 600;
+    color: #212529;
+}
+
+.inscription-email {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.inscription-date {
+    font-size: 0.8rem;
+    color: #adb5bd;
+    margin-top: 4px;
+}
+
+.inscriptions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    padding: 0 16px 16px;
+}

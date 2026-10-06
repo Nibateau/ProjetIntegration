@@ -12,9 +12,9 @@
             <button class="icon-btn" aria-label="Mon profil" title="Mon profil">
                 <i class="fas fa-user"></i>
             </button>
-            <button class="icon-btn" aria-label="Déconnexion" title="Déconnexion" @onclick="SignOut">
+            <a href="/Logout" class="icon-btn" aria-label="Déconnexion" title="Déconnexion">
                 <i class="fas fa-sign-out-alt"></i>
-            </button>
+            </a>
         </div>
     </header>
     <div class="dashboard-body">
@@ -34,11 +34,3 @@
         </main>
     </div>
 </div>
-
-@code{
-    private void SignOut()
-    {
-        Console.WriteLine(" SignOut() a été appelé ");
-        Navigation.NavigateTo("/Logout");
-    }
-}

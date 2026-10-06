@@ -1,13 +1,17 @@
 @page "/Logout"
 @using Microsoft.AspNetCore.Authentication
+@inject NavigationManager Navigation
 @using ProjetIntegration.Data
 
 @code {
-    [CascadingParameter] private HttpContext HttpContext { get; set; }
+    [CascadingParameter] public HttpContext? HttpContext { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        await HttpContext.SignOutAsync(AuthConstant.Scheme);
-        HttpContext.Response.Redirect("/");
+        if (HttpContext != null)
+        {
+            await HttpContext.SignOutAsync(AuthConstant.Scheme);
+        }
+        Navigation.NavigateTo("/login");
     }
 }

@@ -21,11 +21,12 @@ else if (activite == null)
 }
 else
 {
+    <a class="btn btn-secondary" href="/Dashboard"> <i class="fa fa-arrow-left"></i>Retour </a>
     <button class="btn btn-info mb-3" @onclick="ShowInscriptions">Voir les inscriptions</button>
+    <a href="/activites/create/" class="btn btn-success mb-3"> creer une activité </a>
     if (IsShowInscriptions == true)
     {
         <div class="panel-backdrop @(IsShowInscriptions ? "active" : "")" @onclick="OnClose"></div>
-
         <div class="slide-up-panel @(IsShowInscriptions ? "open" : "")">
             <div class="panel-dismiss-wrapper">
                 <button class="dismiss-btn" @onclick="OnClose" aria-label="Fermer">
@@ -34,14 +35,16 @@ else
                     </svg>
                 </button>
             </div>
-            @foreach (var inscription in inscriptions)
-            {
-                <div class="inscription-item">
-                    <p><strong>Nom :</strong> @inscription.Citoyen.Nom</p>
-                    <p><strong>Email :</strong> @inscription.Citoyen.Courriel</p>
-                    <p><strong>Date d'inscription :</strong> @inscription.DateInscription.ToString("d MMMM yyyy")</p>
-                </div>
-            }
+            <div class="inscriptions-grid">
+                @foreach (var inscription in inscriptions)
+                {
+                    <div class="inscription-item">
+                        <p class="inscription-nom"><strong>Nom :</strong> @inscription.Citoyen.Nom</p>
+                        <p class="inscription-email"><strong>Email :</strong> @inscription.Citoyen.Courriel</p>
+                        <p class="inscription-date"><strong>Date d'inscription :</strong> @inscription.DateInscription.ToString("d MMMM yyyy")</p>
+                    </div>
+                }
+            </div>
         </div>
     }
     
@@ -109,8 +112,11 @@ else
         }
     }
 
-    [Parameter]
-    public EventCallback OnClose { get; set; }
+    private void OnClose()
+    {
+        Console.WriteLine("close cliqué");
+        IsShowInscriptions = false;
+    }
 
     private async Task ShowInscriptions()
     {
