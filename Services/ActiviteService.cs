@@ -122,6 +122,7 @@ public class ActiviteService
         Console.WriteLine($"[{activite.Titre}]\n - Previous Status = {s}\n - Current Status = {activite.Statut}");
 
     }
+    
 
     // Private helper method to delete the image from wwwroot
     private void DeleteImageFile(string? imageRef)

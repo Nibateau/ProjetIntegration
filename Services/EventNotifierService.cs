@@ -19,6 +19,7 @@ public class EventNotifierService
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
         int numInsc = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
+        numInsc = activite.CapaciteMax - numInsc;
 
         // Detail
         await _hubContext.Clients
