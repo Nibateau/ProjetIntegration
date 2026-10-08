@@ -1,4 +1,17 @@
 window.mapInterop = {
+    downloadCsv: function (fileName, content) {
+        var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+
+        link.href = url;
+        link.download = fileName;
+        link.click();
+
+        setTimeout(function () {
+            URL.revokeObjectURL(url);
+        }, 0);
+    },
     initMap: function (elementId, latitude, longitude, zoomLevel, options) {
         if (typeof L === 'undefined') return;
 
