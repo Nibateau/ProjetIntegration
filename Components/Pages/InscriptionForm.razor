@@ -224,66 +224,103 @@
 
 
         // Créer le contenu du courriel
-        string message = $@"
-<html>
-<body>
+var message = $@"
+<!DOCTYPE html>
+<html lang='fr'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>Confirmation d'inscription</title>
+</head>
+<body style='margin:0; padding:0; background-color:#F2F4F7; font-family:Arial, Helvetica, sans-serif;'>
 
-<p>Bonjour {citoyenBD.Prenom},</p>
+<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background-color:#F2F4F7; padding:30px 12px;'>
+<tr><td align='center'>
 
-<p>
-    Votre inscription à l'activité a bien été confirmée !
-</p>
+  <table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='max-width:560px; background-color:#FFFFFF;'>
 
-<hr>
+    <!-- En-tête -->
+    <tr>
+      <td align='center' style='background-color:#0d6efd; padding:28px 20px;'>
+        <img src='cid:logo' alt='Logo de la Ville' height='56' style='display:block; height:56px; border:0;'>
+      </td>
+    </tr>
+    <tr><td style='background-color:#F3E700; height:5px; font-size:0; line-height:0;'>&nbsp;</td></tr>
 
-<h3>ACTIVITÉ</h3>
+    <!-- Message principal -->
+    <tr>
+      <td style='padding:36px 32px 12px; background-color:#FFFFFF;'>
+        <p style='margin:0 0 6px; font-size:13px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:#0d6efd;'>Inscription confirmée</p>
+        <h1 style='margin:0 0 16px; font-size:26px; line-height:1.2; font-weight:800; color:#0B2341;'>Bonjour {citoyenBD.Prenom},</h1>
+        <p style='margin:0; font-size:16px; line-height:1.6; color:#0B2341;'>
+          Votre inscription à l'activité a bien été confirmée !
+        </p>
+      </td>
+    </tr>
 
-<p>
-    {activitySelected.Titre}
-</p>
+    <!-- Carte de l'activité -->
+    <tr>
+      <td style='padding:20px 32px;'>
+        <table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background-color:#0B2341; border-left:6px solid #F3E700;'>
+          <tr>
+            <td style='padding:22px 24px;'>
 
-<hr>
+              <p style='margin:0 0 4px; font-size:12px; font-weight:bold; letter-spacing:1px; color:#F3E700;'>ACTIVITÉ</p>
+              <p style='margin:0 0 18px; font-size:20px; font-weight:bold; color:#FFFFFF;'>{activitySelected.Titre}</p>
 
-<h3>LIEU</h3>
+              <p style='margin:0 0 4px; font-size:12px; font-weight:bold; letter-spacing:1px; color:#F3E700;'>LIEU</p>
+              <p style='margin:0 0 18px; font-size:16px; color:#FFFFFF;'>{activitySelected.Lieu}</p>
 
-<p>
-    {activitySelected.Lieu}
-</p>
+              <p style='margin:0 0 4px; font-size:12px; font-weight:bold; letter-spacing:1px; color:#F3E700;'>DATE</p>
+              <p style='margin:0; font-size:16px; color:#FFFFFF;'>{activitySelected.DateHeure:dd MMMM yyyy à HH} h</p>
 
-<hr>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
 
-<h3>DATE</h3>
+    <!-- Remerciement -->
+    <tr>
+      <td style='padding:8px 32px; background-color:#FFFFFF; font-size:16px; line-height:1.6; color:#0B2341;'>
+        <p style='margin:0;'>Merci pour votre inscription !</p>
+      </td>
+    </tr>
 
-<p>
-    {activitySelected.DateHeure:dd MMMM yyyy à HH} h
-</p>
+    <!-- Désinscription -->
+    <tr>
+      <td style='padding:24px 32px 36px; background-color:#FFFFFF;'>
+        <p style='margin:0 0 16px; font-size:14px; line-height:1.6; color:#0B2341;'>
+          Si vous ne pouvez finalement plus participer à cette activité, vous pouvez vous désinscrire en cliquant sur le lien suivant :
+        </p>
+        <table role='presentation' cellpadding='0' cellspacing='0'>
+          <tr>
+            <td style='background-color:#0B2341; border:2px solid #F3E700;'>
+              <a href='{lienDesinscription}' style='display:inline-block; padding:13px 26px; font-size:15px; font-weight:bold; color:#FFFFFF; text-decoration:none;'>
+                Se désinscrire de cette activité
+              </a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
 
-<hr>
+    <!-- Pied de page -->
+    <tr><td style='background-color:#F3E700; height:5px; font-size:0; line-height:0;'>&nbsp;</td></tr>
+    <tr>
+      <td align='center' style='background-color:#0d6efd; padding:22px 20px;'>
+        <p style='margin:0 0 4px; font-size:14px; font-weight:bold; color:#FFFFFF;'>Merci et au plaisir !</p>
+        <p style='margin:0; font-size:12px; color:#DCE8FF;'>Ce message a été envoyé automatiquement, merci de ne pas y répondre.</p>
+      </td>
+    </tr>
 
-<p>
-    Merci pour votre inscription !
-</p>
+  </table>
 
-<p>
-    Si vous ne pouvez finalement plus participer à cette activité,
-    vous pouvez vous désinscrire en cliquant sur le lien suivant :
-</p>
-
-<p>
-    <a href=""{lienDesinscription}"">
-        Se désinscrire de cette activité
-    </a>
-</p>
-
-<hr>
-
-<p>
-    Merci et au plaisir !
-</p>
+</td></tr>
+</table>
 
 </body>
-</html>
-";
+</html>";
 
 
         // Envoyer le courriel
