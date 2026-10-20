@@ -7,8 +7,7 @@ public class Inscription
 
     [ForeignKey(nameof(Activite))]
     public int ID_Activite { get; set; }
-    public Activite Activite { get; set; } = new Activite();
-
+    public Activite? Activite { get; set; }
     [ForeignKey(nameof(Citoyen))]
     public int ID_Citoyen { get; set; }
     
