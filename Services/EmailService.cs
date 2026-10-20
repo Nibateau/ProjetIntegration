@@ -8,10 +8,12 @@ namespace ProjetIntegration.Services;
 public class EmailService
 {
     private readonly IConfiguration _configuration;
+    private readonly IWebHostEnvironment _env;
 
-    public EmailService(IConfiguration configuration)
+    public EmailService(IConfiguration configuration, IWebHostEnvironment env)
     {
         _configuration = configuration;
+        _env = env;
     }
 
     public async Task EnvoyerEmailAsync(
@@ -63,10 +65,18 @@ public class EmailService
         // IMPORTANT :
         // On utilise "html" pour que les boutons et liens
         // soient cliquables dans le courriel.
-        email.Body = new TextPart("html")
-        {
-            Text = message
-        };
+        var builder = new BodyBuilder();
+
+        // Si le message contient "cid:logo", on joint le logo au courriel
+        var cheminLogo = Path.Combine(_env.WebRootPath, "images", "Logo.png");
+        if (message.Contains("cid:logo") && File.Exists(cheminLogo))
+            {
+                var logo = builder.LinkedResources.Add(cheminLogo);
+                logo.ContentId = "logo";
+            }
+
+        builder.HtmlBody = message;
+        email.Body = builder.ToMessageBody();
 
         using var smtp = new SmtpClient();
 

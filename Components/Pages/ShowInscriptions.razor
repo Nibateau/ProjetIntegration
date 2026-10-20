@@ -1,8 +1,11 @@
 @page "/showInscription/{Id:int}"
+@rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
+@using System.Text
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService ActiviteService
 @inject InscriptionService InscriptionsService
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Inscriptions</PageTitle>
 
@@ -32,13 +35,16 @@
 		else
 		{
 			<p class="result-count">@inscriptions.Count inscription(s)</p>
+			<button class="btn btn-primary mb-3" @onclick="ExportInscriptions">
+				<i class="fa fa-download"></i> Exporter en CSV
+			</button>
 			<ul class="inscription-list">
 				@foreach (var inscription in inscriptions)
 				{
 					<li class="inscription-row">
 						<div class="participant">
-							<span class="participant-name">@inscription.Citoyen.Prenom @inscription.Citoyen.Nom</span>
-							<a class="participant-email" href="mailto:@inscription.Citoyen.Courriel">@inscription.Citoyen.Courriel</a>
+							<span class="participant-name">@(inscription.Citoyen?.Prenom ?? string.Empty) @(inscription.Citoyen?.Nom ?? string.Empty)</span>
+							<a class="participant-email" href="mailto:@(inscription.Citoyen?.Courriel ?? string.Empty)">@(inscription.Citoyen?.Courriel ?? string.Empty)</a>
 						</div>
 						<time class="registration-date" datetime="@inscription.DateInscription.ToString("yyyy-MM-dd")">
 							@inscription.DateInscription.ToString("d MMMM yyyy")
@@ -57,6 +63,28 @@
 	private string activityTitle = string.Empty;
 	private string? errorMessage;
 	private bool isLoading = true;
+
+	private async Task ExportInscriptions()
+	{
+		var csv = new StringBuilder();
+		csv.AppendLine("Nom;Prénom;Courriel;Date d'inscription");
+
+		foreach (var inscription in inscriptions)
+		{
+			 csv.Append(EscapeCsvField(inscription.Citoyen?.Nom ?? string.Empty)).Append(';')
+				.Append(EscapeCsvField(inscription.Citoyen?.Prenom ?? string.Empty)).Append(';')
+				.Append(EscapeCsvField(inscription.Citoyen?.Courriel ?? string.Empty)).Append(';')
+				.AppendLine(EscapeCsvField(inscription.DateInscription.ToString("yyyy-MM-dd")));
+				
+		}
+
+		var content = Encoding.UTF8.GetPreamble()
+			.Concat(Encoding.UTF8.GetBytes(csv.ToString()))
+			.ToArray();
+		await JSRuntime.InvokeVoidAsync("mapInterop.downloadCsv", $"inscriptions-{activityTitle.Replace(" ", "_")}.csv", content);
+	}
+
+	private static string EscapeCsvField(string value) => $"\"{value.Replace("\"", "\"\"")}\"";
 
 	protected override async Task OnInitializedAsync()
 	{
