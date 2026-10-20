@@ -24,7 +24,10 @@
         {
             <div class="card-actions">
                 <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
-                <a href="/Inscription/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
+                @if (Statut != StatutActivité.Annulée && Statut != StatutActivité.Terminée && Statut != StatutActivité.Pleine)
+                {
+                    <a href="/Inscription/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
+                }
             </div>
         }
         else
@@ -72,9 +75,8 @@
         {
             case StatutActivité.Ouverte: return "Ouverte";
             case StatutActivité.Annulée: return "Annulée";
-            case StatutActivité.Complétée : return "Complétée";
-            case StatutActivité.Passée: return "Passée";
-            case StatutActivité.Confirmée: return "Confirmée";
+            case StatutActivité.Pleine : return "Pleine";
+            case StatutActivité.Terminée: return "Terminée";
             default: return "";
         }
     }
@@ -85,9 +87,8 @@
         {
             case StatutActivité.Ouverte: return "status-ouverte";
             case StatutActivité.Annulée: return "status-annulee";
-            case StatutActivité.Complétée: return "status-complet";
-            case StatutActivité.Passée: return "status-passee";
-            case StatutActivité.Confirmée: return "status-confirmee";
+            case StatutActivité.Pleine: return "status-pleine";
+            case StatutActivité.Terminée: return "status-terminee";
             default: return "";
         }
     }
