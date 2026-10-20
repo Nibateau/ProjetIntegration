@@ -87,7 +87,7 @@ public class ActiviteService
         }
         else if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == StatutActivité.Ouverte)
         {
-            activite.Statut = StatutActivité.Complétée;
+            activite.Statut = StatutActivité.Pleine;
             _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, StatutInscription.EnAttente));
             await _dbContext.SaveChangesAsync();
 
@@ -110,7 +110,7 @@ public class ActiviteService
 
         StatutActivité s = activite.Statut; // remove
 
-        if (activite.Statut == StatutActivité.Envoyée)
+        if (activite.Statut == StatutActivité.Terminée)
             activite.Statut = 0;
         else activite.Statut += 1;
         

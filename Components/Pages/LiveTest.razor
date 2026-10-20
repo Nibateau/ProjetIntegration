@@ -58,7 +58,7 @@ else
         try
         {
             _hubConnection = new HubConnectionBuilder()
-                .WithUrl(Navigation.ToAbsoluteUri("/livetest"))
+                .WithUrl(Navigation.ToAbsoluteUri("/hubs/livetest"))
                 .WithAutomaticReconnect()
                 .Build();
 

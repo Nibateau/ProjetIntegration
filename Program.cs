@@ -89,8 +89,8 @@ await using (var scope = app.Services.CreateAsyncScope())
 // ### SIGNALR SERVICES ###
 app.MapRazorPages();
 app.MapGet("/", () => Results.Redirect("/acceuil"));
-app.MapHub<ActiviteHub>("/acceuil");
-app.MapHub<ActiviteHub>("/livetest");
+app.MapHub<ActiviteHub>("/hubs/acceuil");
+app.MapHub<ActiviteHub>("/hubs/livetest");
 
 
 

@@ -62,7 +62,7 @@
         try
         {
             _hubConnection = new HubConnectionBuilder()
-                .WithUrl(Navigation.ToAbsoluteUri("/"))
+                .WithUrl(Navigation.ToAbsoluteUri("/hubs/acceuil"))
                 .WithAutomaticReconnect()
                 .Build();
 
@@ -83,6 +83,7 @@
         catch (Exception e)
         {
             Console.WriteLine($"Hub connection failed: {e.Message}");
+            // Hub connection failed: The server disconnected before the handshake could be started
         }
         /// ### ///
     }
