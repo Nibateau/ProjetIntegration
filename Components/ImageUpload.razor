@@ -3,37 +3,40 @@
 @inject ActiviteService ActiviteService
 @inject IWebHostEnvironment Environment
 
-<div class="card p-4 shadow-sm max-w-lg mx-auto">
-    <h3>Gestion de l'image de l'activité</h3>
-    <h5 class="text-muted">@ActiviteModel.Titre</h5>
+<div class="image-upload-card">
+    <label for="imageInput">Image de l'activité</label>
 
-    <!-- Preview current relative path image -->
-    <div class="my-3 text-center">
-        @if (!string.IsNullOrWhiteSpace(ActiviteModel.ImageRef))
-        {
-            <img src="@GetFormattedImagePath(ActiviteModel.ImageRef)" 
-                 alt="@ActiviteModel.Titre" 
-                 class="img-fluid rounded border" 
-                 style="max-height: 250px; object-fit: cover;" />
-        }
-        else
-        {
-            <div class="p-4 bg-light border rounded text-muted">
-                <em>Aucune image associée à cette activité.</em>
-            </div>
-        }
-    </div>
+    <div class="image-upload-content">
+        <!-- Preview Frame -->
+        <div class="image-preview-frame">
+            @if (!string.IsNullOrWhiteSpace(ActiviteModel?.ImageRef))
+            {
+                <img src="@GetFormattedImagePath(ActiviteModel.ImageRef)" alt="@ActiviteModel.Titre" />
+            }
+            else
+            {
+                <div class="empty-preview">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                        <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+                    </svg>
+                    <span>Aucune image</span>
+                </div>
+            }
+        </div>
 
-    <!-- Image Selector -->
-    <div class="mb-3">
-        <label for="imageInput" class="form-label">Sélectionner une nouvelle image</label>
-        <InputFile id="imageInput" OnChange="HandleImageUpload" accept=".png,.jpg,.jpeg,.webp" class="form-control" />
+        <!-- File Input -->
+        <div class="file-input-wrapper">
+            <InputFile id="imageInput" OnChange="HandleImageUpload" accept=".png,.jpg,.jpeg,.webp" />
+            <small class="format-hint">Formats : PNG, JPG, WEBP</small>
+        </div>
     </div>
 
     @if (!string.IsNullOrEmpty(uploadMessage))
     {
-        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show mt-2" role="alert">
-            @uploadMessage
+        <div class="upload-status @(isError ? "error" : "success")">
+            <i class="fa @(isError ? "fa-exclamation-circle" : "fa-check-circle")"></i>
+            <span>@uploadMessage</span>
         </div>
     }
 </div>

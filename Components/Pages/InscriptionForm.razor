@@ -1,19 +1,21 @@
+
 @page "/Inscription/{id:int}"
 @rendermode InteractiveServer
 
-@using System.ComponentModel.DataAnnotations
-@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.EntityFrameworkCore
 @using ProjetIntegration.Services
 @using ProjetIntegration.Enums
+@using System.Net
+
 @inject ActiviteService activiteService
 @inject CitoyenService citoyenService
 @inject InscriptionService inscriptionService
 
 @inject EmailService EmailService
 @inject AppDbContext Db
+@inject NavigationManager Navigation
 
-<CitizenOnly/>
+<CitizenOnly />
 
 <div class="container">
 
@@ -38,7 +40,6 @@
     @if (activitySelected != null)
     {
         <article class="info">
-
             <p>
                 <strong>Lieu :</strong>
                 <span class="lieu">@activitySelected.Lieu</span>
@@ -46,13 +47,11 @@
 
             <p>
                 <strong>Date :</strong>
-                @activitySelected.DateHeure.ToString("dd MMMM yyyy à HH") h
+                @activitySelected.DateHeure.ToString("dd MMMM yyyy 'à' HH'h'")
             </p>
-
         </article>
 
         <section>
-
             <EditForm EditContext="@editContext"
                       OnValidSubmit="@SaveCitoyen"
                       FormName="inscriptionForm">
@@ -62,43 +61,38 @@
                 <div class="form">
 
                     <label for="prenom">Prénom *</label>
-
                     <InputText id="prenom"
                                @bind-Value="citoyen.Prenom" />
-
                     <ValidationMessage For="@(() => citoyen.Prenom)" />
 
-
                     <label for="nom">Nom *</label>
-
                     <InputText id="nom"
                                @bind-Value="citoyen.Nom" />
-
                     <ValidationMessage For="@(() => citoyen.Nom)" />
 
-
                     <label for="courriel">Adresse courriel *</label>
-
                     <InputText id="courriel"
                                type="email"
                                @bind-Value="citoyen.Courriel" />
-
                     <ValidationMessage For="@(() => citoyen.Courriel)" />
 
-
                     <div class="buttons">
-
-                        <button type="submit" class="confirm">
-                            Confirmer l'inscription
+                        <button type="submit"
+                                class="confirm"
+                                disabled="@Traitement">
+                            @(Traitement
+                                ? "Traitement en cours..."
+                                : "M'inscrire")
                         </button>
-
                     </div>
 
                 </div>
-
             </EditForm>
-
         </section>
+    }
+    else if (Chargement)
+    {
+        <p>Chargement de l'activité...</p>
     }
     else
     {
@@ -109,223 +103,317 @@
 
 </div>
 
-
 @code {
-
     [Parameter]
     public int Id { get; set; }
 
     private Citoyen citoyen = new();
-
     private EditContext editContext = null!;
-
     private Activite? activitySelected;
-
 
     private string? errorMessage;
     private string? successMessage;
+
+    private bool Traitement;
+    private bool Chargement = true;
 
     protected override async Task OnInitializedAsync()
     {
         editContext = new EditContext(citoyen);
 
-        activitySelected = await activiteService.GetByID(Id);
-    }
-
-
-    private async Task SaveCitoyen()
-    {
-        // Réinitialiser les messages
-        errorMessage = null;
-        successMessage = null;
-
-
-        // Vérifier que l'activité existe
-        if (activitySelected == null)
-        {
-            errorMessage = "Cette activité n'existe pas.";
-            return;
-        }
-
-
-        // Vérifier que l'activité est ouverte
-        if (activitySelected.Statut != StatutActivité.Ouverte)
-        {
-            errorMessage = "L'activité n'est plus ouverte.";
-            return;
-        }
-
-        // Vérifier la capacité
-        int nbCapacity = await activiteService.CountCapacity(Id);
-
-        if (nbCapacity <= 0)
-        {
-            errorMessage = "L'activité est complète.";
-            return;
-        }
-
-
-        // Vérifier si le citoyen existe déjà
-        Citoyen? citoyenBD = await Db.Citoyens
-            .FirstOrDefaultAsync(c =>
-                c.Courriel == citoyen.Courriel);
-
-
-        // Si le citoyen n'existe pas, on le crée
-        if (citoyenBD == null)
-        {
-            citoyenBD = new Citoyen
-            {
-                Prenom = citoyen.Prenom,
-                Nom = citoyen.Nom,
-                Courriel = citoyen.Courriel
-            };
-
-            Db.Citoyens.Add(citoyenBD);
-
-            await Db.SaveChangesAsync();
-        }
-
-
-        // Vérifier si ce citoyen est déjà inscrit à cette activité
-        Inscription? inscriptionExistante = await Db.Inscriptions
-            .FirstOrDefaultAsync(i =>
-                i.ID_Citoyen == citoyenBD.Id &&
-                i.ID_Activite == Id);
-
-
-        if (inscriptionExistante != null)
-        {
-            errorMessage = "Vous êtes déjà inscrit à cette activité.";
-            return;
-        }
-
-
-        // Créer le token de désinscription
-        string token = Guid.NewGuid().ToString();
-
-
-        // Créer l'inscription
-        Inscription? inscription = new Inscription
-        (
-            Id,
-            citoyenBD.Id,
-            DateTime.Now,
-            token,
-            StatutInscription.EnAttente
-        );
-        Db.Inscriptions.Add(inscription);
-        await Db.SaveChangesAsync();
-
-
-        // Créer le lien de désinscription
-        string lienDesinscription =
-            $"http://localhost:5184/desinscription/{token}";
-
-
-        // Créer le contenu du courriel
-        string message = $@"
-<html>
-<body>
-
-<p>Bonjour {citoyenBD.Prenom},</p>
-
-<p>
-    Votre inscription à l'activité a bien été confirmée !
-</p>
-
-<hr>
-
-<h3>ACTIVITÉ</h3>
-
-<p>
-    {activitySelected.Titre}
-</p>
-
-<hr>
-
-<h3>LIEU</h3>
-
-<p>
-    {activitySelected.Lieu}
-</p>
-
-<hr>
-
-<h3>DATE</h3>
-
-<p>
-    {activitySelected.DateHeure:dd MMMM yyyy à HH} h
-</p>
-
-<hr>
-
-<p>
-    Merci pour votre inscription !
-</p>
-
-<p>
-    Si vous ne pouvez finalement plus participer à cette activité,
-    vous pouvez vous désinscrire en cliquant sur le lien suivant :
-</p>
-
-<p>
-    <a href=""{lienDesinscription}"">
-        Se désinscrire de cette activité
-    </a>
-</p>
-
-<hr>
-
-<p>
-    Merci et au plaisir !
-</p>
-
-</body>
-</html>
-";
-
-
-        // Envoyer le courriel
         try
         {
-            await EmailService.EnvoyerEmailAsync(
-                citoyenBD.Courriel,
-                "Confirmation d'inscription",
-                message
-            );
+            activitySelected = await activiteService.GetByID(Id);
         }
         catch (Exception ex)
         {
-            Console.WriteLine(
-                $"Erreur lors de l'envoi du courriel : {ex.Message}");
-
-            // L'inscription reste enregistrée même si le courriel échoue
-            successMessage =
-                "Votre inscription a bien été enregistrée, " +
-                "mais le courriel de confirmation n'a pas pu être envoyé.";
-
-            return;
+            Console.WriteLine($"Erreur de chargement : {ex}");
+            errorMessage = "Impossible de charger cette activité.";
         }
+        finally
+        {
+            Chargement = false;
+        }
+    }
 
+    private async Task SaveCitoyen()
+    {
+        if (Traitement)
+            return;
 
-        // Message de succès
-        successMessage =
-            $"Votre inscription à l'activité « {activitySelected.Titre} » " +
-            "a bien été enregistrée. Un courriel de confirmation vous a été envoyé.";
+        Traitement = true;
+        errorMessage = null;
+        successMessage = null;
 
+        try
+        {
+            // Vérifier que l'activité existe.
+            if (activitySelected == null)
+            {
+                errorMessage = "Cette activité n'existe pas.";
+                return;
+            }
 
-        // Afficher le token dans la console pour les tests
-        Console.WriteLine(
-            $"Token de désinscription : {token}");
+            // Vérifier que l'activité est ouverte.
+            if (activitySelected.Statut != StatutActivité.Ouverte)
+            {
+                errorMessage = "L'activité n'est plus ouverte.";
+                return;
+            }
 
-        Console.WriteLine(
-            $"Lien de désinscription : {lienDesinscription}");
+            // Vérifier la capacité.
+            int nbCapacity = await activiteService.CountCapacity(Id);
 
+            if (nbCapacity <= 0)
+            {
+                errorMessage = "L'activité est complète.";
+                return;
+            }
 
-        // Réinitialiser le formulaire
-        citoyen = new Citoyen();
+            // Rechercher le citoyen par son adresse courriel.
+            string courriel = citoyen.Courriel.Trim();
 
-        editContext = new EditContext(citoyen);
+            Citoyen? citoyenBD = await Db.Citoyens
+                .FirstOrDefaultAsync(c => c.Courriel == courriel);
+
+            // Créer le citoyen s'il n'existe pas.
+            if (citoyenBD == null)
+            {
+                citoyenBD = new Citoyen
+                {
+                    Prenom = citoyen.Prenom.Trim(),
+                    Nom = citoyen.Nom.Trim(),
+                    Courriel = courriel
+                };
+
+                Db.Citoyens.Add(citoyenBD);
+                await Db.SaveChangesAsync();
+            }
+
+            // Vérifier si une inscription existe déjà.
+            Inscription? inscriptionExistante =
+                await Db.Inscriptions.FirstOrDefaultAsync(i =>
+                    i.ID_Citoyen == citoyenBD.Id &&
+                    i.ID_Activite == Id);
+
+            if (inscriptionExistante != null)
+            {
+                errorMessage =
+                    "Vous avez déjà une inscription pour cette activité.";
+                return;
+            }
+
+            // Générer un token unique.
+            string token = Guid.NewGuid().ToString("N");
+
+            // Créer l'inscription en attente de confirmation.
+            var inscription = new Inscription(
+                Id,
+                citoyenBD.Id,
+                DateTime.Now,
+                token,
+                StatutInscription.EnAttente
+            );
+
+            Db.Inscriptions.Add(inscription);
+            await Db.SaveChangesAsync();
+
+            // Construire le lien de confirmation.
+            string lienConfirmation = new Uri(
+                new Uri(Navigation.BaseUri),
+                $"confirmation/{Uri.EscapeDataString(token)}"
+            ).AbsoluteUri;
+
+            // Encoder les données insérées dans le HTML.
+            string prenomHtml =
+                WebUtility.HtmlEncode(citoyenBD.Prenom);
+
+            string titreHtml =
+                WebUtility.HtmlEncode(activitySelected.Titre);
+
+            string lieuHtml =
+                WebUtility.HtmlEncode(activitySelected.Lieu);
+
+            string dateHtml = WebUtility.HtmlEncode(
+                activitySelected.DateHeure.ToString(
+                    "dd MMMM yyyy 'à' HH'h'"
+                )
+            );
+
+            // Courriel initial : demander la confirmation.
+            string message = $@"
+<!DOCTYPE html>
+<html lang='fr'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>Confirmez votre inscription</title>
+</head>
+
+<body style='margin:0;padding:0;background-color:#F2F4F7;font-family:Arial,Helvetica,sans-serif;'>
+
+<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+       style='background-color:#F2F4F7;padding:30px 12px;'>
+<tr>
+<td align='center'>
+
+<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+       style='max-width:560px;background-color:#FFFFFF;'>
+
+<tr>
+<td align='center'
+    style='background-color:#0B2341;padding:28px 20px;'>
+    <h1 style='margin:0;color:#FFFFFF;font-size:24px;'>
+        Demande d'inscription
+    </h1>
+</td>
+</tr>
+
+<tr>
+<td style='height:5px;background-color:#F3E700;'></td>
+</tr>
+
+<tr>
+<td style='padding:32px;color:#0B2341;'>
+
+    <h2 style='margin:0 0 18px;font-size:25px;'>
+        Bonjour {prenomHtml},
+    </h2>
+
+    <p style='font-size:16px;line-height:1.7;'>
+        Nous avons bien reçu votre demande d'inscription.
+        Pour terminer votre inscription, veuillez confirmer
+        votre participation en cliquant sur le bouton ci-dessous.
+    </p>
+
+</td>
+</tr>
+
+<tr>
+<td style='padding:0 32px 24px;'>
+
+<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+       style='background-color:#0B2341;border-left:6px solid #F3E700;'>
+<tr>
+<td style='padding:22px 24px;'>
+
+    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
+        ACTIVITÉ
+    </p>
+    <p style='margin:0 0 18px;color:#FFFFFF;font-size:20px;font-weight:bold;'>
+        {titreHtml}
+    </p>
+
+    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
+        LIEU
+    </p>
+    <p style='margin:0 0 18px;color:#FFFFFF;font-size:16px;'>
+        {lieuHtml}
+    </p>
+
+    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
+        DATE ET HEURE
+    </p>
+    <p style='margin:0;color:#FFFFFF;font-size:16px;'>
+        {dateHtml}
+    </p>
+
+</td>
+</tr>
+</table>
+
+</td>
+</tr>
+
+<tr>
+<td align='center' style='padding:12px 32px 32px;'>
+
+    <a href='{lienConfirmation}'
+       style='display:inline-block;background-color:#0B2341;color:#FFFFFF;
+              padding:14px 24px;font-size:16px;font-weight:bold;
+              text-decoration:none;'>
+        Confirmer mon inscription
+    </a>
+
+    <p style='margin:22px 0 8px;color:#667085;font-size:13px;line-height:1.6;'>
+        Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :
+    </p>
+
+    <a href='{lienConfirmation}'
+       style='color:#0d6efd;font-size:12px;word-break:break-all;'>
+        {lienConfirmation}
+    </a>
+
+</td>
+</tr>
+
+<tr>
+<td style='height:5px;background-color:#F3E700;'></td>
+</tr>
+
+<tr>
+<td align='center'
+    style='background-color:#0B2341;padding:22px;color:#FFFFFF;'>
+    <p style='margin:0 0 6px;font-size:14px;font-weight:bold;'>
+        Merci de votre participation !
+    </p>
+    <p style='margin:0;font-size:12px;color:#DCE8FF;'>
+        Ce message a été envoyé automatiquement. Merci de ne pas y répondre.
+    </p>
+</td>
+</tr>
+
+</table>
+</td>
+</tr>
+</table>
+
+</body>
+</html>";
+
+            // Envoyer le premier courriel.
+            try
+            {
+                await EmailService.EnvoyerEmailAsync(
+                    citoyenBD.Courriel,
+                    "Confirmez votre inscription",
+                    message
+                );
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Erreur d'envoi du courriel : {ex}");
+
+                successMessage =
+                    "Votre demande a été enregistrée, mais le courriel " +
+                    "de confirmation n'a pas pu être envoyé. " +
+                    "Veuillez contacter le responsable.";
+
+                return;
+            }
+
+            successMessage =
+                "Votre demande d'inscription a été enregistrée. " +
+                "Consultez votre courriel pour confirmer votre inscription.";
+
+            Console.WriteLine(
+                $"Lien de confirmation : {lienConfirmation}");
+
+            // Réinitialiser le formulaire.
+            citoyen = new Citoyen();
+            editContext = new EditContext(citoyen);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur d'inscription : {ex}");
+
+            errorMessage =
+                "Une erreur est survenue lors de votre inscription.";
+        }
+        finally
+        {
+            Traitement = false;
+        }
     }
 }

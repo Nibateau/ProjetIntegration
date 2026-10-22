@@ -40,7 +40,7 @@ section {
     font-size: inherit;
 }
 
-.form ::deep input:not([type="checkbox"]) {
+.form ::deep input {
     width: 100%;
     padding: 10px;
     margin-top: 6px;

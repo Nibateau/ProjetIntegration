@@ -1,7 +1,8 @@
-@page "/"
+@page "/home"
 @rendermode InteractiveServer
-@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.SignalR.Client
 @inject ActiviteService activiteService
+@inject NavigationManager Navigation
 <CitizenOnly/>
 
 <h1 class="alumni-sans-extra-bold text-white text-center">Activités à venir</h1>
@@ -13,14 +14,14 @@
     }
     else
     {
-        @foreach (var a in activites)
+        @foreach (Activite a in activites)
         {
             <ListCard
                 Id="@a.Id"
                 ImageUrl="@a.ImageRef"
                 Title="@a.Titre"
                 Date="@a.DateHeure.ToString("MMMM d, yyyy")"
-                AvailableSpots="@a.CapaciteMax"
+                AvailableSpots="@inscCount[a.Id]"
                 Statut="@a.Statut"
                 OnDetailsClick="ShowDetail"
                 IsVisible="true"
@@ -36,12 +37,59 @@
     private Activite? selectedActivite;
     private bool isLoad = true;
     private bool showDetail = false;
+    private HubConnection? _hubConnection;
+    private Dictionary<int, int> inscCount = new();
 
     protected override async Task OnInitializedAsync()
     {
         activites = await activiteService.GetAll();
         isLoad = false;
+
+        activites.ForEach(a => Console.WriteLine($"{a.Id} - {a.Titre}"));
+
+        foreach (Activite a in activites)
+        {
+            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions.Count;
+        }
     }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        /// Connection to Hub ///
+        try
+        {
+            _hubConnection = new HubConnectionBuilder()
+                .WithUrl(Navigation.ToAbsoluteUri("/hubs/home"))
+                .WithAutomaticReconnect()
+                .Build();
+
+            _hubConnection.On<int, StatutActivité, int>("ActiviteStatutChange", async (idActivite, nouveauStatut, numInsc) =>
+            {
+                Activite? activite = activites.FirstOrDefault(a => a.Id == idActivite);
+                if (activite is null) return;
+
+                activite.Statut = nouveauStatut;
+                inscCount[idActivite] = activite.CapaciteMax - numInsc;
+
+                await InvokeAsync(StateHasChanged);
+            });
+
+            await _hubConnection.StartAsync();
+            await _hubConnection.SendAsync("JoinActiviteMain");
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Hub connection failed: {e.Message}");
+            // Hub connection failed: The server disconnected before the handshake could be started
+        }
+        /// ### ///
+    }
+    
+
+
 
     private void ShowDetail(int id)
     {
@@ -58,5 +106,14 @@
     {
         showDetail = false;
     }
+
+
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hubConnection is not null)
+            await _hubConnection.DisposeAsync();
+    }
+    
 }
 

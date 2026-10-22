@@ -87,7 +87,7 @@ public class ActiviteService
         }
         else if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == StatutActivité.Ouverte)
         {
-            activite.Statut = StatutActivité.Complétée;
+            activite.Statut = StatutActivité.Pleine;
             _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, StatutInscription.EnAttente));
             await _dbContext.SaveChangesAsync();
 
@@ -108,7 +108,9 @@ public class ActiviteService
         if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
-        if (activite.Statut == StatutActivité.Envoyée)
+        StatutActivité s = activite.Statut; // remove
+
+        if (activite.Statut == StatutActivité.Terminée)
             activite.Statut = 0;
         else activite.Statut += 1;
         
@@ -116,7 +118,11 @@ public class ActiviteService
         await _dbContext.SaveChangesAsync();
         await _notifierService.ActiviteStatutChange(ID_Activite);
 
+        Console.WriteLine("Test Executed Successfully");
+        Console.WriteLine($"[{activite.Titre}]\n - Previous Status = {s}\n - Current Status = {activite.Statut}");
+
     }
+    
 
     // Private helper method to delete the image from wwwroot
     private void DeleteImageFile(string? imageRef)

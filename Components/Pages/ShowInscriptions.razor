@@ -1,84 +1,129 @@
 @page "/showInscription/{Id:int}"
+@rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
+@using System.Text
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService ActiviteService
 @inject InscriptionService InscriptionsService
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Inscriptions</PageTitle>
 
-<main class="inscriptions-page">
-    <a class="btn btn-secondary" href="/activites/edit/@Id"> <i class="fa fa-arrow-left"></i>Retour </a>
+<div class="container">
+    <div class="page-header">
+        <div class="page-header-left">
+            <a href="/activites/edit/@Id" class="back-btn" aria-label="Retour">
+                <i class="fa fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1>Inscriptions</h1>
+                @if (!string.IsNullOrEmpty(activityTitle))
+                {
+                    <p class="activity-title">@activityTitle</p>
+                }
+            </div>
+        </div>
 
-	@if (isLoading)
-	{
-		<p class="page-state">Chargement des inscriptions...</p>
-	}
-	else if (!string.IsNullOrEmpty(errorMessage))
-	{
-		<p class="page-state error" role="alert">@errorMessage</p>
-	}
-	else
-	{
-		<header class="page-header">
-			<p class="eyebrow">Gestion des participants</p>
-			<h1>Inscriptions</h1>
-			<p class="activity-title">@activityTitle</p>
-		</header>
+        @if (!isLoading && string.IsNullOrEmpty(errorMessage) && inscriptions.Count > 0)
+        {
+            <button type="button" class="export-btn" @onclick="ExportInscriptions">
+                <i class="fa fa-download"></i> Exporter en CSV
+            </button>
+        }
+    </div>
 
-		@if (inscriptions.Count == 0)
-		{
-			<p class="page-state">Aucune inscription pour cette activité.</p>
-		}
-		else
-		{
-			<p class="result-count">@inscriptions.Count inscription(s)</p>
-			<ul class="inscription-list">
-				@foreach (var inscription in inscriptions)
-				{
-					<li class="inscription-row">
-						<div class="participant">
-							<span class="participant-name">@inscription.Citoyen.Prenom @inscription.Citoyen.Nom</span>
-							<a class="participant-email" href="mailto:@inscription.Citoyen.Courriel">@inscription.Citoyen.Courriel</a>
-						</div>
-						<time class="registration-date" datetime="@inscription.DateInscription.ToString("yyyy-MM-dd")">
-							@inscription.DateInscription.ToString("d MMMM yyyy")
-						</time>
-					</li>
-				}
-			</ul>
-		}
-	}
-</main>
+    @if (isLoading)
+    {
+        <p>Chargement des inscriptions...</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger my-3" role="alert">
+            <h4>Erreur</h4>
+            <p>@errorMessage</p>
+            <a href="/Dashboard" class="btn btn-secondary">Retour au tableau de bord</a>
+        </div>
+    }
+    else
+    {
+        <section>
+            @if (inscriptions.Count == 0)
+            {
+                <p class="empty-state">Aucune inscription pour cette activité.</p>
+            }
+            else
+            {
+                <p class="result-count">@inscriptions.Count inscription(s)</p>
+
+                <ul class="inscription-list">
+                    @foreach (var inscription in inscriptions)
+                    {
+                        <li class="inscription-row">
+                            <div class="participant">
+                                <span class="participant-name">@(inscription.Citoyen?.Prenom ?? string.Empty) @(inscription.Citoyen?.Nom ?? string.Empty)</span>
+                                <a class="participant-email" href="mailto:@(inscription.Citoyen?.Courriel ?? string.Empty)">@(inscription.Citoyen?.Courriel ?? string.Empty)</a>
+                            </div>
+                            <time class="registration-date" datetime="@inscription.DateInscription.ToString("yyyy-MM-dd")">
+                                @inscription.DateInscription.ToString("d MMMM yyyy")
+                            </time>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>
 
 @code {
-	[Parameter] public int Id { get; set; }
+    [Parameter] public int Id { get; set; }
 
-	private List<Inscription> inscriptions = new();
-	private string activityTitle = string.Empty;
-	private string? errorMessage;
-	private bool isLoading = true;
+    private List<Inscription> inscriptions = new();
+    private string activityTitle = string.Empty;
+    private string? errorMessage;
+    private bool isLoading = true;
 
-	protected override async Task OnInitializedAsync()
-	{
-		try
-		{
-			var activity = await ActiviteService.GetByID(Id);
-			if (activity is null)
-			{
-				errorMessage = $"L'activité avec l'ID {Id} est introuvable.";
-				return;
-			}
+    private async Task ExportInscriptions()
+    {
+        var csv = new StringBuilder();
+        csv.AppendLine("Nom;Prénom;Courriel;Date d'inscription");
 
-			activityTitle = activity.Titre;
-			inscriptions = await InscriptionsService.GetInscriptionsByActiviteId(Id);
-		}
-		catch
-		{
-			errorMessage = "Impossible de charger les inscriptions de cette activité.";
-		}
-		finally
-		{
-			isLoading = false;
-		}
-	}
+        foreach (var inscription in inscriptions)
+        {
+            csv.Append(EscapeCsvField(inscription.Citoyen?.Nom ?? string.Empty)).Append(';')
+               .Append(EscapeCsvField(inscription.Citoyen?.Prenom ?? string.Empty)).Append(';')
+               .Append(EscapeCsvField(inscription.Citoyen?.Courriel ?? string.Empty)).Append(';')
+               .AppendLine(EscapeCsvField(inscription.DateInscription.ToString("yyyy-MM-dd")));
+        }
+
+        var content = Encoding.UTF8.GetPreamble()
+            .Concat(Encoding.UTF8.GetBytes(csv.ToString()))
+            .ToArray();
+        await JSRuntime.InvokeVoidAsync("mapInterop.downloadCsv", $"inscriptions-{activityTitle.Replace(" ", "_")}.csv", content);
+    }
+
+    private static string EscapeCsvField(string value) => $"\"{value.Replace("\"", "\"\"")}\"";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var activity = await ActiviteService.GetByID(Id);
+            if (activity is null)
+            {
+                errorMessage = $"L'activité avec l'ID {Id} est introuvable.";
+                return;
+            }
+
+            activityTitle = activity.Titre;
+            inscriptions = await InscriptionsService.GetInscriptionsByActiviteId(Id);
+        }
+        catch
+        {
+            errorMessage = "Impossible de charger les inscriptions de cette activité.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
 }

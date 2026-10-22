@@ -6,29 +6,20 @@
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService activiteService
 <div class="container">
-    <h1>
-        @if(user?.Identity?.IsAuthenticated == true)
-        {
-            <p> Bonjour @user.Identity?.Name !</p>
-        } else
-        {
-            <p> Tu n'es pas authentifié. </p>
-        }
-    </h1>
     <div class="card-grid">
         @foreach (var a in activites)
-            {
-                <ListCard
-                    Id="@a.Id"
-                    Activite="@a"
-                    ImageUrl="@a.ImageRef"
-                    Title="@a.Titre"
-                    Date="@a.DateHeure.ToString("MMMM d, yyyy")"
-                    AvailableSpots="@a.CapaciteMax"
-                    Statut="@a.Statut"
-                    IsVisible="false"
-                />
-            }
+        {
+            <ListCard
+                Id="@a.Id"
+                Activite="@a"
+                ImageUrl="@a.ImageRef"
+                Title="@a.Titre"
+                Date="@a.DateHeure.ToString("MMMM d, yyyy")"
+                AvailableSpots="@a.CapaciteMax"
+                Statut="@a.Statut"
+                IsVisible="false"
+            />
+        }
     </div>
 </div>
 

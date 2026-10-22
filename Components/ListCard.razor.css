@@ -102,9 +102,9 @@
 
 /* Status Colors */
 .status-ouverte { background-color: #6DBE45; }
-.status-complet { background-color: #E0A32E; }
+.status-pleine { background-color: #E0A32E; }
 .status-annulee { background-color: #C0392B; }
-.status-passee { background-color: #7F8C8D; }
+.status-terminee { background-color: #7F8C8D; }
 
 /* Desktop Breakpoint (768px and up) */
 @media (min-width: 768px) {
