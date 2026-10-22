@@ -1,0 +1,401 @@
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+}
+
+/* --------------------------------------------------
+   PAGE HEADER
+   -------------------------------------------------- */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.page-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.back-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
+    background: white;
+    color: #0d2b57;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.back-btn:hover,
+.back-btn:focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+/* Voir les inscriptions */
+.inscriptions-btn {
+    padding: 10px 16px;
+    background-color: #198754;
+    color: white;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.inscriptions-btn:hover,
+.inscriptions-btn:focus {
+    background-color: #157347;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+
+/* --------------------------------------------------
+   GENERAL
+   -------------------------------------------------- */
+
+section {
+    background: #ffffff;
+    color: #0B2341;
+    padding: 25px;
+}
+
+
+/* --------------------------------------------------
+   TWO-COLUMN FORM LAYOUT
+   -------------------------------------------------- */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.form-fields {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-fields label {
+    margin-top: 10px;
+    font-weight: bold;
+    display: block;
+}
+
+
+/* --------------------------------------------------
+   INPUTS (input, textarea, select)
+   -------------------------------------------------- */
+
+.form-fields ::deep input,
+.form-fields ::deep textarea,
+.form-fields ::deep select {
+    width: 100% !important;
+    padding: 10px !important;
+    margin-top: 6px !important;
+    margin-bottom: 0 !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    border: 1px solid #0B2341 !important;
+    outline: 1px solid transparent !important;
+    outline-offset: 2px !important;
+    background-color: #ffffff !important;
+    color: #0B2341;
+    font-family: inherit;
+}
+
+.form-fields ::deep textarea {
+    resize: vertical;
+}
+
+.form-fields ::deep input:hover,
+.form-fields ::deep input:focus,
+.form-fields ::deep textarea:hover,
+.form-fields ::deep textarea:focus,
+.form-fields ::deep select:hover,
+.form-fields ::deep select:focus {
+    border: 1px solid #F3E700 !important;
+    outline: 1px solid #F3E700 !important;
+    outline-offset: 2px !important;
+}
+
+
+/* --------------------------------------------------
+   VALIDATION
+   -------------------------------------------------- */
+
+::deep input.valid.modified,
+::deep textarea.valid.modified,
+::deep select.valid.modified {
+    border: 2px solid #28a745 !important;
+}
+
+::deep input.invalid,
+::deep textarea.invalid,
+::deep select.invalid {
+    border: 2px solid #dc3545 !important;
+}
+
+::deep .validation-message {
+    color: #dc3545;
+    font-size: 0.85em;
+    margin-top: 4px;
+}
+
+::deep .validation-errors {
+    color: #dc3545;
+    margin-bottom: 10px;
+}
+
+
+/* --------------------------------------------------
+   FILE UPLOAD
+   -------------------------------------------------- */
+
+::deep input[type="file"] {
+    width: 100%;
+    border: 1px solid transparent !important;
+    box-sizing: border-box !important;
+}
+
+::deep input[type="file"]::-webkit-file-upload-button,
+::deep input[type="file"]::file-selector-button {
+    border-radius: 0 !important;
+    padding: 6px 12px !important;
+    background-color: #0B2341 !important;
+    color: white !important;
+    border: 1px solid transparent !important;
+    cursor: pointer !important;
+    margin-right: 10px !important;
+}
+
+::deep input[type="file"]:hover,
+::deep input[type="file"]:focus {
+    border-color: #F3E700 !important;
+    outline: 1px solid #F3E700 !important;
+    outline-offset: 2px !important;
+}
+
+::deep input[type="file"]:hover::file-selector-button {
+    background-color: #0d6efd !important;
+}
+
+
+/* --------------------------------------------------
+   FORM BUTTONS
+   -------------------------------------------------- */
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.form .confirm,
+.confirm-link {
+    flex: 1;
+    padding: 14px;
+    background-color: #0B2341;
+    color: white;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+}
+
+.form .confirm:hover,
+.form .confirm:focus,
+.confirm-link:hover,
+.confirm-link:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.form .confirm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* --------------------------------------------------
+   IMAGE PLACEHOLDER (avant la création)
+   -------------------------------------------------- */
+
+.image-placeholder {
+    display: flex;
+    flex-direction: column;
+}
+
+.image-placeholder label {
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 6px;
+}
+
+.image-preview-frame {
+    width: 100%;
+    height: 180px;
+    border: 1px solid #0B2341;
+    background-color: #f8f9fa;
+    overflow: hidden;
+}
+
+.empty-preview {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+}
+
+.empty-preview span {
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+.format-hint {
+    display: block;
+    color: #6c757d;
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+
+
+/* --------------------------------------------------
+   IMAGE UPLOAD COMPONENT
+   -------------------------------------------------- */
+
+::deep .image-upload-card {
+    display: flex;
+    flex-direction: column;
+}
+
+::deep .image-upload-card label {
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 6px;
+}
+
+::deep .image-upload-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+::deep .image-preview-frame {
+    width: 100%;
+    height: 180px;
+    border: 1px solid #0B2341;
+    background-color: #f8f9fa;
+    overflow: hidden;
+}
+
+::deep .image-preview-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+::deep .empty-preview {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+}
+
+::deep .empty-preview span {
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+::deep .format-hint {
+    display: block;
+    color: #6c757d;
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+
+::deep .upload-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    margin-top: 8px;
+}
+
+::deep .upload-status.success {
+    color: #198754;
+}
+
+::deep .upload-status.error {
+    color: #dc3545;
+}
+
+
+/* --------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------- */
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 500px) {
+    .page-header {
+        gap: 10px;
+    }
+
+    .page-header-left {
+        gap: 10px;
+    }
+
+    .page-header h1 {
+        font-size: 22px;
+    }
+
+    .inscriptions-btn {
+        padding: 8px 10px;
+        font-size: 14px;
+    }
+
+    .back-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+    }
+}
