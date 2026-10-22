@@ -2,8 +2,11 @@
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @using ProjetIntegration.Enums
+@using ProjetIntegration.Services
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService ActiviteService
+@inject UtilisateurService UtilisateurService 
+@inject LogService LogService
 @inject NavigationManager Navigation
 
 <main class="container py-4" style="max-width: 820px;">
@@ -89,6 +92,8 @@
 	private bool activiteCreee;
 	private string? errorMessage;
 
+	private System.Security.Claims.ClaimsPrincipal? user;
+	
 	private async Task CreateActivity()
 	{
 		errorMessage = null;
@@ -96,6 +101,14 @@
 		try
 		{
 			await ActiviteService.Add(activite);
+			string? identifiant = user.Identity?.Name;
+			Utilisateur? utilisateur = await UtilisateurService.GetUtilisateurByIdentifiantAsync(identifiant);
+    		if (utilisateur is null)
+        		return;
+			
+    		Log log = new Log(utilisateur,TypeLog.Création,DateTime.Now,"");
+			//Log log = new Log(@user.Identity?.Name, TypeLog.Création, DateTime.Now, "");
+			await LogService.Add(log);
 			activiteCreee = true;
 		}
 		catch (Exception)

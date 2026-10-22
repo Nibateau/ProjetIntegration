@@ -50,7 +50,6 @@ public class InscriptionService
     public async Task Add(Inscription a)
     {
         _dbContext.Inscriptions.Add(a);
-
         await _dbContext.SaveChangesAsync();
     }
 }
