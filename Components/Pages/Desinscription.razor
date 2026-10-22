@@ -1,7 +1,9 @@
+
 @page "/desinscription/{Token}"
 @rendermode InteractiveServer
 
 @using Microsoft.EntityFrameworkCore
+@using ProjetIntegration.Enums
 
 @inject AppDbContext Db
 
@@ -14,32 +16,62 @@
     @if (Chargement)
     {
         <div class="success-message">
-            <p>Traitement de votre désinscription...</p>
+            <p>Vérification du lien de désinscription...</p>
         </div>
     }
     else if (Succes)
     {
         <div class="success-message">
-
             <h2>Vous avez été désinscrit avec succès !</h2>
 
             <p>
-                Votre inscription à l'activité a été supprimée.
+                Votre inscription a été supprimée.
             </p>
-
         </div>
+    }
+    else if (LienValide)
+    {
+       <div class="success-message">
+    <h2>Confirmer votre désinscription</h2>
+
+    <p>
+        Voulez-vous vraiment annuler votre inscription
+        à cette activité ?
+    </p>
+
+    <div class="confirm-container">
+        <button type="button"
+                class="confirm"
+                @onclick="ConfirmerDesinscription"
+                disabled="@Traitement">
+
+            @(Traitement
+                ? "Désinscription en cours..."
+                : "Confirmer ma désinscription")
+
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Erreur))
+    {
+        <p>@Erreur</p>
+    }
+</div>
     }
     else
     {
         <div class="error-message">
-
             <h2>Lien invalide</h2>
 
             <p>
                 Ce lien de désinscription est invalide ou
-                l'inscription a déjà été supprimée.
+                l'inscription n'existe plus.
             </p>
 
+            @if (!string.IsNullOrWhiteSpace(Erreur))
+            {
+                <p>@Erreur</p>
+            }
         </div>
     }
 
@@ -52,60 +84,82 @@
 
     private bool Chargement = true;
     private bool Succes = false;
+    private bool LienValide = false;
+    private bool Traitement = false;
+
+    private string? Erreur;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            Console.WriteLine("=================================");
-            Console.WriteLine("DÉSINSCRIPTION");
-            Console.WriteLine($"Token reçu : [{Token}]");
-            Console.WriteLine("=================================");
 
-            // Chercher l'inscription
             var inscription = await Db.Inscriptions
                 .AsNoTracking()
                 .FirstOrDefaultAsync(i => i.Token == Token);
 
-            if (inscription == null)
-            {
-                Console.WriteLine(
-                    "AUCUNE INSCRIPTION TROUVÉE.");
-
-                return;
-            }
-
-            Console.WriteLine(
-                $"Inscription trouvée : {inscription.Id}");
-
-            // Recharger l'inscription pour pouvoir la supprimer
-            var inscriptionASupprimer =
-                await Db.Inscriptions
-                    .FirstOrDefaultAsync(i => i.Id == inscription.Id);
-
-            if (inscriptionASupprimer == null)
-            {
-                return;
-            }
-
-            // Supprimer l'inscription
-            Db.Inscriptions.Remove(inscriptionASupprimer);
-
-            await Db.SaveChangesAsync();
-
-            Console.WriteLine(
-                "INSCRIPTION SUPPRIMÉE.");
-
-            Succes = true;
+            LienValide = inscription != null;
         }
         catch (Exception ex)
         {
-            Console.WriteLine(
-                $"ERREUR : {ex}");
+            Console.WriteLine($"ERREUR : {ex}");
+
+            Erreur =
+                "Une erreur est survenue lors de la vérification.";
         }
         finally
         {
             Chargement = false;
+        }
+    }
+
+    private async Task ConfirmerDesinscription()
+    {
+        if (Traitement || Succes || !LienValide)
+        {
+            return;
+        }
+
+        Traitement = true;
+        Erreur = null;
+
+        try
+        {
+         
+            var inscription = await Db.Inscriptions
+                .FirstOrDefaultAsync(i => i.Token == Token);
+
+            if (inscription == null)
+            {
+                LienValide = false;
+
+                Erreur =
+                    "Ce lien est invalide ou l'inscription n'existe plus.";
+
+                return;
+            }
+
+           
+            Db.Inscriptions.Remove(inscription);
+
+            await Db.SaveChangesAsync();
+
+            Succes = true;
+            LienValide = false;
+
+            Console.WriteLine(
+                $"Inscription {inscription.Id} supprimée définitivement.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"ERREUR : {ex}");
+
+            Erreur =
+                "Une erreur est survenue. Veuillez réessayer.";
+        }
+        finally
+        {
+            Traitement = false;
         }
     }
 }
