@@ -1,0 +1,145 @@
+@page "/confirmation/{Token}"
+@rendermode InteractiveServer
+
+@using Microsoft.EntityFrameworkCore
+@using ProjetIntegration.Enums
+
+@inject AppDbContext Db
+
+<div class="container">
+
+    <header>
+        <h1>Confirmation d'inscription</h1>
+    </header>
+
+    @if (Chargement)
+    {
+        <div class="success-message">
+            <p>Vérification du lien de confirmation...</p>
+        </div>
+    }
+    else if (Success)
+    {
+        <div class="success-message">
+            <h2>Vous avez été confirmé avec succès !</h2>
+            <p>Votre inscription a été confirmée.</p>
+        </div>
+    }
+    else if (LienValide)
+    {
+        <div class="success-message">
+
+            <div class="confirm-container">
+                <button type="button"
+                        class="confirm"
+                        @onclick="ConfirmerInscription"
+                        disabled="@Traitement">
+
+                    @(Traitement ? "Confirmation en cours..." : "Confirmer mon inscription")
+                </button>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Erreur))
+            {
+                <p>@Erreur</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="error-message">
+            <h2>Lien invalide</h2>
+            <p>
+                Ce lien de confirmation est invalide, a déjà été utilisé ou ne correspond pas à une inscription en attente.
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Erreur))
+            {
+                <p>@Erreur</p>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+
+    [Parameter]
+    public string Token { get; set; } = "";
+
+    private bool Chargement = true;
+    private bool Success = false;
+    private bool LienValide = false;
+    private bool Traitement = false;
+
+    private string? Erreur;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var inscription = await Db.Inscriptions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(i => i.Token == Token);
+
+            // Check if inscription exists AND has the status meant for confirmation (e.g., 0)
+            if (inscription != null && (int)inscription.Statut == 0)
+            {
+                LienValide = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"ERREUR : {ex}");
+            Erreur = "Une erreur est survenue lors de la vérification.";
+        }
+        finally
+        {
+            Chargement = false;
+        }
+    }
+
+    private async Task ConfirmerInscription()
+    {
+        if (Traitement || Success || !LienValide)
+        {
+            return;
+        }
+
+        Traitement = true;
+        Erreur = null;
+
+        try
+        {
+            var inscription = await Db.Inscriptions
+                .FirstOrDefaultAsync(i => i.Token == Token);
+
+            // Double-check status again on submission to prevent race conditions
+            if (inscription == null || (int)inscription.Statut != 0)
+            {
+                LienValide = false;
+                Erreur = "Ce lien est invalide ou l'inscription n'est plus en attente de confirmation.";
+                return;
+            }
+
+            inscription.Statut = StatutInscription.Confirmée; // Or your confirmed status
+            Db.Inscriptions.Update(inscription);
+
+            await Db.SaveChangesAsync();
+
+            Success = true;
+            LienValide = false;
+
+            Console.WriteLine($"Inscription {inscription.Id} confirmée avec succès.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"ERREUR : {ex}");
+            Erreur = "Une erreur est survenue. Veuillez réessayer.";
+        }
+        finally
+        {
+            Traitement = false;
+        }
+    }
+}
