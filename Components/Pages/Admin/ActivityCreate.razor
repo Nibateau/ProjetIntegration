@@ -5,103 +5,151 @@
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService ActiviteService
 @inject NavigationManager Navigation
+@inject ILogger<ActivityCreate> Logger
 
-<main class="container py-4" style="max-width: 820px;">
-	<a class="btn btn-secondary mb-3" href="/Dashboard">
-		<i class="fa fa-arrow-left"></i> Retour
-	</a>
+<div class="container">
+    <div class="page-header">
+        <div class="page-header-left">
+            <a href="/Dashboard" class="back-btn" aria-label="Retour">
+                <i class="fa fa-arrow-left"></i>
+            </a>
+            <h1>@(activiteCreee ? "Activité créée" : "Créer une activité")</h1>
+        </div>
 
-	@if (activiteCreee)
-	{
-		<div class="alert alert-success" role="status">
-			L'activité « @activite.Titre » a été créée.
-		</div>
+        @if (activiteCreee)
+        {
+            <a href="/showInscription/@activite.Id" class="inscriptions-btn">
+                Voir les inscriptions
+            </a>
+        }
+    </div>
 
-		<ImageUpload ActiviteModel="activite" />
+    @if (activiteCreee)
+    {
+        <div class="alert alert-success my-3" role="status">
+            L'activité « @activite.Titre » a été créée. Vous pouvez maintenant lui ajouter une image.
+        </div>
 
-		<a class="btn btn-primary mt-3" href="/Dashboard">Retour au tableau de bord</a>
-	}
-	else
-	{
-		<h1 class="h2 mb-4">Créer une activité</h1>
+        <section>
+            <div class="form-grid">
+                <div class="form-image">
+                    <ImageUpload ActiviteModel="activite" />
+                </div>
 
-		@if (!string.IsNullOrWhiteSpace(errorMessage))
-		{
-			<div class="alert alert-danger" role="alert">@errorMessage</div>
-		}
+                <div class="form-fields">
+                    <div class="buttons">
+                        <a href="/Dashboard" class="confirm-link">Retour au tableau de bord</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="alert alert-danger my-3" role="alert">
+                <h4>Erreur</h4>
+                <p>@errorMessage</p>
+            </div>
+        }
 
-		<EditForm Model="activite" OnValidSubmit="CreateActivity" FormName="CreateActivityForm">
-			<DataAnnotationsValidator />
-			<ValidationSummary class="alert alert-danger" />
+        <section>
+            <EditForm Model="activite" OnValidSubmit="CreateActivity" FormName="CreateActivityForm" class="form">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
 
-			<div class="mb-3">
-				<label for="titre" class="form-label">Titre</label>
-				<InputText id="titre" @bind-Value="activite.Titre" class="form-control" />
-				<ValidationMessage For="@(() => activite.Titre)" />
-			</div>
+                <div class="form-grid">
+                    <!-- Colonne gauche : champs -->
+                    <div class="form-fields">
+                        <label for="titre">Titre :</label>
+                        <InputText id="titre" @bind-Value="activite.Titre" />
+                        <ValidationMessage For="@(() => activite.Titre)" />
 
-			<div class="mb-3">
-				<label for="description" class="form-label">Description</label>
-				<InputTextArea id="description" @bind-Value="activite.Description" class="form-control" rows="4" />
-				<ValidationMessage For="@(() => activite.Description)" />
-			</div>
+                        <label for="description">Description :</label>
+                        <InputTextArea id="description" @bind-Value="activite.Description" rows="4" />
+                        <ValidationMessage For="@(() => activite.Description)" />
 
-			<div class="mb-3">
-				<label for="dateHeure" class="form-label">Date et heure</label>
-				<InputDate id="dateHeure" @bind-Value="activite.DateHeure" Type="InputDateType.DateTimeLocal" class="form-control" />
-				<ValidationMessage For="@(() => activite.DateHeure)" />
-			</div>
+                        <label for="dateHeure">Date et heure :</label>
+                        <InputDate id="dateHeure" @bind-Value="activite.DateHeure" Type="InputDateType.DateTimeLocal" />
+                        <ValidationMessage For="@(() => activite.DateHeure)" />
 
-			<div class="mb-3">
-				<label for="lieu" class="form-label">Lieu</label>
-				<InputText id="lieu" @bind-Value="activite.Lieu" class="form-control" />
-				<ValidationMessage For="@(() => activite.Lieu)" />
-			</div>
+                        <label for="lieu">Lieu :</label>
+                        <InputText id="lieu" @bind-Value="activite.Lieu" />
+                        <ValidationMessage For="@(() => activite.Lieu)" />
 
-			<div class="mb-3">
-				<label for="capacite" class="form-label">Capacité maximale</label>
-				<InputNumber id="capacite" @bind-Value="activite.CapaciteMax" class="form-control" />
-				<ValidationMessage For="@(() => activite.CapaciteMax)" />
-			</div>
+                        <label for="capacite">Capacité maximale :</label>
+                        <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" />
+                        <ValidationMessage For="@(() => activite.CapaciteMax)" />
 
-			<div class="mb-4">
-				<label for="statut" class="form-label">Statut</label>
-				<InputSelect id="statut" @bind-Value="activite.Statut" class="form-select">
-					@foreach (var statut in Enum.GetValues<StatutActivité>())
-					{
-						<option value="@statut">@statut</option>
-					}
-				</InputSelect>
-				<ValidationMessage For="@(() => activite.Statut)" />
-			</div>
+                        <label for="statut">Statut :</label>
+                        <InputSelect id="statut" @bind-Value="activite.Statut">
+                            @foreach (var statut in Enum.GetValues<StatutActivité>())
+                            {
+                                <option value="@statut">@statut</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="@(() => activite.Statut)" />
 
-			<button type="submit" class="btn btn-primary">Créer l'activité</button>
-		</EditForm>
-	}
-</main>
+                        <div class="buttons">
+                            <button type="submit" class="confirm" disabled="@enCours">
+                                @(enCours ? "Création..." : "Créer l'activité")
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Colonne droite : aperçu de l'image (disponible après la création) -->
+                    <div class="form-image">
+                        <div class="image-placeholder">
+                            <label>Image :</label>
+                            <div class="image-preview-frame">
+                                <div class="empty-preview">
+                                    <i class="fa fa-image fa-2x"></i>
+                                    <span>Aucune image</span>
+                                </div>
+                            </div>
+                            <small class="format-hint">
+                                Vous pourrez ajouter une image une fois l'activité créée.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </EditForm>
+        </section>
+    }
+</div>
 
 @code {
-	private Activite activite = new()
-	{
-		Statut = StatutActivité.Ouverte
-	};
+    private Activite activite = new()
+    {
+        Statut = StatutActivité.Ouverte,
+        DateHeure = DateTime.Now.AddDays(1).Date.AddHours(9)
+    };
 
-	private bool activiteCreee;
-	private string? errorMessage;
+    private bool activiteCreee;
+    private bool enCours;
+    private string? errorMessage;
 
-	private async Task CreateActivity()
-	{
-		errorMessage = null;
+    private async Task CreateActivity()
+    {
+        if (enCours) return;
 
-		try
-		{
-			await ActiviteService.Add(activite);
-			activiteCreee = true;
-		}
-		catch (Exception)
-		{
-			errorMessage = "La création de l'activité a échoué. Veuillez réessayer.";
-		}
-	}
+        enCours = true;
+        errorMessage = null;
+
+        try
+        {
+            await ActiviteService.Add(activite);
+            activiteCreee = true;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Échec de la création de l'activité");
+            errorMessage = "La création de l'activité a échoué. Veuillez réessayer.";
+        }
+        finally
+        {
+            enCours = false;
+        }
+    }
 }
-
