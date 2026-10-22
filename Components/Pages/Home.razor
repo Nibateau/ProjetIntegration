@@ -1,6 +1,7 @@
 @page "/home"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.SignalR.Client
+@using ProjetIntegration.Enums
 @inject ActiviteService activiteService
 @inject NavigationManager Navigation
 <CitizenOnly/>
@@ -50,6 +51,8 @@
         foreach (Activite a in activites)
         {
             inscCount[a.Id] = a.CapaciteMax - a.Inscriptions.Count;
+            Console.WriteLine($"{a.Id} - {a.CapaciteMax} | {a.CapaciteMax - a.Inscriptions.Count}");
+
         }
     }
 
@@ -72,7 +75,7 @@
                 if (activite is null) return;
 
                 activite.Statut = nouveauStatut;
-                inscCount[idActivite] = activite.CapaciteMax - numInsc;
+                inscCount[idActivite] = numInsc;
 
                 await InvokeAsync(StateHasChanged);
             });

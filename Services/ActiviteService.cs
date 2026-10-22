@@ -21,7 +21,7 @@ public class ActiviteService
     // Read all
     public async Task<List<Activite>> GetAll()
     {
-        return await _dbContext.Activites.ToListAsync();
+        return await _dbContext.Activites.Include(a => a.Inscriptions).ToListAsync();
     }
 
     // Read one 
