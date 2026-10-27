@@ -9,7 +9,6 @@
 
 @inject NavigationManager Navigation
 @inject UtilisateurService utilisateurService
-
 <div class="container">
     @if (!string.IsNullOrWhiteSpace(successMessage))
     {
@@ -88,6 +87,7 @@
         }
         List <Claim>claims =  new List<Claim>
         {
+            new Claim(ClaimTypes.NameIdentifier, userAuth.Id.ToString()),
             new Claim (ClaimTypes.Name, userAuth.Identifiant),
             new Claim(ClaimTypes.Role, userAuth.Role)
         };

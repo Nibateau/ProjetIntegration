@@ -15,7 +15,6 @@ public class Log
 
     public Log()
     {
-
     }
 
     public Log (Utilisateur utilisateur, TypeLog typeLog, DateTime date, String commentaire)
@@ -23,7 +22,7 @@ public class Log
         Id_Utilisateur = utilisateur.Id;
         TypeLog = typeLog;
         DateLog = date;
-        Commentaire = utilisateur.Identifiant + " a effectué une action de type " + typeLog.ToString();
+        Commentaire = utilisateur.Identifiant + " a effectué une action de type " + typeLog.ToString() + " de l'activité. ";
     }
 }
 

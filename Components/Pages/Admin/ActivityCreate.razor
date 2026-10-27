@@ -2,8 +2,15 @@
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @using ProjetIntegration.Enums
+@using ProjetIntegration.Services
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthProvider
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService ActiviteService
+@inject UtilisateurService UtilisateurService
+@inject LogService LogService
 @inject NavigationManager Navigation
 @inject ILogger<ActivityCreate> Logger
 
@@ -130,6 +137,7 @@
     private bool enCours;
     private string? errorMessage;
 
+    private Utilisateur utilisateur;
     private async Task CreateActivity()
     {
         if (enCours) return;
@@ -150,6 +158,19 @@
         finally
         {
             enCours = false;
+        }
+    }
+
+    private async Task LoggerAudit(TypeLog typeLog) 
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        string userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (int.TryParse(userId, out int userId_int))
+        {
+            utilisateur = await UtilisateurService.GetUtilisateurById(userId_int);
+            Log log = new Log(utilisateur, typeLog, DateTime.Now, $"");
+            //Console.WriteLine("TEST");
+            await LogService.Add(log);
         }
     }
 }

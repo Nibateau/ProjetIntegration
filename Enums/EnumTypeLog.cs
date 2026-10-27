@@ -2,5 +2,6 @@ public enum TypeLog
 {
     Création,
     Annulation,
-    Modification
+    Modification, 
+    Suppression,
 }

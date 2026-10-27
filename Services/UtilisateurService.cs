@@ -24,4 +24,9 @@ public class UtilisateurService
         return await _dbcontext.Utilisateurs
             .FirstOrDefaultAsync(u => u.Identifiant == identifiant);
     }
+
+    public async Task<Utilisateur?> GetUtilisateurById (int id)
+    {
+        return await _dbcontext.Utilisateurs.FirstOrDefaultAsync(u => u.Id == id);
+    }
 }
