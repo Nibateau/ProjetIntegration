@@ -100,8 +100,16 @@
             // 5. Store relative path in Activite.ImageRef
             var relativePath = Path.Combine(relativeFolder, fileName).Replace('\\', '/');
             ActiviteModel.ImageRef = relativePath;
-            await ActiviteService.Update(ActiviteModel);
-            uploadMessage = "Image enregistrée avec succès !";
+            if (ActiviteModel.Id > 0)
+            {
+                await ActiviteService.Update(ActiviteModel);
+                uploadMessage = "Image enregistrée avec succès !";
+            }
+            else
+            {
+                // Activité pas encore créée : l'ImageRef sera enregistré par Add()
+                uploadMessage = "Image prête. Elle sera enregistrée avec l'activité.";
+            }
         }
         catch (Exception ex)
         {

@@ -13,29 +13,18 @@
             <a href="/Dashboard" class="back-btn" aria-label="Retour">
                 <i class="fa fa-arrow-left"></i>
             </a>
-            <h1>@(activiteCreee ? "Activité créée" : "Créer une activité")</h1>
+            <h1>@(activiteCreee ? "Activité ajoutée" : "Créer une activité")</h1>
         </div>
-
-        @if (activiteCreee)
-        {
-            <a href="/showInscription/@activite.Id" class="inscriptions-btn">
-                Voir les inscriptions
-            </a>
-        }
     </div>
 
     @if (activiteCreee)
     {
         <div class="alert alert-success my-3" role="status">
-            L'activité « @activite.Titre » a été créée. Vous pouvez maintenant lui ajouter une image.
+            L'activité « @activite.Titre » a été ajoutée.
         </div>
 
         <section>
             <div class="form-grid">
-                <div class="form-image">
-                    <ImageUpload ActiviteModel="activite" />
-                </div>
-
                 <div class="form-fields">
                     <div class="buttons">
                         <a href="/Dashboard" class="confirm-link">Retour au tableau de bord</a>
@@ -100,18 +89,7 @@
 
                     <!-- Colonne droite : aperçu de l'image (disponible après la création) -->
                     <div class="form-image">
-                        <div class="image-placeholder">
-                            <label>Image :</label>
-                            <div class="image-preview-frame">
-                                <div class="empty-preview">
-                                    <i class="fa fa-image fa-2x"></i>
-                                    <span>Aucune image</span>
-                                </div>
-                            </div>
-                            <small class="format-hint">
-                                Vous pourrez ajouter une image une fois l'activité créée.
-                            </small>
-                        </div>
+                        <ImageUpload ActiviteModel="activite" />
                     </div>
                 </div>
             </EditForm>
