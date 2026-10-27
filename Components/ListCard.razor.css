@@ -1,4 +1,7 @@
-/* Card Container (Horizontal Layout Default) */
+/* --------------------------------------------------
+   CARTE
+   -------------------------------------------------- */
+
 .card-body {
     display: flex;
     flex-direction: row;
@@ -9,7 +12,10 @@
     overflow: hidden;
 }
 
-/* Compact Image Wrapper for Mobile */
+/* --------------------------------------------------
+   IMAGE ET BADGE DE STATUT
+   -------------------------------------------------- */
+
 .card-image-wrapper {
     position: relative;
     width: 110px;
@@ -17,12 +23,12 @@
 }
 
 .card-image {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* Status Badge - Fixed atop image */
 .status-badge {
     position: absolute;
     bottom: 8px;
@@ -44,7 +50,16 @@
     flex-shrink: 0;
 }
 
-/* Content Container */
+/* Couleurs de statut */
+.status-ouverte { background-color: #6DBE45; }
+.status-pleine { background-color: #E0A32E; }
+.status-annulee { background-color: #C0392B; }
+.status-terminee { background-color: #7F8C8D; }
+
+/* --------------------------------------------------
+   CONTENU
+   -------------------------------------------------- */
+
 .card-content {
     flex: 1;
     min-width: 0;
@@ -54,10 +69,12 @@
 }
 
 .card-content h4 {
+    margin: 0 0 0.35rem;
     font-size: 1.1rem;
-    margin-bottom: 0.35rem;
+    line-height: 1.2;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -70,13 +87,16 @@
     padding-bottom: 0.5rem;
 }
 
-/* Actions - Mobile: Side-by-Side horizontally & Anchored to bottom */
+/* --------------------------------------------------
+   ACTIONS
+   -------------------------------------------------- */
+
 .card-actions {
     display: flex;
     flex-direction: row;
     width: 100%;
     gap: 0.4rem;
-    margin-top: auto; 
+    margin-top: auto;
 }
 
 .card-actions .btn {
@@ -85,28 +105,30 @@
     padding: 6px 8px;
     font-size: 0.85rem;
     text-align: center;
+    text-decoration: none;
 }
 
 .btn {
     background-color: #0B2341;
     border-radius: 0;
     border: 1px solid transparent;
+    font-weight: bold;
+    cursor: pointer;
+    box-sizing: border-box;
 }
 
-.btn:hover, .btn:focus {
+.btn:hover,
+.btn:focus {
     background-color: #0d6efd;
     border-color: #F3E700;
     outline: 1px solid #F3E700;
     outline-offset: 2px;
 }
 
-/* Status Colors */
-.status-ouverte { background-color: #6DBE45; }
-.status-pleine { background-color: #E0A32E; }
-.status-annulee { background-color: #C0392B; }
-.status-terminee { background-color: #7F8C8D; }
+/* --------------------------------------------------
+   RESPONSIVE (768px et plus)
+   -------------------------------------------------- */
 
-/* Desktop Breakpoint (768px and up) */
 @media (min-width: 768px) {
     .card-image-wrapper {
         width: 35%;
@@ -124,7 +146,6 @@
         font-size: 1rem;
     }
 
-    /* Actions - PC: Stack buttons vertically on top of each other */
     .card-actions {
         flex-direction: column;
         gap: 0.5rem;
