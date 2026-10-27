@@ -28,7 +28,7 @@
         {
             <div class="card-actions">
                 <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
-                @if (Statut != StatutActivité.Ouverte)
+                @if (Statut == StatutActivité.Ouverte)
                 {
                     <a href="/Inscription/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
                 }
