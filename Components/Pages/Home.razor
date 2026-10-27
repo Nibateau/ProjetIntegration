@@ -46,13 +46,9 @@
         activites = await activiteService.GetAll();
         isLoad = false;
 
-        activites.ForEach(a => Console.WriteLine($"{a.Id} - {a.Titre}"));
-
         foreach (Activite a in activites)
         {
-            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions.Count;
-            Console.WriteLine($"{a.Id} - {a.CapaciteMax} | {a.CapaciteMax - a.Inscriptions.Count}");
-
+            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions.Where(i => i.Statut != StatutInscription.Annulée).Count();
         }
     }
 

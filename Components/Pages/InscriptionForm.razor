@@ -206,16 +206,7 @@
             string token = Guid.NewGuid().ToString("N");
 
             // Créer l'inscription en attente de confirmation.
-            var inscription = new Inscription(
-                Id,
-                citoyenBD.Id,
-                DateTime.Now,
-                token,
-                StatutInscription.EnAttente
-            );
-
-            Db.Inscriptions.Add(inscription);
-            await Db.SaveChangesAsync();
+            await activiteService.SubscribeAsync(Id, citoyenBD.Id, token);
 
             // Construire le lien de confirmation.
             string lienConfirmation = new Uri(

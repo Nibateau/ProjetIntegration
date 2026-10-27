@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.SignalR;
 
 public class ActiviteHub : Hub
 {
-    //public EventNotifierService ens => new EventNotifierService();
 
 
     public async Task JoinActivite(int ID_Activite)
