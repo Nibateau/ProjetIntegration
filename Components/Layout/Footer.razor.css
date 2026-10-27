@@ -8,9 +8,14 @@
     src: url('/fonts/tt_hoves_pro/TT Hoves Pro Trial Regular.ttf');
 }
 
+/* --------------------------------------------------
+   FOOTER
+   -------------------------------------------------- */
+
 footer {
     background-color: #0076d5;
-    padding: 40px 35px;
+    border-top: 5px solid #F3E700;
+    padding: 40px 35px 24px;
 }
 
 .footer-content {
@@ -25,6 +30,10 @@ footer {
     flex-direction: column;
 }
 
+/* --------------------------------------------------
+   TITRES
+   -------------------------------------------------- */
+
 .footer-title {
     font-family: 'tt_hoverBold', sans-serif;
     font-size: 20px;
@@ -32,6 +41,20 @@ footer {
     margin-bottom: 10px;
     color: #f8f9fa;
 }
+
+/* Petit trait jaune sous les titres, comme sur la page home */
+.footer-title::after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin-top: 8px;
+    background-color: #F3E700;
+}
+
+/* --------------------------------------------------
+   LIENS ET TEXTES
+   -------------------------------------------------- */
 
 .footer-text {
     font-family: 'tt_hoverRegular', sans-serif;
@@ -44,7 +67,7 @@ footer {
 .footer-text-special {
     font-family: 'tt_hoverRegular', sans-serif;
     color: #0b2341;
-    font-size: 24px;
+    font-size: 18px;
     margin-bottom: 6px;
     text-decoration: none;
 }
@@ -52,18 +75,22 @@ footer {
 .footer-text-special a {
     color: #0b2341;
     text-decoration: none;
-    font-size: 24px;
+    font-size: 18px;
 }
 
-.footer-text:hover {
+.footer-text:hover,
+.footer-text:focus,
+.footer-text-special a:hover,
+.footer-text-special a:focus {
     text-decoration: underline;
 }
 
-.footer-text-special a:hover {
-    text-decoration: underline;
-}
+/* --------------------------------------------------
+   LOGO ET RÉSEAUX SOCIAUX
+   -------------------------------------------------- */
 
 .footer-logo img {
+    display: block;
     width: 120px;
 }
 
@@ -80,20 +107,37 @@ footer {
     border: 1px solid #0b2341;
 }
 
+/* --------------------------------------------------
+   COPYRIGHT
+   -------------------------------------------------- */
+
 .copyright {
     font-family: 'tt_hoverRegular', sans-serif;
-    margin-top: 50px;
+    margin: 50px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid rgba(11, 35, 65, 0.35);
     font-size: 14px;
+    color: #f8f9fa;
+    text-align: center;
 }
+
+/* --------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------- */
 
 @media (max-width: 768px) {
     footer {
-        padding: 40px;
+        padding: 32px 24px 20px;
     }
 
     .footer-content {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    .footer-text-special,
+    .footer-text-special a {
+        font-size: 20px;
     }
 
     .footer-logo {
@@ -107,6 +151,25 @@ footer {
     }
 
     .copyright {
-        margin-top: 50px;
+        margin-top: 32px;
+    }
+}
+
+@media (max-width: 500px) {
+    footer {
+        padding: 28px 16px 16px;
+    }
+
+    .footer-title {
+        font-size: 18px;
+    }
+
+    .footer-text {
+        font-size: 16px;
+    }
+
+    .footer-text-special,
+    .footer-text-special a {
+        font-size: 16px;
     }
 }
