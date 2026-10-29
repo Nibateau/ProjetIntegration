@@ -32,6 +32,26 @@ public class ActiviteService
         return activiteList;
     }
 
+    public async Task<List<Activite>> GetAllPublic()
+    {
+        List<Activite> activiteList = await _dbContext.Activites
+            .Where(a => a.Statut == StatutActivité.Ouverte || a.Statut == StatutActivité.Pleine)
+            .ToListAsync();
+
+        if (activiteList is null || !activiteList.Any()) 
+            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+
+        foreach (Activite a in activiteList)
+        {
+            a.Inscriptions = await _dbContext.Inscriptions
+                .AsNoTracking()
+                .Where(i => i.ID_Activite == a.Id)
+                .ToListAsync();
+        }
+        
+        return activiteList;
+    }
+
 
     // Read one 
     public async Task<Activite?> GetByID(int id)
