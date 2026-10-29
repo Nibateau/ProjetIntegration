@@ -1,4 +1,4 @@
-public class Log
+public class Log : Entity
 {
     public int Id { get; set; }
     public string Identifiant_Utilisateur { get; set; } = string.Empty;

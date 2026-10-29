@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using ProjetIntegration.Enums;
 
-public class Activite
+public class Activite : Entity
 {
     public int Id { get; set; }
 
