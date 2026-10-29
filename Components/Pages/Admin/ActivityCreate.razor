@@ -147,7 +147,7 @@
         if (int.TryParse(userId, out int userId_int))
         {
             utilisateur = await UtilisateurService.GetUtilisateurById(userId_int);
-            Log log = new Log(utilisateur, typeLog, DateTime.Now, $"");
+            Log log = new Log(utilisateur, typeLog, $"");
             //Console.WriteLine("TEST");
             await LogService.Add(log);
         }
