@@ -10,7 +10,7 @@ public class Log
 
     public TypeLog TypeLog { get; set; }
 
-    public DateTime DateLog { get; set; }
+//    public DateTime DateLog { get; set; }
 
     public string Commentaire { get; set; } = string.Empty;
 
@@ -18,12 +18,11 @@ public class Log
     {
     }
 
-    public Log (Utilisateur utilisateur, TypeLog typeLog, DateTime date, String commentaire)
+    public Log (Utilisateur utilisateur, TypeLog typeLog, String commentaire)
     {
         Id_Utilisateur = utilisateur.Id;
         NomUtilisateur = utilisateur.Identifiant;
         TypeLog = typeLog;
-        DateLog = date;
         Commentaire = utilisateur.Identifiant + " a effectué une action de type " + typeLog.ToString() + " de l'activité. ";
     }
 }

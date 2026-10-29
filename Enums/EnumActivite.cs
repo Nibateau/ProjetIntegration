@@ -7,3 +7,8 @@ public enum StatutActivité
     Annulée,
     Terminée
 }
+public enum CategorieActivite
+{
+    Bénévolat,
+    Loisir
+}

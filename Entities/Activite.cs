@@ -1,24 +1,29 @@
 using System.ComponentModel.DataAnnotations;
 using ProjetIntegration.Enums;
-
+using System.Text.RegularExpressions;
 public class Activite
 {
     public int Id { get; set; }
 
     [Required(ErrorMessage="Veuillez fournir un titre")]
-    [StringLength(64, MinimumLength=2)]
+    [StringLength(32, MinimumLength=2, ErrorMessage = "Le maximum de caractères est de 32 et le minimum est de 2.")]
+    [RegularExpression(@"^[a-zA-Z ]+$", ErrorMessage = "Caractères invalides (spéciaux et chiffres) sur le titre.")]
     public string Titre { get; set; } = String.Empty;
+
+    [StringLength(200, MinimumLength = 4, ErrorMessage = "Le maximum de caractères est de 200 et le minimum est de 4.")]
+    [RegularExpression(@"^[a-zA-Z0-9 ]+$", ErrorMessage = "Caractères invalides (spéciaux) sur la description.")]
     public string Description { get; set; } = String.Empty;
 
     [Required(ErrorMessage="Veuillez fournir une date")]
     public DateTime DateHeure { get; set; } = DateTime.Now;
 
     [Required(ErrorMessage="Veuillez fournir le lieu")]
-    [StringLength(255, MinimumLength=5)]
+    [StringLength(64, MinimumLength=2, ErrorMessage = "Le maximum de caractères est de 64 et le minimum est de 2.")]
+    [RegularExpression(@"^[a-zA-Z0-9 ]+$", ErrorMessage = "Caractères invalides (spéciaux et chiffres) sur le lieu.")]
     public string Lieu { get; set; } = String.Empty;
 
     [Required(ErrorMessage="Veuillez fournir la capacité maximale")]
-    [Range(0, 99999)]
+    [Range(0, 100000, ErrorMessage = "Le nombre maximal de personnes est de 100000.")]
     public int CapaciteMax { get; set; } = 0;
 
     [EnumDataType(typeof(StatutActivité), ErrorMessage="Sélectionnez le statut de l'activité")]
