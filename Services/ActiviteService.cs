@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using System.IO;
 using ProjetIntegration.Enums;
+using Org.BouncyCastle.Crypto.Engines;
 
 public class ActiviteService
 {
@@ -21,15 +22,22 @@ public class ActiviteService
     // Read all
     public async Task<List<Activite>> GetAll()
     {
-        return await _dbContext.Activites.ToListAsync();
+        List<Activite>? activiteList = await _dbContext.Activites.ToListAsync();
+        if (activiteList is null) throw new InvalidOperationException("ACTIVITY NOT FOUND");
+
+        foreach (Activite a in activiteList)
+        {
+            a.Inscriptions = await _dbContext.Inscriptions.AsNoTracking().Where(i => i.ID_Activite == a.Id).ToListAsync();
+        }
+        return activiteList;
     }
+
 
     // Read one 
     public async Task<Activite?> GetByID(int id)
     {
         Activite? activite = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
-        if (activite is null)
-            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+        if (activite is null) throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
         activite.Inscriptions = await _dbContext.Inscriptions.AsNoTracking().Where(i => i.ID_Activite == id).ToListAsync();
         return activite;
@@ -72,32 +80,33 @@ public class ActiviteService
     }
 
 
-    public async Task SubscribeAsync(int ID_Activite, int ID_Citoyen)
+    public async Task SubscribeAsync(int ID_Activite, int ID_Citoyen, string token)
     {
         Activite? activite = await _dbContext.Activites.FindAsync(ID_Activite);
         if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
         
 
-        int numInscriptions = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
+        int numInscriptions = await _dbContext.Inscriptions.CountAsync(i => i.ID_Activite == ID_Activite && i.Statut != StatutInscription.Annulée);
 
         if (numInscriptions >= activite.CapaciteMax)
         {
             Console.WriteLine("LIMIT REACHED");
         }
-        else if (numInscriptions == activite.CapaciteMax + 1 && activite.Statut == StatutActivité.Ouverte)
+        else if (numInscriptions + 1 == activite.CapaciteMax && activite.Statut == StatutActivité.Ouverte)
         {
             activite.Statut = StatutActivité.Pleine;
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, StatutInscription.EnAttente));
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, DateTime.Now, token, StatutInscription.EnAttente));
             await _dbContext.SaveChangesAsync();
 
-            
             await _notifierService.ActiviteStatutChange(ID_Activite);
         }
         else
         {
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, StatutInscription.EnAttente));
+            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, DateTime.Now, token, StatutInscription.EnAttente));
             await _dbContext.SaveChangesAsync();
+
+            await _notifierService.ActiviteStatutChange(ID_Activite);
         }
     }
 

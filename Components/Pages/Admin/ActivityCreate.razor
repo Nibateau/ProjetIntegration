@@ -2,8 +2,15 @@
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @using ProjetIntegration.Enums
+@using ProjetIntegration.Services
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthProvider
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService ActiviteService
+@inject UtilisateurService UtilisateurService
+@inject LogService LogService
 @inject NavigationManager Navigation
 @inject ILogger<ActivityCreate> Logger
 
@@ -13,29 +20,18 @@
             <a href="/Dashboard" class="back-btn" aria-label="Retour">
                 <i class="fa fa-arrow-left"></i>
             </a>
-            <h1>@(activiteCreee ? "Activité créée" : "Créer une activité")</h1>
+            <h1>@(activiteCreee ? "Activité ajoutée" : "Créer une activité")</h1>
         </div>
-
-        @if (activiteCreee)
-        {
-            <a href="/showInscription/@activite.Id" class="inscriptions-btn">
-                Voir les inscriptions
-            </a>
-        }
     </div>
 
     @if (activiteCreee)
     {
         <div class="alert alert-success my-3" role="status">
-            L'activité « @activite.Titre » a été créée. Vous pouvez maintenant lui ajouter une image.
+            L'activité « @activite.Titre » a été ajoutée.
         </div>
 
         <section>
             <div class="form-grid">
-                <div class="form-image">
-                    <ImageUpload ActiviteModel="activite" />
-                </div>
-
                 <div class="form-fields">
                     <div class="buttons">
                         <a href="/Dashboard" class="confirm-link">Retour au tableau de bord</a>
@@ -119,6 +115,7 @@
     private bool enCours;
     private string? errorMessage;
 
+    private Utilisateur utilisateur;
     private async Task CreateActivity()
     {
         if (enCours) return;
@@ -129,6 +126,7 @@
         try
         {
             await ActiviteService.Add(activite);
+            LoggerAudit(TypeLog.Création);
             activiteCreee = true;
         }
         catch (Exception ex)
@@ -139,6 +137,19 @@
         finally
         {
             enCours = false;
+        }
+    }
+
+    private async Task LoggerAudit(TypeLog typeLog) 
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        string userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (int.TryParse(userId, out int userId_int))
+        {
+            utilisateur = await UtilisateurService.GetUtilisateurById(userId_int);
+            Log log = new Log(utilisateur, typeLog, DateTime.Now, $"");
+            //Console.WriteLine("TEST");
+            await LogService.Add(log);
         }
     }
 }

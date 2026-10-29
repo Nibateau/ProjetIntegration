@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using ProjetIntegration.Enums;
 
 public class EventNotifierService
 {
@@ -18,7 +19,7 @@ public class EventNotifierService
         if (activite is null)
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
-        int numInsc = await _dbContext.Inscriptions.CountAsync(inscription => inscription.ID_Activite == ID_Activite);
+        int numInsc = await _dbContext.Inscriptions.CountAsync(i => i.ID_Activite == ID_Activite && i.Statut != StatutInscription.Annulée);
         numInsc = activite.CapaciteMax - numInsc;
 
         // Detail

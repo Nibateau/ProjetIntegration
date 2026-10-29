@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using ProjetIntegration.Data;
 
 public class AppDbContext : IdentityDbContext<ApplicationUser>
-
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
@@ -14,6 +13,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Inscription> Inscriptions => Set<Inscription>();
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
 
+    public DbSet<Log> Logs => Set<Log>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -22,6 +23,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Activite>()
             .Property(a => a.Statut)
             .HasConversion<string>();
+
+        modelBuilder.Entity<Activite>()
+            .HasMany(a => a.Inscriptions)
+            .WithOne(i => i.Activite)
+            .OnDelete(DeleteBehavior.Cascade);
             
         // CITOYEN
         modelBuilder.Entity<Citoyen>()
@@ -32,7 +38,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Inscription>()
             .HasOne(i => i.Citoyen)
             .WithMany(u => u.Inscriptions)
-            .HasForeignKey(i => i.ID_Citoyen);
+            .HasForeignKey(i => i.ID_Citoyen)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Inscription>()
             .HasOne(i => i.Activite)
@@ -42,5 +49,15 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Inscription>()
             .HasIndex(i => new { i.ID_Citoyen, i.ID_Activite })
             .IsUnique();
+
+        modelBuilder.Entity<Log>(e =>
+        {
+            e.ToTable("Logs");
+            e.Property(l => l.TypeLog)
+                .HasConversion<string>();
+            e.HasOne(l => l.Utilisateur)
+                .WithMany()
+                .HasForeignKey(l => l.Id_Utilisateur);
+        });
     }
 }
