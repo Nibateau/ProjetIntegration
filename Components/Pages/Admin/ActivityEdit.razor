@@ -9,6 +9,7 @@
 @attribute [Authorize(Roles = "Gestionnaire")]
 @layout DashboardLayout
 @using System.Threading.Tasks
+@using ProjetIntegration.Enums
 @inject ActiviteService ActiviteService
 @inject UtilisateurService UtilisateurService
 
@@ -47,32 +48,51 @@
     else
     {
         <section>
-            <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm" class="form">
-                <DataAnnotationsValidator />
-                <ValidationSummary />
+    <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm" class="form">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
 
-                <div class="form-grid">
-                    <!-- Left Column: Inputs -->
-                    <div class="form-fields">
-                        <label for="titre">Titre :</label>
-                        <InputText id="titre" @bind-Value="activite.Titre" />
+        <div class="form-grid">
+            <!-- Colonne gauche : champs -->
+            <div class="form-fields">
+                <label for="titre">Titre :</label>
+                <InputText id="titre" @bind-Value="activite.Titre" />
+                <ValidationMessage For="@(() => activite.Titre)" />
 
-                        <label for="lieu">Lieu :</label>
-                        <InputText id="lieu" @bind-Value="activite.Lieu" />
+                <label for="description">Description :</label>
+                <InputTextArea id="description" @bind-Value="activite.Description" rows="4" />
+                <ValidationMessage For="@(() => activite.Description)" />
 
-                        <div class="buttons">
-                            <button type="submit" class="confirm">Enregistrer</button>
-                            <button type="button" class="btn-delete" @onclick="DeleteActivity">Supprimer</button>
-                        </div>
-                    </div>
+                <label for="dateHeure">Date et heure :</label>
+                <InputDate id="dateHeure" @bind-Value="activite.DateHeure" Type="InputDateType.DateTimeLocal" />
+                <ValidationMessage For="@(() => activite.DateHeure)" />
 
-                    <!-- Right Column: Image Upload -->
-                    <div class="form-image">
-                        <ImageUpload ActiviteModel="activite" />
-                    </div>
+                <label for="lieu">Lieu :</label>
+                <InputText id="lieu" @bind-Value="activite.Lieu" />
+                <ValidationMessage For="@(() => activite.Lieu)" />
+
+                <label for="statut">Statut :</label>
+                <InputSelect id="statut" @bind-Value="activite.Statut">
+                    @foreach (var statut in Enum.GetValues<StatutActivité>())
+                    {
+                        <option value="@statut">@statut</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="@(() => activite.Statut)" />
+
+                <div class="buttons">
+                    <button type="submit" class="confirm">Enregistrer</button>
+                    <button type="button" class="btn-delete" @onclick="DeleteActivity">Supprimer</button>
                 </div>
-            </EditForm>
-        </section>
+            </div>
+
+            <!-- Colonne droite : image -->
+            <div class="form-image">
+                <ImageUpload ActiviteModel="activite" />
+            </div>
+        </div>
+    </EditForm>
+</section>
     }
 </div>
 

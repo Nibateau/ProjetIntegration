@@ -1,16 +1,90 @@
+/* --------------------------------------------------
+   NAVBAR
+   -------------------------------------------------- */
+
+nav {
+    background-color: #0076D5;
+    border-bottom: 5px solid #F3E700;
+}
+
+.container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px;
+}
+
+/* --------------------------------------------------
+   LOGO
+   -------------------------------------------------- */
+
 #navbar-logo {
+    display: block;
     width: 128px;
     height: 128px;
 }
 
-nav{
-    background-color: #0076D5;
+.container-fluid > a:first-child {
+    display: inline-block;
+    text-decoration: none;
 }
 
-nav i{
+/* --------------------------------------------------
+   BOUTON DE CONNEXION
+   -------------------------------------------------- */
+
+nav i {
     color: white;
 }
 
-.login{
+.login {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
     margin-right: 25px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.login:hover,
+.login:focus {
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.login:hover i,
+.login:focus i {
+    color: #F3E700;
+}
+
+/* --------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------- */
+
+@media (max-width: 500px) {
+    .container-fluid {
+        padding: 6px 12px;
+    }
+
+    #navbar-logo {
+        width: 96px;
+        height: 96px;
+    }
+
+    .login {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        margin-right: 8px;
+    }
+
+    .login i {
+        font-size: 30px !important;
+    }
 }

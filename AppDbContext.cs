@@ -23,6 +23,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Activite>()
             .Property(a => a.Statut)
             .HasConversion<string>();
+
+        modelBuilder.Entity<Activite>()
+            .HasMany(a => a.Inscriptions)
+            .WithOne(i => i.Activite)
+            .OnDelete(DeleteBehavior.Cascade);
             
         // CITOYEN
         modelBuilder.Entity<Citoyen>()
@@ -33,7 +38,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Inscription>()
             .HasOne(i => i.Citoyen)
             .WithMany(u => u.Inscriptions)
-            .HasForeignKey(i => i.ID_Citoyen);
+            .HasForeignKey(i => i.ID_Citoyen)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Inscription>()
             .HasOne(i => i.Activite)

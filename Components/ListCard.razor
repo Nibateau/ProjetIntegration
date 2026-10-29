@@ -18,13 +18,17 @@
         <h4 class="tt-hoves-bold text-darkblue">@Title</h4>
         <div class="card-info tt-hoves-medium text-darkblue">
             <span>@Date</span>
-            <span>Places disponibles: @AvailableSpots</span>
+
+            @if (!(AvailableSpots <= 0))
+            {
+                <span>Places disponibles: @AvailableSpots</span>
+            }
         </div>
         @if (IsVisible)
         {
             <div class="card-actions">
                 <button @onclick="HandleDetailClick" class="btn tt-hoves-medium text-white">Détails</button>
-                @if (Statut != StatutActivité.Annulée && Statut != StatutActivité.Terminée && Statut != StatutActivité.Pleine)
+                @if (Statut == StatutActivité.Ouverte)
                 {
                     <a href="/Inscription/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
                 }
@@ -94,5 +98,5 @@
     }
 
     [Parameter]
-    public Activite Activite { get; set; }
+    public Activite? Activite { get; set; }
 }

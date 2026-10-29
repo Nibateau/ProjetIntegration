@@ -1,26 +1,42 @@
 @page "/home"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.SignalR.Client
+@using ProjetIntegration.Enums
 @inject ActiviteService activiteService
 @inject NavigationManager Navigation
 <CitizenOnly/>
 
-<h1 class="alumni-sans-extra-bold text-white text-center">Activités à venir</h1>
+<div class="page-header">
+    <h1 class="alumni-sans-extra-bold text-white text-center">Activités à venir</h1>
+
+    <div class="search-bar">
+        <label for="recherche" class="visually-hidden">Rechercher une activité</label>
+        <input id="recherche"
+               type="search"
+               placeholder="Rechercher une activité"
+               @bind="searchText"
+               @bind:event="oninput" />
+    </div>
+</div>
 
 <div class="card-grid">
     @if (isLoad)
     {
         <p>Chargement des activités...</p>
     }
+    else if (!filteredActivites.Any())
+    {
+        <p>Aucune activité ne correspond à votre recherche.</p>
+    }
     else
     {
-        @foreach (Activite a in activites)
+        @foreach (Activite a in filteredActivites)
         {
             <ListCard
                 Id="@a.Id"
                 ImageUrl="@a.ImageRef"
                 Title="@a.Titre"
-                Date="@a.DateHeure.ToString("MMMM d, yyyy")"
+                Date="@a.DateHeure.ToString("d MMMM yyyy")"
                 AvailableSpots="@inscCount[a.Id]"
                 Statut="@a.Statut"
                 OnDetailsClick="ShowDetail"
@@ -39,17 +55,17 @@
     private bool showDetail = false;
     private HubConnection? _hubConnection;
     private Dictionary<int, int> inscCount = new();
+    
+    private string searchText = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         activites = await activiteService.GetAll();
         isLoad = false;
 
-        activites.ForEach(a => Console.WriteLine($"{a.Id} - {a.Titre}"));
-
         foreach (Activite a in activites)
         {
-            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions.Count;
+            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions.Where(i => i.Statut != StatutInscription.Annulée).Count();
         }
     }
 
@@ -72,7 +88,7 @@
                 if (activite is null) return;
 
                 activite.Statut = nouveauStatut;
-                inscCount[idActivite] = activite.CapaciteMax - numInsc;
+                inscCount[idActivite] = numInsc;
 
                 await InvokeAsync(StateHasChanged);
             });
@@ -107,7 +123,11 @@
         showDetail = false;
     }
 
-
+    private IEnumerable<Activite> filteredActivites =>
+    string.IsNullOrWhiteSpace(searchText)
+        ? activites
+        : activites.Where(a =>
+            a.Titre.Contains(searchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
     public async ValueTask DisposeAsync()
     {

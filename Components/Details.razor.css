@@ -1,11 +1,14 @@
-/* Backdrop dark overlay */
+/* --------------------------------------------------
+   FOND SOMBRE (BACKDROP)
+   -------------------------------------------------- */
+
 .panel-backdrop {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: rgba(11, 35, 65, 0.7);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
@@ -17,7 +20,10 @@
     pointer-events: auto;
 }
 
-/* Slide-Up Panel Container */
+/* --------------------------------------------------
+   PANNEAU
+   -------------------------------------------------- */
+
 .slide-up-panel {
     position: fixed;
     bottom: 0;
@@ -29,13 +35,18 @@
     z-index: 9999;
     display: flex;
     flex-direction: column;
+    border-top: 5px solid #F3E700;
+    box-sizing: border-box;
 }
 
 .slide-up-panel.open {
     transform: translateY(0);
 }
 
-/* Circular Down-Chevron Dismiss Button */
+/* --------------------------------------------------
+   BOUTON DE FERMETURE
+   -------------------------------------------------- */
+
 .panel-dismiss-wrapper {
     display: flex;
     justify-content: center;
@@ -46,16 +57,19 @@
 .dismiss-btn {
     width: 48px;
     height: 48px;
+    min-width: 48px;
     border-radius: 50%;
     background-color: #0B2341;
-    border: transparent 1px solid;
+    border: 1px solid transparent;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    box-sizing: border-box;
 }
 
-.dismiss-btn:hover, .dismiss-btn:focus {
+.dismiss-btn:hover,
+.dismiss-btn:focus {
     background-color: #0d6efd;
     border-color: #F3E700;
     outline: 1px solid #F3E700;
@@ -67,7 +81,10 @@
     height: 24px;
 }
 
-/* Content Box with Background Image and Dark Overlay */
+/* --------------------------------------------------
+   CONTENU (IMAGE DE FOND + OVERLAY)
+   -------------------------------------------------- */
+
 .panel-content-overlay {
     flex: 1;
     background-size: cover;
@@ -78,18 +95,39 @@
     flex-direction: column;
     justify-content: space-between;
     overflow-y: auto;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .panel-title {
+    margin: 0 0 24px;
     font-size: 2.8rem;
+    line-height: 1.1;
     text-transform: uppercase;
     text-align: center;
-    margin-bottom: 24px;
     letter-spacing: 1px;
 }
 
+/* Trait jaune sous le titre, comme sur la page home */
+.panel-title::after {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 5px;
+    margin: 12px auto 0;
+    background-color: #F3E700;
+}
+
+/* --------------------------------------------------
+   DÉTAILS
+   -------------------------------------------------- */
+
+.panel-details-list {
+    margin-top: 20px;
+}
+
 .panel-details-list p {
-    margin-bottom: 6px;
+    margin: 0 0 6px;
     font-size: 1.1rem;
 }
 
@@ -97,7 +135,16 @@
     text-decoration: underline;
 }
 
-/* Primary Action Button */
+.description-block {
+    margin-top: 16px;
+    padding-left: 14px;
+    border-left: 4px solid #F3E700;
+}
+
+/* --------------------------------------------------
+   BOUTON D'ACTION
+   -------------------------------------------------- */
+
 .panel-actions {
     margin-top: 30px;
     display: flex;
@@ -110,16 +157,43 @@
     text-align: center;
     padding: 12px 48px;
     font-size: 1.5rem;
+    font-weight: bold;
     border: 1px solid transparent;
     border-radius: 0px;
     display: inline-block;
     width: 60%;
     max-width: 300px;
+    box-sizing: border-box;
 }
 
-.btn:hover, .btn:focus {
+.btn:hover,
+.btn:focus {
     background-color: #0d6efd;
     border-color: #F3E700;
     outline: 1px solid #F3E700;
     outline-offset: 2px;
+}
+
+/* --------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------- */
+
+@media (max-width: 500px) {
+    .panel-content-overlay {
+        padding: 20px 16px;
+    }
+
+    .panel-title {
+        font-size: 2.2rem;
+    }
+
+    .panel-details-list p {
+        font-size: 1rem;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 12px 24px;
+        font-size: 1.3rem;
+    }
 }
