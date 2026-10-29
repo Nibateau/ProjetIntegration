@@ -37,6 +37,8 @@
     flex-direction: column;
     border-top: 5px solid #F3E700;
     box-sizing: border-box;
+    overflow: hidden; /* Contains children properly */
+    background-color: #0A192F;
 }
 
 .slide-up-panel.open {
@@ -44,14 +46,20 @@
 }
 
 /* --------------------------------------------------
-   BOUTON DE FERMETURE
+   BOUTON DE FERMETURE (STICKY ALTO)
    -------------------------------------------------- */
 
 .panel-dismiss-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     display: flex;
     justify-content: center;
-    padding: 15px 0;
-    background: transparent;
+    padding: 12px 0;
+    background: rgba(10, 25, 47, 0.9);
+    backdrop-filter: blur(6px);
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .dismiss-btn {
@@ -90,13 +98,18 @@
     background-size: cover;
     background-position: center;
     color: #ffffff;
-    padding: 30px 24px;
+    padding: 20px 24px 30px 24px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     overflow-y: auto;
     width: 100%;
     box-sizing: border-box;
+}
+
+.panel-scroll-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .panel-title {
@@ -108,7 +121,7 @@
     letter-spacing: 1px;
 }
 
-/* Trait jaune sous le titre, comme sur la page home */
+/* Trait jaune sous le titre */
 .panel-title::after {
     content: "";
     display: block;
@@ -119,15 +132,35 @@
 }
 
 /* --------------------------------------------------
+   GRID LAYOUT (MOBILE VS WIDE SCREEN)
+   -------------------------------------------------- */
+
+.panel-grid-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+}
+
+@media (min-width: 992px) {
+    .panel-grid-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 40px;
+        align-items: start;
+    }
+}
+
+/* --------------------------------------------------
    DÉTAILS
    -------------------------------------------------- */
 
 .panel-details-list {
-    margin-top: 20px;
+    margin-top: 10px;
 }
 
 .panel-details-list p {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     font-size: 1.1rem;
 }
 
@@ -148,7 +181,7 @@
 .panel-actions {
     margin-top: 30px;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 .btn {
@@ -161,7 +194,7 @@
     border: 1px solid transparent;
     border-radius: 0px;
     display: inline-block;
-    width: 60%;
+    width: 100%;
     max-width: 300px;
     box-sizing: border-box;
 }
@@ -180,7 +213,7 @@
 
 @media (max-width: 500px) {
     .panel-content-overlay {
-        padding: 20px 16px;
+        padding: 16px;
     }
 
     .panel-title {
@@ -192,7 +225,7 @@
     }
 
     .btn {
-        width: 100%;
+        max-width: 100%;
         padding: 12px 24px;
         font-size: 1.3rem;
     }
