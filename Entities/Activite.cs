@@ -14,7 +14,7 @@ public class Activite
     public DateTime DateHeure { get; set; } = DateTime.Now;
 
     [Required(ErrorMessage="Veuillez fournir le lieu")]
-    [StringLength(64, MinimumLength=5)]
+    [StringLength(255, MinimumLength=5)]
     public string Lieu { get; set; } = String.Empty;
 
     [Required(ErrorMessage="Veuillez fournir la capacité maximale")]

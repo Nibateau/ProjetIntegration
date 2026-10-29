@@ -62,6 +62,7 @@ builder.Services.AddScoped<InscriptionService>();
 builder.Services.AddScoped<UtilisateurService>();
 builder.Services.AddScoped<LogService>();
 builder.Services.AddHttpClient<GeocodingService>();
+builder.Services.AddHttpClient<AddressSuggestionService>();
 
 // Setup de la connexion à la BD
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
