@@ -7,11 +7,11 @@ public class Activite
 
     [Required(ErrorMessage="Veuillez fournir un titre")]
     [StringLength(32, MinimumLength=2, ErrorMessage = "Le maximum de caractères est de 32 et le minimum est de 2.")]
-    [RegularExpression(@"^[a-zA-Z ]+$", ErrorMessage = "Caractères invalides (spéciaux et chiffres) sur le titre.")]
+    [RegularExpression(@"^[a-zA-ZÀ-ÿ ,'\-\.]+$", ErrorMessage = "Caractères invalides (spéciaux et chiffres) sur le titre.")]
     public string Titre { get; set; } = String.Empty;
 
     [StringLength(200, MinimumLength = 4, ErrorMessage = "Le maximum de caractères est de 200 et le minimum est de 4.")]
-    [RegularExpression(@"^[a-zA-Z0-9 ]+$", ErrorMessage = "Caractères invalides (spéciaux) sur la description.")]
+    [RegularExpression(@"^[a-zA-ZÀ-ÿ0-9 ,'\-\.]+$", ErrorMessage = "Caractères invalides (spéciaux) sur la description.")]
     public string Description { get; set; } = String.Empty;
 
     [Required(ErrorMessage="Veuillez fournir une date")]
@@ -19,7 +19,7 @@ public class Activite
 
     [Required(ErrorMessage="Veuillez fournir le lieu")]
     [StringLength(64, MinimumLength=2, ErrorMessage = "Le maximum de caractères est de 64 et le minimum est de 2.")]
-    [RegularExpression(@"^[a-zA-Z0-9 ]+$", ErrorMessage = "Caractères invalides (spéciaux et chiffres) sur le lieu.")]
+    [RegularExpression(@"^[a-zA-ZÀ-ÿ0-9 ,'\-\.]+$", ErrorMessage = "Caractères invalides (spéciaux et chiffres) sur le lieu.")]
     public string Lieu { get; set; } = String.Empty;
 
     [Required(ErrorMessage="Veuillez fournir la capacité maximale")]
