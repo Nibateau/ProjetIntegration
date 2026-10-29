@@ -60,6 +60,7 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<CitoyenService>();
 builder.Services.AddScoped<InscriptionService>();
 builder.Services.AddScoped<UtilisateurService>();
+builder.Services.AddScoped<LogService>();
 builder.Services.AddHttpClient<GeocodingService>();
 
 // Setup de la connexion à la BD

@@ -17,5 +17,16 @@ public class UtilisateurService
         );
     
         return utiliateur;
-    } 
+    }
+
+    public async Task<Utilisateur?> GetUtilisateurByIdentifiantAsync(string identifiant)
+    {
+        return await _dbcontext.Utilisateurs
+            .FirstOrDefaultAsync(u => u.Identifiant == identifiant);
+    }
+
+    public async Task<Utilisateur?> GetUtilisateurById (int id)
+    {
+        return await _dbcontext.Utilisateurs.FirstOrDefaultAsync(u => u.Id == id);
+    }
 }

@@ -1,10 +1,19 @@
 @page "/activites/edit/{Id:int}"
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using MySqlConnector.Logging
+@using ProjetIntegration.Services
+@inject AuthenticationStateProvider AuthProvider
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Gestionnaire")]
+@layout DashboardLayout
 @using System.Threading.Tasks
 @using ProjetIntegration.Enums
 @inject ActiviteService ActiviteService
+@inject UtilisateurService UtilisateurService
+
+@inject LogService LogService
 @inject NavigationManager Navigation
 
 <div class="container">
@@ -92,6 +101,7 @@
     private Activite? activite;
     private string? errorMessage = string.Empty;
 
+    private Utilisateur? utilisateur;
     protected override async Task OnInitializedAsync()
     {
         try
@@ -113,6 +123,7 @@
         if (activite != null)
         {
             await ActiviteService.Update(activite);
+            await LoggerAudit(TypeLog.Modification);
             Navigation.NavigateTo("/Dashboard");
         }
     }
@@ -122,8 +133,22 @@
         if (activite != null)
         {
             await ActiviteService.Delete(activite.Id);
+            await LoggerAudit(TypeLog.Suppression);
             Console.WriteLine("Activité supprimée avec succès");
             Navigation.NavigateTo("/Dashboard");
+        }
+    }
+
+    private async Task LoggerAudit(TypeLog typeLog) 
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        string userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (int.TryParse(userId, out int userId_int))
+        {
+            utilisateur = await UtilisateurService.GetUtilisateurById(userId_int);
+            Log log = new Log(utilisateur, typeLog, DateTime.Now, $"");
+            //Console.WriteLine("TEST");
+            await LogService.Add(log);
         }
     }
 }
