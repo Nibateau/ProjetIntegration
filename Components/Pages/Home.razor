@@ -49,7 +49,7 @@
 <Details SelectedActivite="selectedActivite" IsVisible="showDetail" OnClose="CloseDetail" />
 
 @code {
-    private List<Activite> activites = new();
+    private List<Activite> activites = new List<Activite>();
     private Activite? selectedActivite;
     private bool isLoad = true;
     private bool showDetail = false;
@@ -60,7 +60,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await activiteService.GetAll();
+        activites = await activiteService.GetAllPublic();
         isLoad = false;
 
         foreach (Activite a in activites)
