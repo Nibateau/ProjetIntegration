@@ -126,6 +126,7 @@
         try
         {
             await ActiviteService.Add(activite);
+            LoggerAudit(TypeLog.Création);
             activiteCreee = true;
         }
         catch (Exception ex)
