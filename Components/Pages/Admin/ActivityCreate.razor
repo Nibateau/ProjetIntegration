@@ -6,6 +6,7 @@
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
+@inject AddressSuggestionService AddressSuggestionService
 @inject AuthenticationStateProvider AuthProvider
 @attribute [Authorize(Roles = "Gestionnaire")]
 @inject ActiviteService ActiviteService
@@ -13,6 +14,7 @@
 @inject LogService LogService
 @inject NavigationManager Navigation
 @inject ILogger<ActivityCreate> Logger
+@inject GeocodingService GeocodingService
 
 <div class="container">
     <div class="page-header">
@@ -70,9 +72,39 @@
                         <InputDate id="dateHeure" @bind-Value="activite.DateHeure" Type="InputDateType.DateTimeLocal" />
                         <ValidationMessage For="@(() => activite.DateHeure)" />
 
+                        
+                        
                         <label for="lieu">Lieu :</label>
-                        <InputText id="lieu" @bind-Value="activite.Lieu" />
+
+                        <input id="lieu"
+                            class="form-control"
+                            value="@activite.Lieu"
+                            @oninput="LorsSaisieLieu"
+                            autocomplete="off" />
+                        @if (rechercheEnCours)
+                        {
+                            <small class="text-muted">Recherche d'adresses...</small>
+                        }
+
                         <ValidationMessage For="@(() => activite.Lieu)" />
+
+                        @if (suggestions.Count > 0)
+                        {
+                            <ul class="list-group">
+                                @foreach (var suggestion in suggestions)
+                                {
+                                    <li class="list-group-item" @key="suggestion">
+                                        <button type="button"
+                                                class="btn btn-link text-start w-100"
+                                                @onclick="() => SelectionnerLieu(suggestion)">
+                                            @suggestion.Label
+                                        </button>
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+
 
                         <label for="capacite">Capacité maximale :</label>
                         <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" />
@@ -114,8 +146,82 @@
     private bool activiteCreee;
     private bool enCours;
     private string? errorMessage;
+    private bool rechercheEnCours;
 
     private Utilisateur utilisateur;
+
+    
+private List<AddressSuggestionService.AddressSuggestion> suggestions = new();
+private CancellationTokenSource? rechercheCts;
+
+
+private async Task LorsSaisieLieu(ChangeEventArgs e)
+{
+    activite.Lieu = e.Value?.ToString() ?? string.Empty;
+    await RechercherLieux();
+}
+
+
+
+private async Task RechercherLieux()
+{
+    rechercheCts?.Cancel();
+    rechercheCts?.Dispose();
+
+    rechercheCts = new CancellationTokenSource();
+    var cts = rechercheCts;
+    var token = cts.Token;
+
+    suggestions.Clear();
+
+    if (activite.Lieu.Trim().Length < 3)
+    {
+        rechercheEnCours = false;
+        return;
+    }
+
+    rechercheEnCours = true;
+
+    try
+    {
+        await Task.Delay(500, token);
+
+        var resultats = await AddressSuggestionService.SearchAddressesAsync(
+            activite.Lieu, token);
+
+        if (!token.IsCancellationRequested)
+        {
+            suggestions = resultats;
+        }
+    }
+    catch (OperationCanceledException)
+    {
+        // Une recherche plus récente a remplacé celle-ci.
+    }
+    catch (Exception ex)
+    {
+        Logger.LogWarning(ex, "Erreur lors de la recherche d'adresses.");
+
+        if (!token.IsCancellationRequested)
+        {
+            suggestions.Clear();
+        }
+    }
+    finally
+    {
+        if (ReferenceEquals(rechercheCts, cts))
+        {
+            rechercheEnCours = false;
+        }
+    }
+}
+
+private void SelectionnerLieu(AddressSuggestionService.AddressSuggestion suggestion)
+{
+    activite.Lieu = suggestion.Label;
+    suggestions.Clear();
+}
+
     private async Task CreateActivity()
     {
         if (enCours) return;
@@ -147,7 +253,7 @@
         if (int.TryParse(userId, out int userId_int))
         {
             utilisateur = await UtilisateurService.GetUtilisateurById(userId_int);
-            Log log = new Log(utilisateur, typeLog, DateTime.Now, $"");
+            Log log = new Log(utilisateur, typeLog, $"");
             //Console.WriteLine("TEST");
             await LogService.Add(log);
         }
