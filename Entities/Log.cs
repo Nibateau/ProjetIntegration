@@ -18,12 +18,13 @@ public class Log : Entity
     {
     }
 
-    public Log (Utilisateur utilisateur, TypeLog typeLog, String commentaire)
+    public Log (Utilisateur utilisateur, TypeLog typeLog, string commentaire)
     {
         Id_Utilisateur = utilisateur.Id;
         NomUtilisateur = utilisateur.Identifiant;
         TypeLog = typeLog;
-        Commentaire = utilisateur.Identifiant + " a effectué une action de type " + typeLog.ToString() + " de l'activité. ";
+
+        Commentaire = commentaire is null ? utilisateur.Identifiant + " a effectué une action de type " + typeLog.ToString() + " de l'activité. " : commentaire;
     }
 }
 

@@ -42,6 +42,13 @@
                 OnDetailsClick="ShowDetail"
                 IsVisible="true"
             />
+
+
+
+            @foreach (ActiviteCategorie ac in a.ActiviteCategories)
+            {
+                <div color="crimson">@ac.Categorie.Nom</div>
+            }
         }
     }
 </div>

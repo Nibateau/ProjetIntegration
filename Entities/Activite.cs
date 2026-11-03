@@ -32,5 +32,6 @@ public class Activite : Entity
     public string ImageRef {get; set;} = String.Empty;
 
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
+    public ICollection<ActiviteCategorie> ActiviteCategories { get; set; } = new List<ActiviteCategorie>();
 
 }
