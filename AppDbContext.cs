@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ProjetIntegration.Data;
+using ProjetIntegration.Entities;
 
 public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
@@ -14,6 +15,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
 
     public DbSet<Log> Logs => Set<Log>();
+
+    public DbSet<Organisation> Organisations => Set<Organisation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,5 +62,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany()
                 .HasForeignKey(l => l.Id_Utilisateur);
         });
+
+        modelBuilder.Entity<Utilisateur>()
+            .HasOne(u => u.Organisation)
+            .WithMany(o => o.utilisateurs)
+            .HasForeignKey(u => u.ID_Organisation);
     }
 }

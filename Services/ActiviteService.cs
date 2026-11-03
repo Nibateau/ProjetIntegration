@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Hosting;
 using System.IO;
 using ProjetIntegration.Enums;
 using Org.BouncyCastle.Crypto.Engines;
+using Microsoft.AspNetCore.Components.Authorization;
+using System.Security.Claims;
 
 public class ActiviteService
 {
@@ -11,20 +13,44 @@ public class ActiviteService
     private readonly EventNotifierService _notifierService;
     private readonly IWebHostEnvironment _environment;
 
-    public ActiviteService(AppDbContext dbContext, EventNotifierService notifierService, IWebHostEnvironment environment)
+    private readonly AuthenticationStateProvider _authProvider;
+
+    public ActiviteService(AppDbContext dbContext, EventNotifierService notifierService, IWebHostEnvironment environment, AuthenticationStateProvider authProvider)
     {
         _dbContext = dbContext;
         _notifierService = notifierService;
         _environment = environment;
+        _authProvider = authProvider;
     }
-
 
     // Read all
     public async Task<List<Activite>> GetAll()
     {
-        List<Activite>? activiteList = await _dbContext.Activites.ToListAsync();
-        if (activiteList is null) throw new InvalidOperationException("ACTIVITY NOT FOUND");
+        var state = await _authProvider.GetAuthenticationStateAsync();
+        string? userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+        if (!int.TryParse(userId, out int userId_int))
+            return new List<Activite>();
+
+        Utilisateur? utilisateur = await _dbContext.Utilisateurs
+            .FirstOrDefaultAsync(u => u.Id == userId_int);
+
+        if (utilisateur is null)
+            return new List<Activite>();
+
+        bool isGodMode = utilisateur.Role == "AdminGodMode";
+        int organisationId = utilisateur.ID_Organisation ?? 0;
+        List<Activite>? activiteList;
+        if (isGodMode)
+        {
+            activiteList = await _dbContext.Activites.ToListAsync();
+        } else
+        {
+            activiteList = await _dbContext.Activites
+                .Where(a => a.ID_Organisation == organisationId)
+                .ToListAsync();
+        }
+        if (activiteList is null) throw new InvalidOperationException("ACTIVITY NOT FOUND");
         foreach (Activite a in activiteList)
         {
             a.Inscriptions = await _dbContext.Inscriptions.AsNoTracking().Where(i => i.ID_Activite == a.Id).ToListAsync();

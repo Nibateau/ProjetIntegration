@@ -4,11 +4,10 @@
 @using ProjetIntegration.Enums
 @using ProjetIntegration.Services
 @using System.Security.Claims
-@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @inject AddressSuggestionService AddressSuggestionService
 @inject AuthenticationStateProvider AuthProvider
-@attribute [Authorize(Roles = "AdminGodMode")]
+@attribute [Authorize(Roles = "AdminGodMode,Organisation")]
 @inject ActiviteService ActiviteService
 @inject UtilisateurService UtilisateurService
 @inject LogService LogService
@@ -148,7 +147,7 @@
     private string? errorMessage;
     private bool rechercheEnCours;
 
-    private Utilisateur utilisateur;
+    private Utilisateur utilisateur = new Utilisateur();
 
     
 private List<AddressSuggestionService.AddressSuggestion> suggestions = new();
@@ -232,7 +231,7 @@ private void SelectionnerLieu(AddressSuggestionService.AddressSuggestion suggest
         try
         {
             await ActiviteService.Add(activite);
-            LoggerAudit(TypeLog.Création);
+            await LoggerAudit(TypeLog.Création);
             activiteCreee = true;
         }
         catch (Exception ex)

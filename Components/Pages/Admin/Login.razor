@@ -61,11 +61,11 @@
 </script>
 @code{
     [CascadingParameter]
-    public HttpContext HttpContext {get; set;}
+    public HttpContext? HttpContext {get; set;}
     public string? errorMessage;
     public string? successMessage;
     [SupplyParameterFromForm]
-    public Utilisateur user { get; set; } = new Utilisateur();
+    public Utilisateur user { get; set; } = new();
 
     public EditContext? editContext {get; set;}
 
@@ -76,7 +76,7 @@
 
     protected async Task SignIn()
     {
-        Utilisateur userAuth = await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
+        Utilisateur? userAuth = await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
 
         if (userAuth == null)
         {
@@ -89,7 +89,8 @@
         {
             new Claim(ClaimTypes.NameIdentifier, userAuth.Id.ToString()),
             new Claim (ClaimTypes.Name, userAuth.Identifiant),
-            new Claim(ClaimTypes.Role, userAuth.Role)
+            new Claim(ClaimTypes.Role, userAuth.Role),
+            new Claim("ID_Organisation", userAuth.ID_Organisation.ToString() ?? "")
         };
         var identity = new ClaimsIdentity(claims, AuthConstant.Scheme);
         var principal = new ClaimsPrincipal(identity);

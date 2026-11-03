@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using ProjetIntegration.Entities;
 public class Utilisateur
 {
     public int Id { get; set; }
@@ -14,5 +15,6 @@ public class Utilisateur
     [NotMapped]
     public bool RememberMe {get; set;} = true;
 
-    public int? ID_Organisation { get; set; }
+    public int? ID_Organisation { get; set; } // null est le godMode
+    public Organisation? Organisation {get; set;}
 }
