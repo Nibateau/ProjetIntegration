@@ -2,16 +2,14 @@
    EN-TÊTE DE PAGE (titre + recherche)
    -------------------------------------------------- */
 
-/* 3 colonnes : le titre reste vraiment centré, la recherche va à droite */
 .page-header {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     margin-bottom: 24px;
 }
 
 h1 {
-    grid-column: 2;
     margin: 0;
     padding: 20px 20px 0;
     font-size: 2.4rem;
@@ -19,7 +17,6 @@ h1 {
     letter-spacing: 0.5px;
 }
 
-/* Trait jaune sous le titre, comme l'accent des autres pages */
 h1::after {
     content: "";
     display: block;
@@ -34,11 +31,9 @@ h1::after {
    -------------------------------------------------- */
 
 .search-bar {
-    grid-column: 3;
-    justify-self: end;
     width: 100%;
-    max-width: 300px;
-    padding: 20px 20px 0 0;
+    max-width: 500px;
+    padding: 20px 20px 0;
     box-sizing: border-box;
 }
 
@@ -83,7 +78,6 @@ h1::after {
     box-sizing: border-box;
 }
 
-/* Message de chargement : occupe toute la largeur de la grille */
 .card-grid > p {
     grid-column: 1 / -1;
     margin: 0;
@@ -98,25 +92,15 @@ h1::after {
    RESPONSIVE
    -------------------------------------------------- */
 
-/* Sous 800px : le titre prend toute la largeur, la recherche passe dessous */
+/* Sous 800px : la barre prend toute la largeur disponible */
 @media (max-width: 800px) {
-    .page-header {
-        grid-template-columns: 1fr;
-    }
-
-    h1,
     .search-bar {
-        grid-column: 1;
-    }
-
-    .search-bar {
-        justify-self: center;
-        max-width: 450px;
-        padding: 0 20px;
-        margin-top: 8px;
+        max-width: 100%;
+        padding: 16px 20px 0;
     }
 }
 
+/* Sous 500px : espacements réduits */
 @media (max-width: 500px) {
     h1 {
         font-size: 2rem;
@@ -124,7 +108,7 @@ h1::after {
     }
 
     .search-bar {
-        padding: 0 16px;
+        padding: 16px 16px 0;
     }
 
     .card-grid {

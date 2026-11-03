@@ -3,51 +3,63 @@
 <div class="slide-up-panel @(IsVisible ? "open" : "")">
     @if (currentActivite != null)
     {
+        <!-- Sticky Dismiss Arrow right below the top border -->
+        <div class="panel-dismiss-wrapper">
+            <button class="dismiss-btn" @onclick="OnClose" aria-label="Fermer">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 8 L12 15 L19 8" stroke="white" stroke-width="3"/>
+                </svg>
+            </button>
+        </div>
+
         <div class="panel-content-overlay" style="background-image: linear-gradient(rgba(10, 25, 47, 0.75), rgba(10, 25, 47, 0.85)), url('@currentActivite.ImageRef');">
             
-            <!-- Dismiss Arrow Atop Title -->
-            <div class="panel-dismiss-wrapper">
-                <button class="dismiss-btn" @onclick="OnClose" aria-label="Fermer">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5 8 L12 15 L19 8" stroke="white" stroke-width="3"/>
-                    </svg>
-                </button>
-            </div>
-            <!-- Main Title -->
-            <h2 class="panel-title alumni-sans-extra-bold">@currentActivite.Titre</h2>
-        
-            <div class="mt-4">
-                <LeafletMap 
-                    @key="currentActivite.Id"
-                    Address="@currentActivite.Lieu" 
-                    Zoom="17"
-                    MinZoom="14"
-                    SouthLat="46.2600"
-                    WestLng="-72.7365"
-                    NorthLat="46.4308" 
-                    EastLng="-72.3872"
-                    PopupText="@currentActivite.Titre"
-                />
-            </div>
+            <!-- Scrollable Content Container -->
+            <div class="panel-scroll-container">
+                <!-- Main Title -->
+                <h2 class="panel-title alumni-sans-extra-bold">@currentActivite.Titre</h2>
 
-            <!-- Details List -->
-            <div class="panel-details-list tt-hoves-medium">
-                <p><strong>Lieu :</strong> <span class="text-underline">@currentActivite.Lieu</span></p>
-                <p><strong>Date :</strong> @currentActivite.DateHeure.ToString("d MMMM yyyy")</p>
-                <p>@currentActivite.CapaciteMax places disponibles</p>
+                <!-- Desktop Grid Wrapper (Side-by-Side for Map & Details) -->
+                <div class="panel-grid-layout">
+                    
+                    <!-- Left Column: Details & Actions -->
+                    <div class="panel-info-column">
+                        <div class="panel-details-list tt-hoves-medium">
+                            <p><strong>Lieu :</strong> <span class="text-underline">@currentActivite.Lieu</span></p>
+                            <p><strong>Date :</strong> @currentActivite.DateHeure.ToString("d MMMM yyyy")</p>
+                            <p>@currentActivite.CapaciteMax Capacité maximum</p>
 
-                @if (!string.IsNullOrWhiteSpace(currentActivite.Description))
-                {
-                    <div class="description-block mt-3">
-                        <p><strong>Description:</strong></p>
-                        <p>@currentActivite.Description</p>
+                            @if (!string.IsNullOrWhiteSpace(currentActivite.Description))
+                            {
+                                <div class="description-block mt-3">
+                                    <p><strong>Description:</strong></p>
+                                    <p>@currentActivite.Description</p>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Action Button -->
+                        <div class="panel-actions">
+                            <a href="/inscription/@currentActivite.Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
+                        </div>
                     </div>
-                }
-            </div>
 
-            <!-- Action Button -->
-            <div class="panel-actions">
-                <a href="/inscription/@currentActivite.Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
+                    <!-- Right Column: Map -->
+                    <div class="panel-map-column mt-4 mt-lg-0">
+                        <LeafletMap 
+                            @key="currentActivite.Id"
+                            Address="@currentActivite.Lieu" 
+                            Zoom="17"
+                            MinZoom="14"
+                            SouthLat="46.2600"
+                            WestLng="-72.7365"
+                            NorthLat="46.4308" 
+                            EastLng="-72.3872"
+                            PopupText="@currentActivite.Titre"
+                        />
+                    </div>
+
+                </div>
             </div>
         </div>
     }
@@ -67,7 +79,6 @@
 
     protected override void OnParametersSet()
     {
-        // Keep the content mounted during the slide-down transition
         if (SelectedActivite != null)
         {
             currentActivite = SelectedActivite;

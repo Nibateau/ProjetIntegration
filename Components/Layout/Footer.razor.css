@@ -58,7 +58,7 @@ footer {
 
 .footer-text {
     font-family: 'tt_hoverRegular', sans-serif;
-    color: #0b2341;
+    color: #ffffff;
     font-size: 18px;
     margin-bottom: 6px;
     text-decoration: none;
@@ -66,14 +66,14 @@ footer {
 
 .footer-text-special {
     font-family: 'tt_hoverRegular', sans-serif;
-    color: #0b2341;
+    color: #ffffff;
     font-size: 18px;
     margin-bottom: 6px;
     text-decoration: none;
 }
 
 .footer-text-special a {
-    color: #0b2341;
+    color: #ffffff;
     text-decoration: none;
     font-size: 18px;
 }
