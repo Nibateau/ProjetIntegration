@@ -1,22 +1,74 @@
+
 @page "/home"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.SignalR.Client
 @using ProjetIntegration.Enums
 @inject ActiviteService activiteService
 @inject NavigationManager Navigation
+
 <CitizenOnly/>
 
 <div class="page-header">
-    <h1 class="alumni-sans-extra-bold text-white text-center">Activités à venir</h1>
+    <h1 class="alumni-sans-extra-bold text-white text-center">
+        Activités à venir
+    </h1>
+
+    <div class="search-container">
 
     <div class="search-bar">
-        <label for="recherche" class="visually-hidden">Rechercher une activité</label>
+
+        <i class="bi bi-search search-icon"></i>
+
         <input id="recherche"
                type="search"
                placeholder="Rechercher une activité"
                @bind="searchText"
                @bind:event="oninput" />
+
+        <div class="search-divider"></div>
+
+        <button type="button"
+                class="filter-button"
+                @onclick="ToggleFilters">
+
+            <i class="bi bi-sliders"></i>
+            <span>Filtres</span>
+            <i class="bi bi-chevron-down"></i>
+
+        </button>
+
     </div>
+
+    @if (showFilters)
+    {
+        <div class="filter-panel">
+
+            <div class="filter-group">
+                <label>Catégorie</label>
+                <select class="form-select">
+                    <option value="">Toutes les catégories</option>
+                    <option>Bénévolat</option>
+                    <option>Loisir</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="button"
+                        class="btn btn-outline-secondary">
+                    Rechercher
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        @onclick="ToggleFilters">
+                    Fermer
+                </button>
+            </div>
+
+        </div>
+    }
+
+</div>
 </div>
 
 <div class="card-grid">
@@ -46,17 +98,26 @@
     }
 </div>
 
-<Details SelectedActivite="selectedActivite" IsVisible="showDetail" OnClose="CloseDetail" />
+<Details SelectedActivite="selectedActivite"
+         IsVisible="showDetail"
+         OnClose="CloseDetail" />
 
 @code {
     private List<Activite> activites = new List<Activite>();
     private Activite? selectedActivite;
     private bool isLoad = true;
     private bool showDetail = false;
+    private bool showFilters = false;
     private HubConnection? _hubConnection;
     private Dictionary<int, int> inscCount = new();
-    
+
     private string searchText = string.Empty;
+
+    // Ouvrir / fermer le panneau de filtres
+    private void ToggleFilters()
+    {
+        showFilters = !showFilters;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -65,10 +126,11 @@
 
         foreach (Activite a in activites)
         {
-            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions.Where(i => i.Statut != StatutInscription.Annulée).Count();
+            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions
+                .Where(i => i.Statut != StatutInscription.Annulée)
+                .Count();
         }
     }
-
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -103,14 +165,9 @@
         }
         /// ### ///
     }
-    
-
-
 
     private void ShowDetail(int id)
     {
-        
-        // Check if FirstOrDefault actually finds the item
         selectedActivite = activites.FirstOrDefault(a => a.Id == id);
 
         if (selectedActivite != null)
@@ -118,22 +175,21 @@
             showDetail = true;
         }
     }
+
     private void CloseDetail()
     {
         showDetail = false;
     }
 
     private IEnumerable<Activite> filteredActivites =>
-    string.IsNullOrWhiteSpace(searchText)
-        ? activites
-        : activites.Where(a =>
-            a.Titre.Contains(searchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        string.IsNullOrWhiteSpace(searchText)
+            ? activites
+            : activites.Where(a =>
+                a.Titre.Contains(searchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
     public async ValueTask DisposeAsync()
     {
         if (_hubConnection is not null)
             await _hubConnection.DisposeAsync();
     }
-    
 }
-
