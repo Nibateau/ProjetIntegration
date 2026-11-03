@@ -6,7 +6,7 @@
 @using ProjetIntegration.Services
 @inject AuthenticationStateProvider AuthProvider
 @rendermode InteractiveServer
-@attribute [Authorize(Roles = "Gestionnaire")]
+@attribute [Authorize(Roles = "GodeMode,Gestionnaire")]
 @layout DashboardLayout
 @using System.Threading.Tasks
 @using ProjetIntegration.Enums

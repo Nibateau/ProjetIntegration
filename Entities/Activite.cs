@@ -33,4 +33,6 @@ public class Activite
 
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 
+    public int? ID_Organisation { get; set; }
+
 }

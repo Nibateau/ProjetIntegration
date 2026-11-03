@@ -13,4 +13,6 @@ public class Utilisateur
 
     [NotMapped]
     public bool RememberMe {get; set;} = true;
+
+    public int? ID_Organisation { get; set; }
 }
