@@ -1,0 +1,374 @@
+/* =========================================================
+   OrganizationManagement.razor.css  (Blazor scoped CSS)
+   - File name must be exactly OrganizationManagement.razor.css
+   - Must sit next to OrganizationManagement.razor
+   - ::deep is used wherever the element is rendered by a child
+     Blazor component (InputText, ValidationSummary)
+   ========================================================= */
+
+.org-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    font-family: inherit;
+    color: inherit;
+}
+
+/* ---------- Feedback banner ---------- */
+.feedback {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    border-radius: 0px;
+}
+
+.feedback-success {
+    background-color: #d1e7dd;
+    border-color: #badbcc;
+    color: #0f5132;
+}
+
+.feedback-warning {
+    background-color: #fff3cd;
+    border-color: #ffecb5;
+    color: #664d03;
+}
+
+.feedback-danger {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+}
+
+.feedback-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.feedback-close:hover,
+.feedback-close:focus {
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+/* ---------- Grid & cards ---------- */
+.org-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.org-grid > div {
+    flex: 1 1 calc(50% - 10px);
+    box-sizing: border-box;
+}
+
+.create-card {
+    margin-bottom: 20px;
+}
+
+.card-section {
+    background: #ffffff;
+    color: #0B2341;
+    padding: 25px;
+    border: 1px solid #0B2341;
+    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.card-body-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.card-header-row h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0B2341;
+}
+
+.section-title {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0B2341;
+}
+
+.muted {
+    color: #6c757d;
+}
+
+.small-text {
+    font-size: 0.85em;
+}
+
+/* ---------- Member list ---------- */
+.member-list {
+    list-style: none;
+    margin: 0 0 15px;
+    padding: 0;
+    flex-grow: 1;
+}
+
+.member-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.member-item:last-child {
+    border-bottom: none;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    background-color: #6c757d;
+    color: #ffffff;
+    font-size: 0.75em;
+    font-weight: bold;
+}
+
+/* ---------- Forms ---------- */
+.form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form label {
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-weight: bold;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+/* ::deep is required here because InputText is a Blazor component */
+.form ::deep input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 0;
+    height: auto;
+    border-radius: 0px;
+    box-sizing: border-box;
+    border: 1px solid #0B2341;
+    outline: 1px solid transparent;
+    outline-offset: 2px;
+}
+
+.form ::deep input:not([type="checkbox"]):hover,
+.form ::deep input:not([type="checkbox"]):focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.form ::deep input.valid.modified {
+    border: 2px solid #28a745;
+}
+
+.form ::deep input.invalid {
+    border: 2px solid #dc3545;
+}
+
+.form ::deep .validation-message {
+    color: #dc3545;
+    font-size: 0.85em;
+    margin-top: 4px;
+    margin-bottom: 0;
+}
+
+.form ::deep .validation-errors {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    color: #dc3545;
+}
+
+/* ---------- Buttons ---------- */
+.buttons {
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.buttons.full > .confirm {
+    width: 100%;
+}
+
+.card-body-content > .buttons {
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.confirm {
+    padding: 10px 20px;
+    background-color: #0B2341;
+    color: white;
+    border: 1px solid transparent;
+    border-radius: 0px;
+    font-size: 15px;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.confirm:hover,
+.confirm:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.confirm.small-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.secondary-btn {
+    background-color: #6c757d;
+}
+
+.secondary-btn:hover,
+.secondary-btn:focus {
+    background-color: #5c636a;
+    border-color: #F3E700;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+}
+
+.delete-btn:hover,
+.delete-btn:focus {
+    background-color: #bb2d3b;
+    border-color: #F3E700;
+}
+
+/* ---------- Modal styling ---------- */
+.custom-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.custom-modal {
+    background: #ffffff;
+    color: #0B2341;
+    padding: 25px;
+    border-radius: 0px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.custom-modal.modal-lg {
+    max-width: 800px;
+}
+
+.custom-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+}
+
+.custom-modal-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.custom-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #dee2e6;
+    margin-top: 20px;
+    padding-top: 10px;
+}
+
+.modal-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.modal-columns > div {
+    flex: 1 1 calc(50% - 10px);
+    min-width: 240px;
+    box-sizing: border-box;
+}
+
+.modal-columns > div:first-child {
+    padding-right: 20px;
+    border-right: 1px solid #dee2e6;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 700px) {
+    .org-grid > div {
+        flex: 1 1 100%;
+    }
+
+    .modal-columns > div:first-child {
+        padding-right: 0;
+        border-right: none;
+    }
+}

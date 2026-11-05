@@ -53,6 +53,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddRazorPages();
 builder.Services.AddScoped<ActiviteService>();
 builder.Services.AddScoped<EventNotifierService>();
+builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddSignalR();
 
 

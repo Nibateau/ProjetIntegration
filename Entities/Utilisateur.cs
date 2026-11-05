@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+
 public class Utilisateur
 {
     public int Id { get; set; }
@@ -12,7 +13,10 @@ public class Utilisateur
     public string Role { get; set; } = string.Empty;
 
     [NotMapped]
-    public bool RememberMe {get; set;} = true;
+    public bool RememberMe { get; set; } = true;
 
     public int? ID_Organisation { get; set; }
+
+    [ForeignKey("ID_Organisation")]
+    public Organization? Organisation { get; set; }
 }
