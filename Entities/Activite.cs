@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using ProjetIntegration.Enums;
-using System.Text.RegularExpressions;
-public class Activite
+
+public class Activite : Entity
 {
     public int Id { get; set; }
 
@@ -32,6 +32,7 @@ public class Activite
     public string ImageRef {get; set;} = String.Empty;
 
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
+    public ICollection<ActiviteCategorie> ActiviteCategories { get; set; } = new List<ActiviteCategorie>();
 
     public int? ID_Organisation { get; set; }
 
