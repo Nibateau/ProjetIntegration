@@ -26,14 +26,7 @@ public class ActiviteService
     // Read all
     public async Task<List<Activite>> GetAll()
     {
-        var state = await _authProvider.GetAuthenticationStateAsync();
-        string? userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!int.TryParse(userId, out int userId_int))
-            return new List<Activite>();
-
-        Utilisateur? utilisateur = await _dbContext.Utilisateurs
-            .FirstOrDefaultAsync(u => u.Id == userId_int);
+        Utilisateur utilisateur = await GetUtilisateurConnecteAsync();
 
         if (utilisateur is null)
             return new List<Activite>();
@@ -98,6 +91,20 @@ public class ActiviteService
     // Create
     public async Task Add(Activite a)
     {
+        Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
+        if (utilisateur is null)
+            throw new UnauthorizedAccessException("UTILISATEUR NON CONNECTE");
+
+        bool isGodMode = utilisateur.Role == "GodMode";
+
+        if (!isGodMode)
+        {
+            if (utilisateur.ID_Organisation is null)
+                throw new UnauthorizedAccessException("COMPTE SANS ORGANISATION");
+
+            a.ID_Organisation = utilisateur.ID_Organisation;
+        }
+        
         _dbContext.Activites.Add(a);
         await _dbContext.SaveChangesAsync();
     }
@@ -105,6 +112,26 @@ public class ActiviteService
     // Update
     public async Task Update(Activite a)
     {
+        Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
+        if (utilisateur is null)
+            throw new UnauthorizedAccessException("UTILISATEUR NON CONNECTE");
+
+        bool isGodMode = utilisateur.Role == "GodMode";
+
+        if (!isGodMode)
+        {
+            int organisationId = utilisateur.ID_Organisation ?? 0;
+
+            // Vérifie dans la base que l'activité appartient bien à cette organisation
+            bool isHis = await _dbContext.Activites
+                .AnyAsync(x => x.Id == a.Id && x.ID_Organisation == organisationId);
+
+            if (!isHis)
+                throw new UnauthorizedAccessException("ACTIVITE NON AUTORISEE");
+
+            // Empêche de changer le propriétaire depuis le formulaire
+            a.ID_Organisation = organisationId;
+        }
         _dbContext.Activites.Update(a);
         await _dbContext.SaveChangesAsync();
     }
@@ -112,19 +139,31 @@ public class ActiviteService
     // Delete (Accepts ID and cleans up wwwroot image)
     public async Task Delete(int id)
     {
+        Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
+        if (utilisateur is null)
+            throw new UnauthorizedAccessException("UTILISATEUR NON CONNECTE");
+
+        bool isGodMode = utilisateur.Role == "GodMode";
+
         //var activite = await _dbContext.Activites.FindAsync(a.Id);
-
         var activite = await _dbContext.Activites.FindAsync(id);
-        if (activite != null)
+        if (activite is null)
+            return;
+
+        if (!isGodMode)
         {
-            // Remove image from wwwroot before removing entity
-            DeleteImageFile(activite.ImageRef);
+            int organisationId = utilisateur.ID_Organisation ?? 0;
 
-            _dbContext.Activites.Remove(activite);
-            await _dbContext.SaveChangesAsync();
+            if (activite.ID_Organisation != organisationId)
+                throw new UnauthorizedAccessException("ACTIVITE NON AUTORISEE");
         }
-    }
 
+        // Remove image from wwwroot before removing entity
+        DeleteImageFile(activite.ImageRef);
+
+        _dbContext.Activites.Remove(activite);
+        await _dbContext.SaveChangesAsync();
+    }
 
     public async Task SubscribeAsync(int ID_Activite, int ID_Citoyen, string token)
     {
@@ -201,5 +240,18 @@ public class ActiviteService
                 // Silently swallow or log if file is in use
             }
         }
+    }
+
+    private async Task<Utilisateur?> GetUtilisateurConnecteAsync()
+    {
+        var state = await _authProvider.GetAuthenticationStateAsync();
+        string? userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userId, out int id))
+            return null;
+
+        Utilisateur? utilisateur = await _dbContext.Utilisateurs
+            .FirstOrDefaultAsync(u => u.Id == id);
+        return utilisateur;
     }
 }
