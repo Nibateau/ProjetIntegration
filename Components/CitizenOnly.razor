@@ -11,7 +11,7 @@
         {
             var authState = await AuthenticationStateTask;
             
-            if (authState.User.IsInRole("Gestionnaire"))
+            if (authState.User.Identity?.IsAuthenticated == true)
             {
                 Navigation.NavigateTo("/dashboard", replace: true);
             }
