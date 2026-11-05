@@ -26,27 +26,30 @@ public class ActiviteService
     // Read all
     public async Task<List<Activite>> GetAll()
     {
-        Utilisateur utilisateur = await GetUtilisateurConnecteAsync();
+        Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
 
         if (utilisateur is null)
             return new List<Activite>();
 
-        bool isGodMode = utilisateur.Role == "AdminGodMode";
+        bool isGodMode = utilisateur.Role == "GodMode";
         int organisationId = utilisateur.ID_Organisation ?? 0;
-        List<Activite>? activiteList;
+
+        List<Activite> activiteList;
+
         if (isGodMode)
         {
-            activiteList = await _dbContext.Activites.ToListAsync();
-        } else
+            activiteList = await _dbContext.Activites.Include(a => a.Inscriptions).Include(a => a.ActiviteCategories).ThenInclude(ac => ac.Categorie)
+            .ToListAsync();
+        }
+        else
         {
-            activiteList = await _dbContext.Activites
-                .Where(a => a.ID_Organisation == organisationId)
+            activiteList = await _dbContext.Activites.Where(a => a.ID_Organisation == organisationId).Include(a => a.Inscriptions).Include(a => a.ActiviteCategories).ThenInclude(ac => ac.Categorie)
                 .ToListAsync();
         }
-        if (activiteList is null) throw new InvalidOperationException("ACTIVITY NOT FOUND");
+
         foreach (Activite a in activiteList)
         {
-            a.Inscriptions = await _dbContext.Inscriptions.AsNoTracking().Where(i => i.ID_Activite == a.Id).ToListAsync();
+            a.Categories = a.ActiviteCategories.Select(ac => ac.Categorie).ToList();
         }
         return activiteList;
     }
@@ -55,18 +58,22 @@ public class ActiviteService
     {
         List<Activite> activiteList = await _dbContext.Activites
             .Where(a => a.Statut == StatutActivité.Ouverte || a.Statut == StatutActivité.Pleine)
+            .Include(a => a.Inscriptions)
+            .Include(a => a.ActiviteCategories)
+            .ThenInclude(ac => ac.Categorie)
             .ToListAsync();
 
         if (activiteList is null || !activiteList.Any()) 
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
+        /*
         foreach (Activite a in activiteList)
         {
             a.Inscriptions = await _dbContext.Inscriptions
                 .AsNoTracking()
                 .Where(i => i.ID_Activite == a.Id)
                 .ToListAsync();
-        }
+        }*/
         
         return activiteList;
     }
