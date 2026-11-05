@@ -27,7 +27,7 @@
                         <div class="panel-details-list tt-hoves-medium">
                             <p><strong>Lieu :</strong> <span class="text-underline">@currentActivite.Lieu</span></p>
                             <p><strong>Date :</strong> @currentActivite.DateHeure.ToString("d MMMM yyyy")</p>
-                            <p>@currentActivite.CapaciteMax Capacité maximum</p>
+                            <p><strong>Capacité maximum :</strong> @currentActivite.CapaciteMax</p>
 
                             @if (!string.IsNullOrWhiteSpace(currentActivite.Description))
                             {

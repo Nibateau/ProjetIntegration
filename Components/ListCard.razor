@@ -77,6 +77,9 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    [Parameter]
+    public Activite? Activite { get; set; }
+
     private async Task HandleDetailClick()
     {
         await OnDetailsClick.InvokeAsync(Id);
