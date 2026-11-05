@@ -31,7 +31,7 @@ public class ActiviteService
         if (utilisateur is null)
             return new List<Activite>();
 
-        bool isGodMode = utilisateur.Role == "GodMode";
+        bool isGodMode = utilisateur.Role == "AdminGodMode";
         int organisationId = utilisateur.ID_Organisation ?? 0;
 
         List<Activite> activiteList;
@@ -39,17 +39,12 @@ public class ActiviteService
         if (isGodMode)
         {
             activiteList = await _dbContext.Activites.Include(a => a.Inscriptions).Include(a => a.ActiviteCategories).ThenInclude(ac => ac.Categorie)
-            .ToListAsync();
+                .ToListAsync();
         }
         else
         {
             activiteList = await _dbContext.Activites.Where(a => a.ID_Organisation == organisationId).Include(a => a.Inscriptions).Include(a => a.ActiviteCategories).ThenInclude(ac => ac.Categorie)
                 .ToListAsync();
-        }
-
-        foreach (Activite a in activiteList)
-        {
-            a.Categories = a.ActiviteCategories.Select(ac => ac.Categorie).ToList();
         }
         return activiteList;
     }
