@@ -1,4 +1,4 @@
-public class Log : Entity
+public class Log
 {
     public int Id { get; set; }
 
@@ -18,13 +18,12 @@ public class Log : Entity
     {
     }
 
-    public Log (Utilisateur utilisateur, TypeLog typeLog, string commentaire)
+    public Log (Utilisateur utilisateur, TypeLog typeLog, String commentaire)
     {
         Id_Utilisateur = utilisateur.Id;
         NomUtilisateur = utilisateur.Identifiant;
         TypeLog = typeLog;
-
-        Commentaire = commentaire is null ? utilisateur.Identifiant + " a effectué une action de type " + typeLog.ToString() + " de l'activité. " : commentaire;
+        Commentaire = utilisateur.Identifiant + " a effectué une action de type " + typeLog.ToString() + " de l'activité. ";
     }
 }
 

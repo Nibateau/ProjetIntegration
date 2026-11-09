@@ -1,3 +1,5 @@
+@using System.Linq.Expressions
+
 @inject ActiviteService ActiviteService
 <div class="card-body">
     <div class="card-image-wrapper">
@@ -13,14 +15,6 @@
         </span>
     </div>
     <div class="card-content">
-
-            @if (ChildContent is not null)
-            {
-                <div class="categories">
-                    @ChildContent
-                </div>
-            }
-            
         <h4 class="tt-hoves-bold text-darkblue">@Title</h4>
         <div class="card-info tt-hoves-medium text-darkblue">
             <span>@Date</span>
@@ -66,14 +60,13 @@
     public int AvailableSpots { get; set; }
 
     [Parameter]
-    public bool IsVisible { get; set; }
+    public bool IsVisible {get; set;}
 
     [Parameter]
     public EventCallback<int> OnDetailsClick { get; set; }
 
     [Parameter]
     public StatutActivité Statut { get; set; }
-
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -91,7 +84,7 @@
         {
             case StatutActivité.Ouverte: return "Ouverte";
             case StatutActivité.Annulée: return "Annulée";
-            case StatutActivité.Pleine: return "Pleine";
+            case StatutActivité.Pleine : return "Pleine";
             case StatutActivité.Terminée: return "Terminée";
             default: return "";
         }
@@ -108,7 +101,4 @@
             default: return "";
         }
     }
-
-    [Parameter]
-    public Activite? Activite { get; set; }
 }

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-public class Document : Entity
+public class Document
 {
     public int Id { get; set; }
     public int ID_Activite { get; set; }

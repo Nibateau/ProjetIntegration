@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using ProjetIntegration.Entities;
-public class Utilisateur : Entity
+public class Utilisateur
 {
     public int Id { get; set; }
 

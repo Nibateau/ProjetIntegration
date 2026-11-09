@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using ProjetIntegration.Enums;
-public class Inscription : Entity
+public class Inscription
 {
     public int Id { get; set; }
 

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-public class Citoyen : Entity
+public class Citoyen
 {
     public int Id { get; set; }
 
