@@ -13,6 +13,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Activite> Activites => Set<Activite>();
     public DbSet<Inscription> Inscriptions => Set<Inscription>();
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
+    public DbSet<Organization> Organizations => Set<Organization>(); // Added this
     public DbSet<Categorie> Categories => Set<Categorie>();
     public DbSet<ActiviteCategorie> ActiviteCategories => Set<ActiviteCategorie>();
 
@@ -23,6 +24,15 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Organization>()
+            .ToTable("organisations");
+        
+        modelBuilder.Entity<Organization>()
+            .HasMany(o => o.Utilisateurs)
+            .WithOne(u => u.Organisation)
+            .HasForeignKey(u => u.ID_Organisation)
+            .OnDelete(DeleteBehavior.SetNull);
 
         // ACTIVITE
         modelBuilder.Entity<Activite>()

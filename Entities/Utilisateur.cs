@@ -13,8 +13,9 @@ public class Utilisateur : Entity
     public string Role { get; set; } = string.Empty;
 
     [NotMapped]
-    public bool RememberMe {get; set;} = true;
+    public bool RememberMe { get; set; } = true;
+    public int? ID_Organisation { get; set; }
 
-    public int? ID_Organisation { get; set; } // null est le godMode
-    public Organisation? Organisation {get; set;}
+    [ForeignKey("ID_Organisation")]
+    public Organization? Organisation { get; set; }
 }

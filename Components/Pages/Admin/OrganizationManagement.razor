@@ -1,0 +1,320 @@
+@page "/OrganizationManagement"
+@layout DashboardLayout
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject OrganizationService OrganizationService
+@inject UtilisateurService UtilisateurService
+@using Microsoft.AspNetCore.Authorization
+@using ProjetIntegration.Services
+@attribute [Authorize]
+
+<div class="org-container">
+    <header>
+        <h1>Organization Management</h1>
+        <button class="confirm" @onclick="ToggleCreateForm">
+            @(showCreateForm ? "Cancel" : "+ New Organization")
+        </button>
+    </header>
+
+    <!-- Feedback Message -->
+    @if (!string.IsNullOrEmpty(feedbackMessage))
+    {
+        <div class="feedback @feedbackAlertClass" role="alert">
+            <span>@feedbackMessage</span>
+            <button type="button" class="feedback-close" aria-label="Close" @onclick="() => feedbackMessage = null">&times;</button>
+        </div>
+    }
+
+    <!-- Create Organization Form Section -->
+    @if (showCreateForm)
+    {
+        <div class="card-section create-card">
+            <div class="card-header-row">
+                <h3>Create New Organization</h3>
+            </div>
+            <EditForm Model="@newOrganization" OnValidSubmit="HandleCreateOrganization" class="form">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <label for="orgName">Organization Name (Nom)</label>
+                <InputText id="orgName" @bind-Value="newOrganization.Nom" placeholder="Enter organization name..." />
+
+                <div class="buttons">
+                    <button type="submit" class="confirm">Save Organization</button>
+                </div>
+            </EditForm>
+        </div>
+    }
+
+    <!-- Organizations List Grid -->
+    <div class="org-grid">
+        @if (organizations is null)
+        {
+            <p><em>Loading organizations...</em></p>
+        }
+        else if (!organizations.Any())
+        {
+            <p>No organizations found.</p>
+        }
+        else
+        {
+            @foreach (var org in organizations)
+            {
+                <div>
+                    <div class="card-section">
+                        <div class="card-body-content">
+                            <div class="card-header-row">
+                                <h3>@org.Nom</h3>
+                                <button class="confirm delete-btn small-btn" @onclick="() => PromptDelete(org)">Delete</button>
+                            </div>
+
+                            <h4 class="section-title muted">Members (@(org.Utilisateurs?.Count ?? 0)):</h4>
+
+                            @if (org.Utilisateurs != null && org.Utilisateurs.Any())
+                            {
+                                <ul class="member-list">
+                                    @foreach (var user in org.Utilisateurs)
+                                    {
+                                        <li class="member-item">
+                                            <span>@user.Identifiant</span>
+                                            <span class="role-badge">@user.Role</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="muted small-text" style="flex-grow:1">No members linked to this organization yet.</p>
+                            }
+
+                            <!-- Action to manage members -->
+                            <div class="buttons full">
+                                <button class="confirm" @onclick="() => SelectOrganization(org)">
+                                    Manage Members
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    @if (orgToDelete != null)
+    {
+        <div class="custom-modal-backdrop">
+            <div class="custom-modal" role="dialog" aria-modal="true">
+                <div class="custom-modal-header">
+                    <h3>Confirm Delete</h3>
+                    <button type="button" class="feedback-close" aria-label="Close" @onclick="CancelDelete">&times;</button>
+                </div>
+                <p>Are you sure you want to delete the organization <strong>@orgToDelete.Nom</strong>? This action cannot be undone.</p>
+                <div class="custom-modal-footer">
+                    <button type="button" class="confirm secondary-btn" @onclick="CancelDelete">Cancel</button>
+                    <button type="button" class="confirm delete-btn" @onclick="ConfirmDelete">Yes, Delete</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Active Member Management Modal (Creating New Members) -->
+    @if (selectedOrganization != null)
+    {
+        <div class="custom-modal-backdrop">
+            <div class="custom-modal modal-lg" role="dialog" aria-modal="true">
+                <div class="custom-modal-header">
+                    <h3>Manage Members: @selectedOrganization.Nom</h3>
+                    <button type="button" class="feedback-close" aria-label="Close" @onclick="CloseModal">&times;</button>
+                </div>
+
+                <div class="modal-columns">
+                    <!-- Current Members List Column -->
+                    <div>
+                        <h4 class="section-title">Current Members (@(selectedOrganization.Utilisateurs?.Count ?? 0))</h4>
+                        @if (selectedOrganization.Utilisateurs != null && selectedOrganization.Utilisateurs.Any())
+                        {
+                            <ul class="member-list">
+                                @foreach (var member in selectedOrganization.Utilisateurs)
+                                {
+                                    <li class="member-item">
+                                        <div>
+                                            <strong>@member.Identifiant</strong><br />
+                                            <small class="muted">Role: @member.Role</small>
+                                        </div>
+                                        <button class="confirm delete-btn small-btn" @onclick="() => RemoveMember(member.Id)">Remove</button>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="muted small-text">No members currently assigned.</p>
+                        }
+                    </div>
+
+                    <!-- Create & Add New Member Column -->
+                    <div>
+                        <h4 class="section-title">Create New Member</h4>
+                        <EditForm Model="@newMember" OnValidSubmit="HandleCreateNewMember" class="form">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+
+                            <label for="memberIdentifiant">Identifiant</label>
+                            <InputText id="memberIdentifiant" @bind-Value="newMember.Identifiant" placeholder="Username / Email..." />
+
+                            <label for="memberPassword">Mot de Passe Hash / Password</label>
+                            <InputText id="memberPassword" @bind-Value="newMember.MotDePasseHash" placeholder="Password..." />
+
+                            <label for="memberRole">Role</label>
+                            <InputText id="memberRole" @bind-Value="newMember.Role" placeholder="e.g. Admin, Member..." />
+
+                            <div class="buttons full">
+                                <button type="submit" class="confirm">Create &amp; Add Member</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+
+                <div class="custom-modal-footer">
+                    <button type="button" class="confirm secondary-btn" @onclick="CloseModal">Close</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Organization>? organizations;
+    private Organization newOrganization = new();
+    private Organization? selectedOrganization;
+    private Organization? orgToDelete;
+
+    private Utilisateur newMember = new();
+    private bool showCreateForm = false;
+
+    private string? feedbackMessage;
+    private string feedbackAlertClass = "feedback-success";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrganizations();
+    }
+
+    private async Task LoadOrganizations()
+    {
+        try
+        {
+            organizations = await OrganizationService.GetAllAsync();
+        }
+        catch
+        {
+            organizations = new List<Organization>();
+        }
+    }
+
+    private void ToggleCreateForm()
+    {
+        showCreateForm = !showCreateForm;
+        if (!showCreateForm)
+        {
+            newOrganization = new();
+        }
+    }
+
+    private async Task HandleCreateOrganization()
+    {
+        if (string.IsNullOrWhiteSpace(newOrganization.Nom)) return;
+
+        try
+        {
+            await OrganizationService.AddAsync(newOrganization);
+            feedbackMessage = $"Organization '{newOrganization.Nom}' created successfully!";
+            feedbackAlertClass = "feedback-success";
+            newOrganization = new();
+            showCreateForm = false;
+            await LoadOrganizations();
+        }
+        catch (Exception ex)
+        {
+            feedbackMessage = $"Error creating organization: {ex.Message}";
+            feedbackAlertClass = "feedback-danger";
+        }
+    }
+
+    private void PromptDelete(Organization org)
+    {
+        orgToDelete = org;
+    }
+
+    private void CancelDelete()
+    {
+        orgToDelete = null;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (orgToDelete == null) return;
+
+        try
+        {
+            await OrganizationService.DeleteAsync(orgToDelete.Id);
+            feedbackMessage = $"Organization '{orgToDelete.Nom}' deleted successfully.";
+            feedbackAlertClass = "feedback-warning";
+            orgToDelete = null;
+            await LoadOrganizations();
+        }
+        catch (Exception ex)
+        {
+            feedbackMessage = $"Error deleting organization: {ex.Message}";
+            feedbackAlertClass = "feedback-danger";
+            orgToDelete = null;
+        }
+    }
+
+    private void SelectOrganization(Organization org)
+    {
+        selectedOrganization = org;
+        newMember = new(); // Reset new member form
+    }
+
+    private async Task HandleCreateNewMember()
+    {
+        if (selectedOrganization == null || string.IsNullOrWhiteSpace(newMember.Identifiant)) return;
+
+        try
+        {
+            await UtilisateurService.CreateUserForOrganizationAsync(newMember, selectedOrganization.Id);
+
+            // Refresh selected organization and main list
+            selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
+            newMember = new(); // Reset form
+            await LoadOrganizations();
+
+            feedbackMessage = "New member created and assigned successfully!";
+            feedbackAlertClass = "feedback-success";
+        }
+        catch (Exception ex)
+        {
+            feedbackMessage = $"Error creating member: {ex.Message}";
+            feedbackAlertClass = "feedback-danger";
+        }
+    }
+
+    private async Task RemoveMember(int userId)
+    {
+        if (selectedOrganization == null) return;
+
+        // Unassign or delete member depending on your preference (here we unassign ID_Organisation)
+        await UtilisateurService.AssignUserToOrganizationAsync(userId, null);
+
+        selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
+        await LoadOrganizations();
+    }
+
+    private void CloseModal()
+    {
+        selectedOrganization = null;
+        newMember = new();
+    }
+}
