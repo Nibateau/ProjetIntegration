@@ -39,27 +39,19 @@ public class UtilisateurService
             .ToListAsync();
     }
 
-    public async Task AssignUserToOrganizationAsync(int userId, int? organizationId)
-    {
-        var utilisateur = await _dbcontext.Utilisateurs.FindAsync(userId);
-        if (utilisateur != null)
-        {
-            utilisateur.ID_Organisation = organizationId;
-            _dbcontext.Utilisateurs.Update(utilisateur);
-            await _dbcontext.SaveChangesAsync();
-        }
-    }
 
     public async Task CreateUserForOrganizationAsync(Utilisateur newUser, int organizationId)
     {
         newUser.ID_Organisation = organizationId;
+        newUser.Role = "Organisateur"; // Automatically set the role here
+        
         _dbcontext.Utilisateurs.Add(newUser);
         await _dbcontext.SaveChangesAsync();
     }
-
-    public async Task DeleteUserAsync(int userId)
+    
+    public async Task DeleteAsync(int id)
     {
-        var user = await _dbcontext.Utilisateurs.FindAsync(userId);
+        var user = await _dbcontext.Utilisateurs.FindAsync(id);
         if (user != null)
         {
             _dbcontext.Utilisateurs.Remove(user);
