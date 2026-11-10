@@ -47,51 +47,69 @@
     else
     {
         <section>
-    <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm" class="form">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+            <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm" class="form">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
 
-        <div class="form-grid">
-            <!-- Colonne gauche : champs -->
-            <div class="form-fields">
-                <label for="titre">Titre :</label>
-                <InputText id="titre" @bind-Value="activite.Titre" />
-                <ValidationMessage For="@(() => activite.Titre)" />
+                <div class="form-grid">
+                    <!-- Colonne gauche : champs -->
+                    <div class="form-fields">
+                        <label for="titre">Titre :</label>
+                        <InputText id="titre" @bind-Value="activite.Titre" />
+                        <ValidationMessage For="@(() => activite.Titre)" />
 
-                <label for="description">Description :</label>
-                <InputTextArea id="description" @bind-Value="activite.Description" rows="4" />
-                <ValidationMessage For="@(() => activite.Description)" />
+                        <label for="description">Description :</label>
+                        <InputTextArea id="description" @bind-Value="activite.Description" rows="4" />
+                        <ValidationMessage For="@(() => activite.Description)" />
 
-                <label for="dateHeure">Date et heure :</label>
-                <InputDate id="dateHeure" @bind-Value="activite.DateHeure" Type="InputDateType.DateTimeLocal" />
-                <ValidationMessage For="@(() => activite.DateHeure)" />
+                        <label for="dateHeure">Date et heure :</label>
+                        <InputDate id="dateHeure" @bind-Value="activite.DateHeure" Type="InputDateType.DateTimeLocal" />
+                        <ValidationMessage For="@(() => activite.DateHeure)" />
 
-                <label for="lieu">Lieu :</label>
-                <InputText id="lieu" @bind-Value="activite.Lieu" />
-                <ValidationMessage For="@(() => activite.Lieu)" />
+                        <label for="lieu">Lieu :</label>
+                        <InputText id="lieu" @bind-Value="activite.Lieu" />
+                        <ValidationMessage For="@(() => activite.Lieu)" />
 
-                <label for="statut">Statut :</label>
-                <InputSelect id="statut" @bind-Value="activite.Statut">
-                    @foreach (var statut in Enum.GetValues<StatutActivité>())
-                    {
-                        <option value="@statut">@statut</option>
-                    }
-                </InputSelect>
-                <ValidationMessage For="@(() => activite.Statut)" />
+                        <label for="statut">Statut :</label>
+                        <InputSelect id="statut" @bind-Value="activite.Statut">
+                            @foreach (var statut in Enum.GetValues<StatutActivité>())
+                            {
+                                <option value="@statut">@statut</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="@(() => activite.Statut)" />
 
-                <div class="buttons">
-                    <button type="submit" class="confirm">Enregistrer</button>
-                    <button type="button" class="btn-delete" @onclick="DeleteActivity">Supprimer</button>
+                        <div class="buttons">
+                            <button type="submit" class="confirm">Enregistrer</button>
+                            <button type="button" class="confirm delete-btn" @onclick="PromptDeleteActivity">Supprimer</button>
+                        </div>
+                    </div>
+
+                    <!-- Colonne droite : image -->
+                    <div class="form-image">
+                        <ImageUpload ActiviteModel="activite" />
+                    </div>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    <!-- Fenêtre modale de confirmation de suppression d'activité -->
+    @if (showDeleteModal)
+    {
+        <div class="custom-modal-backdrop">
+            <div class="custom-modal" role="dialog" aria-modal="true">
+                <div class="custom-modal-header">
+                    <h3>Confirmer la suppression</h3>
+                    <button type="button" class="feedback-close" aria-label="Fermer" @onclick="CancelDeleteActivity">&times;</button>
+                </div>
+                <p>Êtes-vous sûr de vouloir supprimer l'activité <strong>@(activite?.Titre ?? "cette activité")</strong> ? Cette action est irréversible.</p>
+                <div class="custom-modal-footer">
+                    <button type="button" class="confirm secondary-btn" @onclick="CancelDeleteActivity">Annuler</button>
+                    <button type="button" class="confirm delete-btn" @onclick="ConfirmDeleteActivity">Oui, supprimer</button>
                 </div>
             </div>
-
-            <!-- Colonne droite : image -->
-            <div class="form-image">
-                <ImageUpload ActiviteModel="activite" />
-            </div>
         </div>
-    </EditForm>
-</section>
     }
 </div>
 
@@ -99,6 +117,7 @@
     [Parameter] public int Id { get; set; }
     private Activite? activite;
     private string? errorMessage = string.Empty;
+    private bool showDeleteModal = false;
 
     private Utilisateur? utilisateur;
     protected override async Task OnInitializedAsync()
@@ -127,7 +146,17 @@
         }
     }
 
-    private async Task DeleteActivity()
+    private void PromptDeleteActivity()
+    {
+        showDeleteModal = true;
+    }
+
+    private void CancelDeleteActivity()
+    {
+        showDeleteModal = false;
+    }
+
+    private async Task ConfirmDeleteActivity()
     {
         if (activite != null)
         {
@@ -145,8 +174,7 @@
         if (int.TryParse(userId, out int userId_int))
         {
             utilisateur = await UtilisateurService.GetUtilisateurById(userId_int);
-            Log log = new Log(utilisateur, typeLog,  $"");
-            //Console.WriteLine("TEST");
+            Log log = new Log(utilisateur, typeLog, "");
             await LogService.Add(log);
         }
     }

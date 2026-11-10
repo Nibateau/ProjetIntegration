@@ -112,7 +112,9 @@ section {
    INPUTS
    -------------------------------------------------- */
 
-::deep .form-fields input {
+::deep .form-fields input,
+::deep .form-fields textarea,
+::deep .form-fields select {
     width: 100% !important;
     padding: 10px !important;
     margin-top: 6px !important;
@@ -124,10 +126,15 @@ section {
     outline: 1px solid transparent !important;
     outline-offset: 2px !important;
     background-color: #ffffff !important;
+    color: #0B2341;
 }
 
 ::deep .form-fields input:hover,
-::deep .form-fields input:focus {
+::deep .form-fields input:focus,
+::deep .form-fields textarea:hover,
+::deep .form-fields textarea:focus,
+::deep .form-fields select:hover,
+::deep .form-fields select:focus {
     border: 1px solid #F3E700 !important;
     outline: 1px solid #F3E700 !important;
     outline-offset: 2px !important;
@@ -138,11 +145,15 @@ section {
    VALIDATION
    -------------------------------------------------- */
 
-::deep input.valid.modified {
+::deep input.valid.modified,
+::deep textarea.valid.modified,
+::deep select.valid.modified {
     border: 2px solid #28a745 !important;
 }
 
-::deep input.invalid {
+::deep input.invalid,
+::deep textarea.invalid,
+::deep select.invalid {
     border: 2px solid #dc3545 !important;
 }
 
@@ -344,4 +355,120 @@ section {
         height: 40px;
         min-width: 40px;
     }
+}
+
+
+/* --------------------------------------------------
+   MODAL STYLING
+   -------------------------------------------------- */
+
+.custom-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.custom-modal {
+    background: #ffffff;
+    color: #0B2341;
+    padding: 25px;
+    border-radius: 0px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.custom-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+}
+
+.custom-modal-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0B2341;
+}
+
+.custom-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #dee2e6;
+    margin-top: 20px;
+    padding-top: 10px;
+}
+
+.feedback-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.feedback-close:hover,
+.feedback-close:focus {
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.custom-modal .confirm {
+    padding: 10px 20px;
+    background-color: #0B2341;
+    color: white;
+    border: 1px solid transparent;
+    border-radius: 0px;
+    font-size: 15px;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.custom-modal .confirm:hover, 
+.custom-modal .confirm:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.custom-modal .secondary-btn {
+    background-color: #6c757d !important;
+}
+
+.custom-modal .secondary-btn:hover,
+.custom-modal .secondary-btn:focus {
+    background-color: #5c636a !important;
+    border-color: #F3E700 !important;
+}
+
+.custom-modal .delete-btn {
+    background-color: #dc3545 !important;
+    color: white !important;
+}
+
+.custom-modal .delete-btn:hover,
+.custom-modal .delete-btn:focus {
+    background-color: #bb2d3b !important;
+    border-color: #F3E700 !important;
 }
