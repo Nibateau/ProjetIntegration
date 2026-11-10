@@ -1,4 +1,3 @@
-
 @page "/home"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.SignalR.Client
@@ -15,74 +14,87 @@
 
     <div class="search-container">
 
-    <div class="search-bar">
+        <div class="search-bar">
 
-        <i class="bi bi-search search-icon"></i>
+            <i class="bi bi-search search-icon"></i>
 
-        <input id="recherche"
-               type="search"
-               placeholder="Rechercher une activité"
-               @bind="searchText"
-               @bind:event="oninput" />
+            <input id="recherche"
+                   type="search"
+                   placeholder="Rechercher une activité"
+                   @bind="searchText"
+                   @bind:event="oninput" />
 
-        <div class="search-divider"></div>
+            <div class="search-divider"></div>
 
-        <button type="button"
-                class="filter-button"
-                @onclick="ToggleFilters">
+            <button type="button"
+                    class="filter-button"
+                    @onclick="ToggleFilters">
 
-            <i class="bi bi-sliders"></i>
-            <span>Filtres</span>
-            <i class="bi bi-chevron-down"></i>
+                <i class="bi bi-sliders"></i>
+                <span>Filtres</span>
+                <i class="bi bi-chevron-down"></i>
 
-        </button>
-
-    </div>
-
-    @if (showFilters)
-    {
-        <div class="filter-panel">
-
-            <div class="filter-group">
-                <label>Catégorie</label>
-                <select class="form-select">
-                    <option value="">Toutes les catégories</option>
-                    <option>Bénévolat</option>
-                    <option>Loisir</option>
-                </select>
-            </div>
-
-            <div class="filter-actions">
-                <button type="button"
-                        class="btn btn-outline-secondary">
-                    Rechercher
-                </button>
-
-                <button type="button"
-                        class="btn btn-primary"
-                        @onclick="ToggleFilters">
-                    Fermer
-                </button>
-            </div>
+            </button>
 
         </div>
-    }
 
-</div>
+        @if (showFilters)
+        {
+            <div class="filter-panel">
+
+                <div class="filter-group">
+                    <label>Catégorie</label>
+
+                    <select class="form-select" @bind="selectedCategory">
+                        <option value="">Toutes les catégories</option>
+                        <option value="Bibliothèques">Bibliothèques</option>
+                        <option value="Culture">Culture</option>
+                        <option value="Développement économique">Développement économique</option>
+                        <option value="Environnement">Environnement</option>
+                        <option value="Famille">Famille</option>
+                        <option value="Festivals et événements">Festivals et événements</option>
+                        <option value="Participation publique">Participation publique</option>
+                        <option value="Sport">Sport</option>
+                        <option value="Vie communautaire">Vie communautaire</option>
+                        <option value="Bénévolat">Bénévolat</option>
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="ApplyCategoryFilter">
+                        Rechercher
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            @onclick="ToggleFilters">
+                        Fermer
+                    </button>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
 </div>
 
 <div class="card-grid">
+
     @if (isLoad)
     {
         <p>Chargement des activités...</p>
     }
-    else if (!filteredActivites.Any())
+    else if (!filteredByCategory.Any())
     {
         <p>Aucune activité ne correspond à votre recherche.</p>
     }
     else
     {
-        @foreach (Activite a in filteredActivites)
+        @foreach (Activite a in filteredByCategory)
         {
             <ListCard Id="@a.Id"
                       ImageUrl="@a.ImageRef"
@@ -101,6 +113,7 @@
             </ListCard>
         }
     }
+
 </div>
 
 <Details SelectedActivite="selectedActivite"
@@ -116,6 +129,8 @@
     private HubConnection? _hubConnection;
     private Dictionary<int, int> inscCount = new();
 
+    private string selectedCategory = string.Empty;
+    private string appliedCategory = string.Empty;
     private string searchText = string.Empty;
 
     // Ouvrir / fermer le panneau de filtres
@@ -137,6 +152,7 @@
         }
     }
 
+    // Connexion SignalR
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
@@ -149,16 +165,20 @@
                 .WithAutomaticReconnect()
                 .Build();
 
-            _hubConnection.On<int, StatutActivité, int>("ActiviteStatutChange", async (idActivite, nouveauStatut, numInsc) =>
-            {
-                Activite? activite = activites.FirstOrDefault(a => a.Id == idActivite);
-                if (activite is null) return;
+            _hubConnection.On<int, StatutActivité, int>(
+                "ActiviteStatutChange",
+                async (idActivite, nouveauStatut, numInsc) =>
+                {
+                    Activite? activite =
+                        activites.FirstOrDefault(a => a.Id == idActivite);
 
-                activite.Statut = nouveauStatut;
-                inscCount[idActivite] = numInsc;
+                    if (activite is null) return;
 
-                await InvokeAsync(StateHasChanged);
-            });
+                    activite.Statut = nouveauStatut;
+                    inscCount[idActivite] = numInsc;
+
+                    await InvokeAsync(StateHasChanged);
+                });
 
             await _hubConnection.StartAsync();
             await _hubConnection.SendAsync("JoinActiviteMain");
@@ -166,11 +186,11 @@
         catch (Exception e)
         {
             Console.WriteLine($"Hub connection failed: {e.Message}");
-            // Hub connection failed: The server disconnected before the handshake could be started
         }
         /// ### ///
     }
 
+    // Afficher les détails d'une activité
     private void ShowDetail(int id)
     {
         selectedActivite = activites.FirstOrDefault(a => a.Id == id);
@@ -181,17 +201,40 @@
         }
     }
 
+    // Fermer les détails
     private void CloseDetail()
     {
         showDetail = false;
     }
 
+    // Filtre par nom (conservé tel quel)
     private IEnumerable<Activite> filteredActivites =>
         string.IsNullOrWhiteSpace(searchText)
             ? activites
             : activites.Where(a =>
-                a.Titre.Contains(searchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+                a.Titre.Contains(
+                    searchText.Trim(),
+                    StringComparison.CurrentCultureIgnoreCase));
 
+    // Filtre par catégorie combiné au filtre par nom
+    private IEnumerable<Activite> filteredByCategory =>
+        string.IsNullOrWhiteSpace(appliedCategory)
+            ? filteredActivites
+            : filteredActivites.Where(a =>
+                a.ActiviteCategories.Any(ac =>
+                    string.Equals(
+                        ac.Categorie.Nom?.Trim(),
+                        appliedCategory.Trim(),
+                        StringComparison.OrdinalIgnoreCase)));
+
+    // Appliquer le filtre par catégorie
+    private void ApplyCategoryFilter()
+    {
+        appliedCategory = selectedCategory;
+        showFilters = false;
+    }
+
+    // Fermer la connexion SignalR
     public async ValueTask DisposeAsync()
     {
         if (_hubConnection is not null)
