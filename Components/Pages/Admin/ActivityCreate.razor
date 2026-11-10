@@ -6,6 +6,7 @@
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
+@attribute [Authorize(Roles = "Administrateur, Organisateur")]
 @inject AddressSuggestionService AddressSuggestionService
 @inject AuthenticationStateProvider AuthProvider
 @inject ActiviteService ActiviteService

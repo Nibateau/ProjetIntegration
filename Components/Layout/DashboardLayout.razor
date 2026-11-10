@@ -21,6 +21,13 @@
                 <ul>
                     <li><a href="/creerActivite" class="nav-link">Créer une activité</a></li>
                 </ul>
+                <AuthorizeView Roles="Administrateur">
+                    <Authorized>
+                        <ul>
+                            <li><a href="/OrganizationManagement" class="nav-link">Gestion des organisations</a></li>
+                        </ul>
+                    </Authorized>
+                </AuthorizeView>
             </nav>
         </aside>
 
