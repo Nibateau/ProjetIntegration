@@ -405,6 +405,13 @@
         finally
         {
             Traitement = false;
+            StateHasChanged();
+
+            await Task.Delay(3000);
+
+            successMessage = null;
+            errorMessage = null;
+            StateHasChanged();
         }
     }
 }

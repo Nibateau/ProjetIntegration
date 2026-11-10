@@ -5,6 +5,7 @@ public class Utilisateur : Entity
     public int Id { get; set; }
 
     [Required(ErrorMessage = "L'identifiant est obligatoire.")]
+      [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "L'identifiant doit être une adresse courriel valide.")]
     public string Identifiant { get; set; } = string.Empty;
     
     [Required(ErrorMessage = "Le mot de passe est obligatoire.")]

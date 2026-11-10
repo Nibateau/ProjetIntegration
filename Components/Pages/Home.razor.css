@@ -25,6 +25,109 @@ h1::after {
     margin: 12px auto 0;
     background-color: #F3E700;
 }
+/* --------------------------------------------------
+   INTRODUCTION
+   -------------------------------------------------- */
+
+.intro {
+    width: 100%;
+    max-width: 900px;
+    padding: 32px 20px 24px;
+    box-sizing: border-box;
+    text-align: center;
+    color: #ffffff;
+}
+
+.intro-eyebrow {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 4px 12px;
+    background-color: #F3E700;
+    color: #0B2341;
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.intro-lead {
+    margin: 0 0 12px;
+    font-size: 3rem;
+    line-height: 1.05;
+    letter-spacing: 0.5px;
+}
+
+.intro-text {
+    margin: 0 auto;
+    max-width: 560px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+
+/* Étapes */
+.intro-steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin: 40px 0 0;
+    padding: 0;
+    text-align: left;
+}
+
+.step {
+    padding: 20px;
+    background-color: #ffffff;
+    border-top: 5px solid #F3E700;
+    color: #0B2341;
+}
+
+.step-number {
+    display: block;
+    font-size: 2.4rem;
+    line-height: 1;
+    color: #0B2341;
+}
+
+.step-title {
+    margin: 8px 0;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #0B2341;
+}
+
+.step p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #0B2341;
+}
+
+#activites {
+    scroll-margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+    .intro-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 500px) {
+    .intro {
+        padding: 24px 16px 16px;
+    }
+
+    .intro-lead {
+        font-size: 2.2rem;
+    }
+
+    .intro-text {
+        font-size: 1rem;
+    }
+}
 
 /* --------------------------------------------------
    BARRE DE RECHERCHE
