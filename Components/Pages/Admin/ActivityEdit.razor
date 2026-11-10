@@ -12,6 +12,8 @@
 @inject ActiviteService ActiviteService
 @inject UtilisateurService UtilisateurService
 
+@attribute [Authorize(Roles = "Administrateur, Organisateur")]
+
 @inject LogService LogService
 @inject NavigationManager Navigation
 
