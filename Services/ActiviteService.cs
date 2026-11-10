@@ -22,13 +22,15 @@ public class ActiviteService
     // Read all
     public async Task<List<Activite>> GetAll()
     {
-        List<Activite>? activiteList = await _dbContext.Activites.ToListAsync();
+        List<Activite>? activiteList = await _dbContext.Activites.Include(a => a.Inscriptions).Include(a => a.ActiviteCategories).ToListAsync();
         if (activiteList is null) throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
+        /*
         foreach (Activite a in activiteList)
         {
             a.Inscriptions = await _dbContext.Inscriptions.AsNoTracking().Where(i => i.ID_Activite == a.Id).ToListAsync();
-        }
+            a.Categories = await _dbContext.Categories.AsNoTracking().Where(c => c.ID_Activite == a.Id).ToListAsync();
+        }*/
         return activiteList;
     }
 
@@ -36,18 +38,22 @@ public class ActiviteService
     {
         List<Activite> activiteList = await _dbContext.Activites
             .Where(a => a.Statut == StatutActivité.Ouverte || a.Statut == StatutActivité.Pleine)
+            .Include(a => a.Inscriptions)
+            .Include(a => a.ActiviteCategories)
+            .ThenInclude(ac => ac.Categorie)
             .ToListAsync();
 
         if (activiteList is null || !activiteList.Any()) 
             throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
+        /*
         foreach (Activite a in activiteList)
         {
             a.Inscriptions = await _dbContext.Inscriptions
                 .AsNoTracking()
                 .Where(i => i.ID_Activite == a.Id)
                 .ToListAsync();
-        }
+        }*/
         
         return activiteList;
     }

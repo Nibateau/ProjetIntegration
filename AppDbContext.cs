@@ -12,12 +12,24 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Activite> Activites => Set<Activite>();
     public DbSet<Inscription> Inscriptions => Set<Inscription>();
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
+    public DbSet<Organization> Organizations => Set<Organization>(); // Added this
+    public DbSet<Categorie> Categories => Set<Categorie>();
+    public DbSet<ActiviteCategorie> ActiviteCategories => Set<ActiviteCategorie>();
 
     public DbSet<Log> Logs => Set<Log>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Organization>()
+            .ToTable("organisations");
+        
+        modelBuilder.Entity<Organization>()
+            .HasMany(o => o.Utilisateurs)
+            .WithOne(u => u.Organisation)
+            .HasForeignKey(u => u.ID_Organisation)
+            .OnDelete(DeleteBehavior.SetNull);
 
         // ACTIVITE
         modelBuilder.Entity<Activite>()
@@ -28,11 +40,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .HasMany(a => a.Inscriptions)
             .WithOne(i => i.Activite)
             .OnDelete(DeleteBehavior.Cascade);
-            
+        
         // CITOYEN
         modelBuilder.Entity<Citoyen>()
             .HasIndex(c => c.Courriel)
-            .IsUnique(true); // Ensure unique email addresses for Citoyens
+            .IsUnique(true);
 
         // INSCRIPTION
         modelBuilder.Entity<Inscription>()
@@ -59,5 +71,28 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany()
                 .HasForeignKey(l => l.Id_Utilisateur);
         });
+
+
+
+        // ACTIVITE-CATEGORIES
+        modelBuilder.Entity<ActiviteCategorie>()
+            .HasKey(ac => new { ac.ID_Activite, ac.ID_Categorie });
+
+        modelBuilder.Entity<ActiviteCategorie>()
+            .HasOne(ac => ac.Activite)
+            .WithMany(a => a.ActiviteCategories)
+            .HasForeignKey(ac => ac.ID_Activite);
+
+        modelBuilder.Entity<ActiviteCategorie>()
+            .HasOne(ac => ac.Categorie)
+            .WithMany(c => c.ActiviteCategories)
+            .HasForeignKey(ac => ac.ID_Categorie);
+
+
+
+
+
+
+
     }
 }

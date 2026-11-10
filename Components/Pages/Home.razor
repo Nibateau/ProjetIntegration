@@ -84,16 +84,21 @@
     {
         @foreach (Activite a in filteredActivites)
         {
-            <ListCard
-                Id="@a.Id"
-                ImageUrl="@a.ImageRef"
-                Title="@a.Titre"
-                Date="@a.DateHeure.ToString("d MMMM yyyy")"
-                AvailableSpots="@inscCount[a.Id]"
-                Statut="@a.Statut"
-                OnDetailsClick="ShowDetail"
-                IsVisible="true"
-            />
+            <ListCard Id="@a.Id"
+                      ImageUrl="@a.ImageRef"
+                      Title="@a.Titre"
+                      Date="@a.DateHeure.ToString("d MMMM yyyy")"
+                      AvailableSpots="@inscCount[a.Id]"
+                      Statut="@a.Statut"
+                      OnDetailsClick="ShowDetail"
+                      IsVisible="true">
+
+                @foreach (ActiviteCategorie ac in a.ActiviteCategories)
+                {
+                    <span class="categorie-tag">@ac.Categorie.Nom</span>
+                }
+
+            </ListCard>
         }
     }
 </div>
