@@ -1,11 +1,3 @@
-/* =========================================================
-   OrganizationManagement.razor.css  (Blazor scoped CSS)
-   - File name must be exactly OrganizationManagement.razor.css
-   - Must sit next to OrganizationManagement.razor
-   - ::deep is used wherever the element is rendered by a child
-     Blazor component (InputText, ValidationSummary)
-   ========================================================= */
-
 .org-container {
     max-width: 1000px;
     margin: 0 auto;
@@ -21,6 +13,34 @@ header {
     text-align: left;
 }
 
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px; /* Space between the back button and the title */
+}
+
+.back-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
+    background: white;
+    color: #0d2b57;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 18px;
+    box-sizing: border-box;
+}
+
+.back-btn:hover,
+.back-btn:focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
 header h1 {
     margin: 0;
     font-size: 26px;
@@ -30,7 +50,6 @@ header h1 {
     color: inherit;
 }
 
-/* ---------- Feedback banner ---------- */
 .feedback {
     display: flex;
     justify-content: space-between;
@@ -168,58 +187,90 @@ header h1 {
     font-weight: bold;
 }
 
-/* ---------- Forms ---------- */
-.form {
+/* ---------- Forms & Inputs ----------
+   Anchored on .org-container (scoped root) + ::deep so the rules
+   reach inputs rendered by Blazor components (InputText, InputSelect, etc.) */
+.org-container ::deep .form {
     display: flex;
     flex-direction: column;
 }
 
-.form label {
-    margin-top: 10px;
-    margin-bottom: 0;
+.org-container ::deep .form label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 6px;
     font-weight: bold;
     font-family: inherit;
     font-size: inherit;
 }
 
-/* ::deep is required here because InputText is a Blazor component */
-.form ::deep input {
+.org-container ::deep .form input,
+.org-container ::deep .form textarea,
+.org-container ::deep .form select {
     width: 100%;
     padding: 10px;
-    margin-top: 6px;
+    margin-top: 0;
     margin-bottom: 0;
     height: auto;
     border-radius: 0px;
     box-sizing: border-box;
     border: 1px solid #0B2341;
-    outline: 1px solid transparent;
-    outline-offset: 2px;
+    background-color: #ffffff;
+    color: #0B2341;
+    font-family: inherit;
+    font-size: 15px;
 }
 
-.form ::deep input:not([type="checkbox"]):hover,
-.form ::deep input:not([type="checkbox"]):focus {
-    border: 1px solid #F3E700;
+/* Hover / focus: border + outline only (excludes checkboxes) */
+.org-container ::deep .form input:not([type="checkbox"]):hover,
+.org-container ::deep .form input:not([type="checkbox"]):focus,
+.org-container ::deep .form textarea:hover,
+.org-container ::deep .form textarea:focus,
+.org-container ::deep .form select:hover,
+.org-container ::deep .form select:focus {
+    border-color: #F3E700;
     outline: 1px solid #F3E700;
     outline-offset: 2px;
 }
 
-.form ::deep input.valid.modified {
+/* Validation states */
+.org-container ::deep .form input.valid.modified,
+.org-container ::deep .form textarea.valid.modified,
+.org-container ::deep .form select.valid.modified {
     border: 2px solid #28a745;
 }
 
-.form ::deep input.invalid {
+.org-container ::deep .form input.invalid,
+.org-container ::deep .form textarea.invalid,
+.org-container ::deep .form select.invalid {
     border: 2px solid #dc3545;
 }
 
-.form ::deep .validation-message {
+/* Hover / focus must beat the validation borders above */
+.org-container ::deep .form input.valid.modified:not([type="checkbox"]):hover,
+.org-container ::deep .form input.valid.modified:not([type="checkbox"]):focus,
+.org-container ::deep .form textarea.valid.modified:hover,
+.org-container ::deep .form textarea.valid.modified:focus,
+.org-container ::deep .form select.valid.modified:hover,
+.org-container ::deep .form select.valid.modified:focus,
+.org-container ::deep .form input.invalid:not([type="checkbox"]):hover,
+.org-container ::deep .form input.invalid:not([type="checkbox"]):focus,
+.org-container ::deep .form textarea.invalid:hover,
+.org-container ::deep .form textarea.invalid:focus,
+.org-container ::deep .form select.invalid:hover,
+.org-container ::deep .form select.invalid:focus {
+    border-color: #F3E700;
+}
+
+.org-container ::deep .form .validation-message {
     color: #dc3545;
     font-size: 0.85em;
     margin-top: 4px;
     margin-bottom: 0;
 }
 
-.form ::deep .validation-errors {
-    margin: 10px 0 0;
+.org-container ::deep .form .validation-errors {
+    margin: 10px 0;
     padding-left: 18px;
     color: #dc3545;
 }
@@ -234,6 +285,7 @@ header h1 {
 
 .buttons.full > .confirm {
     width: 100%;
+    flex: unset;
 }
 
 .card-body-content > .buttons {
@@ -262,9 +314,22 @@ header h1 {
     outline-offset: 2px;
 }
 
+.org-container ::deep .form .confirm {
+    flex: 1;
+    padding: 14px;
+    font-size: 16px;
+    text-align: center;
+}
+
 .confirm.small-btn {
     padding: 6px 12px;
     font-size: 13px;
+    flex: unset;
+}
+
+.org-container ::deep .form .confirm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .secondary-btn {
@@ -371,4 +436,8 @@ header h1 {
         padding-right: 0;
         border-right: none;
     }
+}
+
+.user-delete-backdrop {
+    z-index: 1060 !important;
 }

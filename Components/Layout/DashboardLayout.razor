@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthStateProvider
 
 <div class="admin-dashboard">
 
@@ -19,8 +20,24 @@
         <aside class="dashboard-nav">
             <nav aria-label="Navigation administrateur">
                 <ul>
-                    <li><a href="/creerActivite" class="nav-link">Créer une activité</a></li>
+                    <li><a href="/CreateActivity" class="nav-link">Créer une activité</a></li>
+                    
+                    <AuthorizeView Roles="Administrateur">
+                        <Authorized>
+                            <li>
+                                <a href="/OrganizationManagement" class="nav-link">Gérer les organisations</a>
+                            </li>
+                        </Authorized>
+                    </AuthorizeView>
+
                 </ul>
+                <AuthorizeView Roles="Administrateur">
+                    <Authorized>
+                        <ul>
+                            <li><a href="/OrganizationManagement" class="nav-link">Gestion des organisations</a></li>
+                        </ul>
+                    </Authorized>
+                </AuthorizeView>
             </nav>
         </aside>
 
@@ -29,3 +46,21 @@
         </main>
     </div>
 </div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        Console.WriteLine($"--- DEBUG AUTH STATE ---");
+        Console.WriteLine($"Is Authenticated: {user.Identity?.IsAuthenticated}");
+        Console.WriteLine($"Username: {user.Identity?.Name}");
+        
+        foreach (var claim in user.Claims)
+        {
+            Console.WriteLine($"Claim Type: {claim.Type} | Value: {claim.Value}");
+        }
+        Console.WriteLine($"------------------------");
+    }
+}

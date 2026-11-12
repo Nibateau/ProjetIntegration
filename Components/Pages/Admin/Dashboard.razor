@@ -3,7 +3,7 @@
 @rendermode InteractiveServer
 @inject NavigationManager Navigation
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "AdminGodMode")]
+@attribute [Authorize(Roles = "Administrateur, Organisateur")]
 @inject ActiviteService activiteService
 <div class="container">
     <div class="card-grid">
