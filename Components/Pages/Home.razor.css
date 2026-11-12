@@ -1,5 +1,6 @@
+
 /* --------------------------------------------------
-   EN-TÊTE DE PAGE (titre + recherche)
+   EN-TÊTE DE PAGE
    -------------------------------------------------- */
 
 .page-header {
@@ -129,44 +130,231 @@ h1::after {
     }
 }
 
+
 /* --------------------------------------------------
    BARRE DE RECHERCHE
    -------------------------------------------------- */
 
-.search-bar {
+.search-container {
+    position: relative;
     width: 100%;
-    max-width: 500px;
-    padding: 20px 20px 0;
+    max-width: 650px;
+    margin: 20px auto;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 55px;
+    background: white;
+    border: 1px solid #dcdcdc;
+    border-radius: 0;
+    padding: 0 12px 0 18px;
+    gap: 12px;
     box-sizing: border-box;
+    transition: box-shadow 0.2s;
+}
+
+.search-bar:focus-within {
+    border-color: #888;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+}
+
+
+/* --------------------------------------------------
+   ICÔNE ET CHAMP DE RECHERCHE
+   -------------------------------------------------- */
+
+.search-icon {
+    color: #777;
+    font-size: 18px;
+    flex-shrink: 0;
 }
 
 .search-bar input {
-    width: 100%;
-    padding: 12px;
-    box-sizing: border-box;
-    border: 1px solid #0B2341;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #333;
+    font-size: 15px;
+    box-shadow: none;
+}
+
+.search-bar input:focus {
+    box-shadow: none;
+}
+
+
+/* --------------------------------------------------
+   SÉPARATEUR
+   -------------------------------------------------- */
+
+.search-divider {
+    height: 28px;
+    width: 1px;
+    background: #dedede;
+    flex-shrink: 0;
+}
+
+
+/* --------------------------------------------------
+   BOUTON FILTRES
+   -------------------------------------------------- */
+
+.filter-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid transparent;
     border-radius: 0;
-    background: #ffffff;
-    color: #0B2341;
-    font-size: 1rem;
-    outline: 1px solid transparent;
+    background-color: #0B2341;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+}
+
+.filter-button i {
+    color: white;
+    font-size: 16px;
+}
+
+.filter-button:hover,
+.filter-button:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+    color: white;
+}
+
+.filter-button:hover i,
+.filter-button:focus i {
+    color: white;
+}
+
+
+/* --------------------------------------------------
+   MENU DÉROULANT DES FILTRES
+   -------------------------------------------------- */
+
+.filter-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 320px;
+    padding: 20px;
+    background: white;
+    border-radius: 0;
+    border: 1px solid #ddd;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    color: #333;
+    box-sizing: border-box;
+}
+
+
+/* GROUPES DE FILTRES */
+
+.filter-group {
+    margin-bottom: 15px;
+}
+
+.filter-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #333;
+}
+
+
+/* MENUS DE SÉLECTION */
+
+@supports (appearance: base-select) {
+    .filter-panel .form-select,
+    .filter-panel .form-select::picker(select) {
+        appearance: base-select;
+    }
+
+    /* Cache le crochet de l'option sélectionnée */
+    .filter-panel .form-select option::checkmark {
+        display: none;
+    }
+
+    /* Cache la flèche native en double */
+    .filter-panel .form-select::picker-icon {
+        display: none;
+    }
+
+    /* Barre : texte noir */
+    .filter-panel .form-select {
+        border-radius: 0;
+        border: 1px solid #dcdcdc;
+        background-color: #fff;
+        padding: 0.375rem 0.75rem;
+        color: #000;
+    }
+
+    /* Liste ouverte */
+    .filter-panel .form-select::picker(select) {
+        border: 1px solid #dcdcdc;
+        border-radius: 0;
+        padding: 0;
+    }
+
+    /* Options : texte noir par défaut */
+    .filter-panel .form-select option {
+        color: #000;
+    }
+
+    /* Survol : fond bleu + texte blanc */
+    .filter-panel .form-select option:hover,
+    .filter-panel .form-select option:focus,
+    .filter-panel .form-select option:checked:hover {
+        background-color: #0d6efd;
+        color: #fff;
+    }
+}
+/* --------------------------------------------------
+   BOUTONS DU MENU
+   -------------------------------------------------- */
+
+.filter-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.filter-actions button {
+    border-radius: 0;
+    background-color: #0B2341;
+    color: white;
+    border: 1px solid transparent;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.filter-actions button:hover,
+.filter-actions button:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
     outline-offset: 2px;
 }
 
-.search-bar input:hover,
-.search-bar input:focus {
-    border-color: #F3E700;
-    outline: 1px solid #F3E700;
-}
-
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-}
 
 /* --------------------------------------------------
    GRILLE DE CARTES
@@ -174,7 +362,10 @@ h1::after {
 
 .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 500px));
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 400px), 500px)
+    );
     gap: 1.5rem;
     justify-content: center;
     padding: 0 20px 40px;
@@ -191,31 +382,147 @@ h1::after {
     font-weight: bold;
 }
 
+
 /* --------------------------------------------------
-   RESPONSIVE
+   RESPONSIVE - TABLETTES
    -------------------------------------------------- */
 
-/* Sous 800px : la barre prend toute la largeur disponible */
-@media (max-width: 800px) {
-    .search-bar {
-        max-width: 100%;
-        padding: 16px 20px 0;
+@media (max-width: 820px) {
+
+    .search-container {
+        width: 90%;
+        max-width: 650px;
+    }
+
+    .search-container .search-bar {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: 55px;
+        padding: 0 12px;
+        gap: 10px;
+        box-sizing: border-box;
+    }
+
+    .search-container .search-bar input {
+        height: 100%;
+        min-width: 0;
+    }
+
+    .search-container .filter-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        align-self: center;
+        height: 40px;
+        margin: 0;
+        flex-shrink: 0;
     }
 }
 
-/* Sous 500px : espacements réduits */
+
+/* --------------------------------------------------
+   RESPONSIVE - TÉLÉPHONES
+   -------------------------------------------------- */
+
 @media (max-width: 500px) {
+
     h1 {
         font-size: 2rem;
         padding: 16px 16px 0;
     }
 
-    .search-bar {
-        padding: 16px 16px 0;
+    .search-container {
+        width: 92%;
+        margin: 18px auto;
+    }
+
+    .search-container .search-bar {
+        width: 100%;
+        height: 50px;
+        padding: 0 8px;
+        gap: 7px;
+        box-sizing: border-box;
+    }
+
+    .search-icon {
+        font-size: 16px;
+    }
+
+    .search-bar input {
+        min-width: 0;
+        font-size: 13px;
+    }
+
+    .search-divider {
+        height: 25px;
+        flex-shrink: 0;
+    }
+
+    .search-container .filter-button {
+        height: 36px;
+        padding: 0 8px;
+        gap: 5px;
+        font-size: 12px;
+    }
+
+    .filter-button i {
+        font-size: 14px;
+    }
+
+    .filter-panel {
+        width: 100%;
+        max-width: 100%;
+        right: 0;
+        box-sizing: border-box;
+    }
+
+    .filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .filter-actions button {
+        flex: 1;
+        min-width: 100px;
+        padding: 9px 10px;
+        font-size: 13px;
     }
 
     .card-grid {
         padding: 0 16px 32px;
         gap: 1rem;
+    }
+}
+
+
+/* --------------------------------------------------
+   RESPONSIVE - TRÈS PETITS TÉLÉPHONES
+   -------------------------------------------------- */
+
+@media (max-width: 360px) {
+
+    .search-container {
+        width: 95%;
+    }
+
+    .search-container .search-bar {
+        gap: 5px;
+        padding: 0 6px;
+    }
+
+    .search-bar input {
+        font-size: 12px;
+    }
+
+    .search-container .filter-button {
+        padding: 0 6px;
+        font-size: 11px;
+        gap: 4px;
+    }
+
+    .filter-button i {
+        font-size: 13px;
     }
 }

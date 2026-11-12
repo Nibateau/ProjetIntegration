@@ -4,64 +4,97 @@
 @using ProjetIntegration.Enums
 @inject ActiviteService activiteService
 @inject NavigationManager Navigation
+
 <CitizenOnly/>
 
 <div class="page-header">
-    <section class="intro">
-        <p class="intro-eyebrow">Bienvenue</p>
-        <p class="intro-lead alumni-sans-extra-bold">Trois-Rivières vous invite à bouger, créer et vous rassembler.</p>
-        <p class="intro-text">
-            Chères citoyennes, chers citoyens, cette plateforme vous donne accès à l'offre
-            d'activités de culture, de loisirs, de sport et de plein air de votre ville.
-            Consultez la programmation, inscrivez-vous en toute simplicité et suivez les
-            places disponibles en temps réel. Pour le plaisir, le bien-être et la qualité
-            de vie de toute la communauté.
-        </p>
+    <h1 class="alumni-sans-extra-bold text-white text-center">
+        Activités à venir
+    </h1>
 
-        <ol class="intro-steps">
-            <li class="step">
-                <span class="step-number alumni-sans-extra-bold">01</span>
-                <h2 class="step-title">Explorez</h2>
-                <p>Parcourez la programmation et trouvez l'activité qui vous convient.</p>
-                
-            </li>
-            <li class="step">
-                <span class="step-number alumni-sans-extra-bold">02</span>
-                <h2 class="step-title">Réservez</h2>
-                <p>Réservez votre place en quelques clics, tant qu'il reste des places disponibles.</p>
-            </li>
-            <li class="step">
-                <span class="step-number alumni-sans-extra-bold">03</span>
-                <h2 class="step-title">Participez</h2>
-                <p>Présentez-vous au rendez-vous et profitez de ce que Trois-Rivières a de meilleur à offrir.</p>
-            </li>
-        </ol>
-    </section>
+    <div class="search-container">
 
-    <h1 id="activites" class="alumni-sans-extra-bold text-white text-center">Activités à venir</h1>
+        <div class="search-bar">
 
-    <div class="search-bar">
-        <label for="recherche" class="visually-hidden">Rechercher une activité</label>
-        <input id="recherche"
-               type="search"
-               placeholder="Rechercher une activité"
-               @bind="searchText"
-               @bind:event="oninput" />
+            <i class="bi bi-search search-icon"></i>
+
+            <input id="recherche"
+                   type="search"
+                   placeholder="Rechercher une activité"
+                   @bind="searchText"
+                   @bind:event="oninput" />
+
+            <div class="search-divider"></div>
+
+            <button type="button"
+                    class="filter-button"
+                    @onclick="ToggleFilters">
+
+                <i class="bi bi-sliders"></i>
+                <span>Filtres</span>
+                <i class="bi bi-chevron-down"></i>
+
+            </button>
+
+        </div>
+
+        @if (showFilters)
+        {
+            <div class="filter-panel">
+
+                <div class="filter-group">
+                    <label>Catégorie</label>
+
+                    <select class="form-select" @bind="selectedCategory">
+                        <option value="">Toutes les catégories</option>
+                        <option value="Bibliothèques">Bibliothèques</option>
+                        <option value="Culture">Culture</option>
+                        <option value="Développement économique">Développement économique</option>
+                        <option value="Environnement">Environnement</option>
+                        <option value="Famille">Famille</option>
+                        <option value="Festivals et événements">Festivals et événements</option>
+                        <option value="Participation publique">Participation publique</option>
+                        <option value="Sport">Sport</option>
+                        <option value="Vie communautaire">Vie communautaire</option>
+                        <option value="Bénévolat">Bénévolat</option>
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="ApplyCategoryFilter">
+                        Rechercher
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            @onclick="ToggleFilters">
+                        Fermer
+                    </button>
+
+                </div>
+
+            </div>
+        }
+
     </div>
 </div>
 
 <div class="card-grid">
+
     @if (isLoad)
     {
         <p>Chargement des activités...</p>
     }
-    else if (!filteredActivites.Any())
+    else if (!filteredByCategory.Any())
     {
         <p>Aucune activité ne correspond à votre recherche.</p>
     }
     else
     {
-        @foreach (Activite a in filteredActivites)
+        @foreach (Activite a in filteredByCategory)
         {
             <ListCard Id="@a.Id"
                       ImageUrl="@a.ImageRef"
@@ -80,19 +113,31 @@
             </ListCard>
         }
     }
+
 </div>
 
-<Details SelectedActivite="selectedActivite" IsVisible="showDetail" OnClose="CloseDetail" />
+<Details SelectedActivite="selectedActivite"
+         IsVisible="showDetail"
+         OnClose="CloseDetail" />
 
 @code {
     private List<Activite> activites = new List<Activite>();
     private Activite? selectedActivite;
     private bool isLoad = true;
     private bool showDetail = false;
+    private bool showFilters = false;
     private HubConnection? _hubConnection;
     private Dictionary<int, int> inscCount = new();
-    
+
+    private string selectedCategory = string.Empty;
+    private string appliedCategory = string.Empty;
     private string searchText = string.Empty;
+
+    // Ouvrir / fermer le panneau de filtres
+    private void ToggleFilters()
+    {
+        showFilters = !showFilters;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -101,11 +146,13 @@
 
         foreach (Activite a in activites)
         {
-            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions.Where(i => i.Statut != StatutInscription.Annulée).Count();
+            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions
+                .Where(i => i.Statut != StatutInscription.Annulée)
+                .Count();
         }
     }
 
-
+    // Connexion SignalR
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
@@ -118,16 +165,20 @@
                 .WithAutomaticReconnect()
                 .Build();
 
-            _hubConnection.On<int, StatutActivité, int>("ActiviteStatutChange", async (idActivite, nouveauStatut, numInsc) =>
-            {
-                Activite? activite = activites.FirstOrDefault(a => a.Id == idActivite);
-                if (activite is null) return;
+            _hubConnection.On<int, StatutActivité, int>(
+                "ActiviteStatutChange",
+                async (idActivite, nouveauStatut, numInsc) =>
+                {
+                    Activite? activite =
+                        activites.FirstOrDefault(a => a.Id == idActivite);
 
-                activite.Statut = nouveauStatut;
-                inscCount[idActivite] = numInsc;
+                    if (activite is null) return;
 
-                await InvokeAsync(StateHasChanged);
-            });
+                    activite.Statut = nouveauStatut;
+                    inscCount[idActivite] = numInsc;
+
+                    await InvokeAsync(StateHasChanged);
+                });
 
             await _hubConnection.StartAsync();
             await _hubConnection.SendAsync("JoinActiviteMain");
@@ -135,18 +186,13 @@
         catch (Exception e)
         {
             Console.WriteLine($"Hub connection failed: {e.Message}");
-            // Hub connection failed: The server disconnected before the handshake could be started
         }
         /// ### ///
     }
-    
 
-
-
+    // Afficher les détails d'une activité
     private void ShowDetail(int id)
     {
-        
-        // Check if FirstOrDefault actually finds the item
         selectedActivite = activites.FirstOrDefault(a => a.Id == id);
 
         if (selectedActivite != null)
@@ -154,22 +200,44 @@
             showDetail = true;
         }
     }
+
+    // Fermer les détails
     private void CloseDetail()
     {
         showDetail = false;
     }
 
+    // Filtre par nom (conservé tel quel)
     private IEnumerable<Activite> filteredActivites =>
-    string.IsNullOrWhiteSpace(searchText)
-        ? activites
-        : activites.Where(a =>
-            a.Titre.Contains(searchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        string.IsNullOrWhiteSpace(searchText)
+            ? activites
+            : activites.Where(a =>
+                a.Titre.Contains(
+                    searchText.Trim(),
+                    StringComparison.CurrentCultureIgnoreCase));
 
+    // Filtre par catégorie combiné au filtre par nom
+    private IEnumerable<Activite> filteredByCategory =>
+        string.IsNullOrWhiteSpace(appliedCategory)
+            ? filteredActivites
+            : filteredActivites.Where(a =>
+                a.ActiviteCategories.Any(ac =>
+                    string.Equals(
+                        ac.Categorie.Nom?.Trim(),
+                        appliedCategory.Trim(),
+                        StringComparison.OrdinalIgnoreCase)));
+
+    // Appliquer le filtre par catégorie
+    private void ApplyCategoryFilter()
+    {
+        appliedCategory = selectedCategory;
+        showFilters = false;
+    }
+
+    // Fermer la connexion SignalR
     public async ValueTask DisposeAsync()
     {
         if (_hubConnection is not null)
             await _hubConnection.DisposeAsync();
     }
-    
 }
-
