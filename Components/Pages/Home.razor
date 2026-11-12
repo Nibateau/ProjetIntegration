@@ -45,19 +45,13 @@
                 <div class="filter-group">
                     <label>Catégorie</label>
 
-                    <select class="form-select" @bind="selectedCategory">
-                        <option value="">Toutes les catégories</option>
-                        <option value="Bibliothèques">Bibliothèques</option>
-                        <option value="Culture">Culture</option>
-                        <option value="Développement économique">Développement économique</option>
-                        <option value="Environnement">Environnement</option>
-                        <option value="Famille">Famille</option>
-                        <option value="Festivals et événements">Festivals et événements</option>
-                        <option value="Participation publique">Participation publique</option>
-                        <option value="Sport">Sport</option>
-                        <option value="Vie communautaire">Vie communautaire</option>
-                        <option value="Bénévolat">Bénévolat</option>
-                    </select>
+                   <select class="form-select" @bind="selectedCategory">
+    <option value="">Toutes les catégories</option>
+    @foreach (string nom in categoriesDisponibles)
+    {
+        <option value="@nom">@nom</option>
+    }
+</select>
                 </div>
 
                 <div class="filter-actions">
@@ -139,18 +133,19 @@
         showFilters = !showFilters;
     }
 
-    protected override async Task OnInitializedAsync()
-    {
-        activites = await activiteService.GetAllPublic();
-        isLoad = false;
+protected override async Task OnInitializedAsync()
+{
+    activites = await activiteService.GetAllPublic();
+    categoriesDisponibles = await activiteService.GetAllCategorieNoms();
+    isLoad = false;
 
-        foreach (Activite a in activites)
-        {
-            inscCount[a.Id] = a.CapaciteMax - a.Inscriptions
-                .Where(i => i.Statut != StatutInscription.Annulée)
-                .Count();
-        }
+    foreach (Activite a in activites)
+    {
+        inscCount[a.Id] = a.CapaciteMax - a.Inscriptions
+            .Where(i => i.Statut != StatutInscription.Annulée)
+            .Count();
     }
+}
 
     // Connexion SignalR
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -240,4 +235,8 @@
         if (_hubConnection is not null)
             await _hubConnection.DisposeAsync();
     }
+
+    private List<string> categoriesDisponibles = new();
+
+
 }
