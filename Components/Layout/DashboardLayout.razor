@@ -20,6 +20,14 @@
         <aside class="dashboard-nav">
             <nav aria-label="Navigation administrateur">
                 <ul>
+                    <AuthorizeView Roles="Administrateur">
+                        <Authorized>
+                            <li>
+                                <a href="/SubDashboard" class="nav-link">Tableau de bord</a>
+                            </li>
+                        </Authorized>
+                    </AuthorizeView>
+
                     <li><a href="/CreateActivity" class="nav-link">Créer une activité</a></li>
                     
                     <AuthorizeView Roles="Administrateur">

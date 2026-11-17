@@ -10,7 +10,7 @@ public class Log : Entity
 
     public TypeLog TypeLog { get; set; }
 
-//    public DateTime DateLog { get; set; }
+//  public DateTime DateLog { get; set; }
 
     public string Commentaire { get; set; } = string.Empty;
 
@@ -23,7 +23,6 @@ public class Log : Entity
         Id_Utilisateur = utilisateur.Id;
         NomUtilisateur = utilisateur.Identifiant;
         TypeLog = typeLog;
-
         Commentaire = commentaire is null ? utilisateur.Identifiant + " a effectué une action de type " + typeLog.ToString() + " de l'activité. " : commentaire;
     }
 }

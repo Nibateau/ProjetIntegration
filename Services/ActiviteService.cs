@@ -258,4 +258,9 @@ public class ActiviteService
         Utilisateur? utilisateur = await _dbContext.Utilisateurs.FirstOrDefaultAsync(u => u.Id == id);
         return utilisateur;
     }
+
+    private async Task CountActivity()
+    {
+        
+    }
 }
