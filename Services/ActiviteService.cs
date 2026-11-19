@@ -258,4 +258,13 @@ public class ActiviteService
         Utilisateur? utilisateur = await _dbContext.Utilisateurs.FirstOrDefaultAsync(u => u.Id == id);
         return utilisateur;
     }
-}
+    
+public async Task<List<string>> GetAllCategorieNoms()
+{
+    return await _dbContext.Categories
+        .Where(c => c.Nom != null)
+        .Select(c => c.Nom!)
+        .Distinct()
+        .OrderBy(n => n)
+        .ToListAsync();
+}}

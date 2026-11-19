@@ -5,7 +5,7 @@
 @using Microsoft.EntityFrameworkCore
 @using ProjetIntegration.Enums
 @using ProjetIntegration.Services
-@using System.Net
+@using ProjetIntegration.Components.Email
 
 @inject AppDbContext Db
 @inject EmailService EmailService
@@ -93,6 +93,9 @@
 
 </div>
 
+<!-- Composant qui génère le courriel de désinscription -->
+<EmailDeinscription @ref="emailDeinscriptionComponent" />
+
 @code {
     [Parameter]
     public string Token { get; set; } = "";
@@ -103,6 +106,8 @@
     private bool Traitement;
 
     private string? Erreur;
+
+    private EmailDeinscription? emailDeinscriptionComponent;
 
     protected override async Task OnInitializedAsync()
     {
@@ -192,167 +197,23 @@
                 $"desinscription/{Uri.EscapeDataString(Token)}"
             ).AbsoluteUri;
 
-            // Encoder les valeurs insérées dans le HTML.
-            string prenomHtml =
-                WebUtility.HtmlEncode(citoyen.Prenom);
+            // Générer le contenu du courriel de désinscription.
+            if (emailDeinscriptionComponent == null)
+            {
+                throw new InvalidOperationException(
+                    "Le composant EmailDeinscription n'a pas été initialisé."
+                );
+            }
 
-            string titreHtml =
-                WebUtility.HtmlEncode(activite.Titre);
-
-            string lieuHtml =
-                WebUtility.HtmlEncode(activite.Lieu);
-
-            string dateHtml = WebUtility.HtmlEncode(
+            string message = emailDeinscriptionComponent.GenerateUnsubscriptionEmail(
+                citoyen.Prenom,
+                activite.Titre,
+                activite.Lieu,
                 activite.DateHeure.ToString(
                     "dd MMMM yyyy 'à' HH'h'"
-                )
+                ),
+                lienDesinscription
             );
-
-            // Deuxième courriel : confirmation et désinscription.
-            string message = $@"
-<!DOCTYPE html>
-<html lang='fr'>
-<head>
-<meta charset='UTF-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1.0'>
-<title>Votre inscription est confirmée</title>
-</head>
-
-<body style='margin:0;padding:0;background-color:#F2F4F7;font-family:Arial,Helvetica,sans-serif;'>
-
-<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-       style='background-color:#F2F4F7;padding:30px 12px;'>
-<tr>
-<td align='center'>
-
-<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-       style='max-width:560px;background-color:#FFFFFF;'>
-
-<tr>
-<tr>
-<td align='center'
-    style='background-color:#0B2341;padding:28px 20px;'>
-
-    <img src='cid:logo'
-         alt='Logo'
-         width='150'
-         style='display:block;width:150px;max-width:100%;
-                height:auto;margin:0 auto 20px;border:0;' />
-
-    <h1 style='margin:0;color:#FFFFFF;font-size:24px;'>
-        <!-- Garde ici le titre déjà présent dans ton courriel -->
-    </h1>
-
-</td>
-</tr>
-<tr>
-<td style='height:5px;background-color:#F3E700;'></td>
-</tr>
-
-<tr>
-<td style='padding:32px;color:#0B2341;'>
-
-    <h2 style='margin:0 0 16px;font-size:24px;'>
-        Bonjour {prenomHtml},
-    </h2>
-
-    <p style='font-size:16px;line-height:1.7;'>
-        Votre inscription a été confirmée avec succès.
-        Nous avons hâte de vous accueillir à cette activité !
-    </p>
-
-</td>
-</tr>
-
-<tr>
-<td style='padding:0 32px 24px;'>
-
-<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-       style='background-color:#0B2341;border-left:6px solid #F3E700;'>
-<tr>
-<td style='padding:22px 24px;'>
-
-    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-        ACTIVITÉ
-    </p>
-    <p style='margin:0 0 18px;color:#FFFFFF;font-size:20px;font-weight:bold;'>
-        {titreHtml}
-    </p>
-
-    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-        LIEU
-    </p>
-    <p style='margin:0 0 18px;color:#FFFFFF;font-size:16px;'>
-        {lieuHtml}
-    </p>
-
-    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-        DATE ET HEURE
-    </p>
-    <p style='margin:0;color:#FFFFFF;font-size:16px;'>
-        {dateHtml}
-    </p>
-
-</td>
-</tr>
-</table>
-
-</td>
-</tr>
-
-<tr>
-<td style='padding:8px 32px 32px;color:#0B2341;'>
-
-    <p style='font-size:15px;line-height:1.7;'>
-        Si vous ne pouvez finalement plus participer, vous pouvez
-        annuler votre inscription en utilisant le bouton suivant.
-    </p>
-
-    <p style='text-align:center;margin:24px 0;'>
-        <a href='{lienDesinscription}'
-           style='display:inline-block;background-color:#0B2341;
-                  color:#FFFFFF;padding:14px 24px;font-size:15px;
-                  font-weight:bold;text-decoration:none;'>
-            Me désinscrire de cette activité
-        </a>
-    </p>
-
-    <p style='font-size:12px;line-height:1.6;color:#667085;'>
-        Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :
-    </p>
-
-    <p style='font-size:12px;word-break:break-all;'>
-        <a href='{lienDesinscription}' style='color:#0d6efd;'>
-            {lienDesinscription}
-        </a>
-    </p>
-
-</td>
-</tr>
-
-<tr>
-<td style='height:5px;background-color:#F3E700;'></td>
-</tr>
-
-<tr>
-<td align='center'
-    style='background-color:#0B2341;padding:22px;color:#FFFFFF;'>
-    <p style='margin:0 0 6px;font-size:14px;font-weight:bold;'>
-        Merci de votre participation !
-    </p>
-    <p style='margin:0;font-size:12px;color:#DCE8FF;'>
-        Ce message a été envoyé automatiquement. Merci de ne pas y répondre.
-    </p>
-</td>
-</tr>
-
-</table>
-</td>
-</tr>
-</table>
-
-</body>
-</html>";
 
             // Envoyer le deuxième courriel.
             try

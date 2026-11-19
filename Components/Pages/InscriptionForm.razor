@@ -5,12 +5,11 @@
 @using Microsoft.EntityFrameworkCore
 @using ProjetIntegration.Services
 @using ProjetIntegration.Enums
-@using System.Net
+@using ProjetIntegration.Components.Email
 
 @inject ActiviteService activiteService
 @inject CitoyenService citoyenService
 @inject InscriptionService inscriptionService
-
 @inject EmailService EmailService
 @inject AppDbContext Db
 @inject NavigationManager Navigation
@@ -103,6 +102,9 @@
 
 </div>
 
+<!-- Composant qui génère le courriel de confirmation -->
+<EmailConfirmation @ref="emailConfirmationComponent" />
+
 @code {
     [Parameter]
     public int Id { get; set; }
@@ -110,6 +112,8 @@
     private Citoyen citoyen = new();
     private EditContext editContext = null!;
     private Activite? activitySelected;
+
+    private EmailConfirmation? emailConfirmationComponent;
 
     private string? errorMessage;
     private string? successMessage;
@@ -215,161 +219,25 @@
                 $"confirmation/{Uri.EscapeDataString(token)}"
             ).AbsoluteUri;
 
-            // Encoder les données insérées dans le HTML.
-            string prenomHtml =
-                WebUtility.HtmlEncode(citoyenBD.Prenom);
+            // Générer le contenu du courriel.
+            if (emailConfirmationComponent == null)
+            {
+                throw new InvalidOperationException(
+                    "Le composant EmailConfirmation n'a pas été initialisé."
+                );
+            }
 
-            string titreHtml =
-                WebUtility.HtmlEncode(activitySelected.Titre);
-
-            string lieuHtml =
-                WebUtility.HtmlEncode(activitySelected.Lieu);
-
-            string dateHtml = WebUtility.HtmlEncode(
+            string message = emailConfirmationComponent.GenerateConfirmationEmail(
+                citoyenBD.Prenom,
+                activitySelected.Titre,
+                activitySelected.Lieu,
                 activitySelected.DateHeure.ToString(
                     "dd MMMM yyyy 'à' HH'h'"
-                )
+                ),
+                lienConfirmation
             );
 
-            // Courriel initial : demander la confirmation.
-            string message = $@"
-<!DOCTYPE html>
-<html lang='fr'>
-<head>
-<meta charset='UTF-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1.0'>
-<title>Confirmez votre inscription</title>
-</head>
-
-<body style='margin:0;padding:0;background-color:#F2F4F7;font-family:Arial,Helvetica,sans-serif;'>
-
-<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-       style='background-color:#F2F4F7;padding:30px 12px;'>
-<tr>
-<td align='center'>
-
-<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-       style='max-width:560px;background-color:#FFFFFF;'>
-
-<tr>
-<td align='center'
-    style='background-color:#0B2341;padding:28px 20px;'>
-
-    <img src='cid:logo'
-         alt='Logo'
-         width='150'
-         style='display:block;width:150px;max-width:100%;
-                height:auto;margin:0 auto 20px;border:0;' />
-
-    <h1 style='margin:0;color:#FFFFFF;font-size:24px;'>
-        <!-- Garde ici le titre déjà présent dans ton courriel -->
-    </h1>
-
-</td>
-</tr>
-<tr>
-<td style='height:5px;background-color:#F3E700;'></td>
-</tr>
-
-<tr>
-<td style='padding:32px;color:#0B2341;'>
-
-    <h2 style='margin:0 0 18px;font-size:25px;'>
-        Bonjour {prenomHtml},
-    </h2>
-
-    <p style='font-size:16px;line-height:1.7;'>
-        Nous avons bien reçu votre demande d'inscription.
-        Pour terminer votre inscription, veuillez confirmer
-        votre participation en cliquant sur le bouton ci-dessous.
-    </p>
-
-</td>
-</tr>
-
-<tr>
-<td style='padding:0 32px 24px;'>
-
-<table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-       style='background-color:#0B2341;border-left:6px solid #F3E700;'>
-<tr>
-<td style='padding:22px 24px;'>
-
-    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-        ACTIVITÉ
-    </p>
-    <p style='margin:0 0 18px;color:#FFFFFF;font-size:20px;font-weight:bold;'>
-        {titreHtml}
-    </p>
-
-    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-        LIEU
-    </p>
-    <p style='margin:0 0 18px;color:#FFFFFF;font-size:16px;'>
-        {lieuHtml}
-    </p>
-
-    <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-        DATE ET HEURE
-    </p>
-    <p style='margin:0;color:#FFFFFF;font-size:16px;'>
-        {dateHtml}
-    </p>
-
-</td>
-</tr>
-</table>
-
-</td>
-</tr>
-
-<tr>
-<td align='center' style='padding:12px 32px 32px;'>
-
-    <a href='{lienConfirmation}'
-       style='display:inline-block;background-color:#0B2341;color:#FFFFFF;
-              padding:14px 24px;font-size:16px;font-weight:bold;
-              text-decoration:none;'>
-        Confirmer mon inscription
-    </a>
-
-    <p style='margin:22px 0 8px;color:#667085;font-size:13px;line-height:1.6;'>
-        Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :
-    </p>
-
-    <a href='{lienConfirmation}'
-       style='color:#0d6efd;font-size:12px;word-break:break-all;'>
-        {lienConfirmation}
-    </a>
-
-</td>
-</tr>
-
-<tr>
-<td style='height:5px;background-color:#F3E700;'></td>
-</tr>
-
-<tr>
-<td align='center'
-    style='background-color:#0B2341;padding:22px;color:#FFFFFF;'>
-    <p style='margin:0 0 6px;font-size:14px;font-weight:bold;'>
-        Merci de votre participation !
-    </p>
-    <p style='margin:0;font-size:12px;color:#DCE8FF;'>
-        Ce message a été envoyé automatiquement. Merci de ne pas y répondre.
-    </p>
-</td>
-</tr>
-
-</table>
-</td>
-</tr>
-</table>
-
-</body>
-</html>";
-
-            // Envoyer le premier courriel.
+            // Envoyer le courriel de confirmation.
             try
             {
                 await EmailService.EnvoyerEmailAsync(
@@ -418,6 +286,7 @@
 
             successMessage = null;
             errorMessage = null;
+
             StateHasChanged();
         }
     }
