@@ -7,6 +7,7 @@
 @inject AuthenticationStateProvider AuthProvider
 @rendermode InteractiveServer
 @layout DashboardLayout
+@inject CategorieService CategorieService
 @using System.Threading.Tasks
 @using ProjetIntegration.Enums
 @inject ActiviteService ActiviteService
@@ -81,6 +82,14 @@
                         </InputSelect>
                         <ValidationMessage For="@(() => activite.Statut)" />
 
+                        <label for="categorie">Catégorie :</label>
+                        <InputSelect id="categorie" @bind-Value="categorieChoisie">
+                            <option value="0">-- Choisir une catégorie --</option>
+                            @foreach (var categorie in categories)
+                            {
+                                <option value="@categorie.Id">@categorie.Nom</option>
+                            }
+                        </InputSelect>
                         <div class="buttons">
                             <button type="submit" class="confirm">Enregistrer</button>
                             <button type="button" class="confirm delete-btn" @onclick="PromptDeleteActivity">Supprimer</button>
@@ -120,12 +129,16 @@
     private string? errorMessage = string.Empty;
     private bool showDeleteModal = false;
 
+    private List<Categorie> categories = new();
+    private int categorieChoisie = 0;
     private Utilisateur? utilisateur;
     protected override async Task OnInitializedAsync()
     {
         try
         {
             activite = await ActiviteService.GetByID(Id);
+            categories = await CategorieService.GetAllCategoriesAsync();
+            categorieChoisie = activite?.ActiviteCategories.FirstOrDefault()?.ID_Categorie ?? 0;
             if (activite == null)
             {
                 errorMessage = $"L'activité avec l'ID {Id} n'a pas été trouvée dans la base de données.";
@@ -140,7 +153,25 @@
     private async Task Save()
     {
         if (activite != null)
-        {
+        {   
+            // Récupérer la catégorie sélectionnée
+            var ancienneCategorie = activite.ActiviteCategories.FirstOrDefault();
+            if (ancienneCategorie != null)
+            {
+                ancienneCategorie.ID_Categorie = categorieChoisie;
+            }
+            else if (categorieChoisie != 0)
+            {
+                activite.ActiviteCategories.Add(new ActiviteCategorie
+                {
+                    ID_Activite = activite.Id,
+                    ID_Categorie = categorieChoisie
+                });
+            }
+            else
+            {
+                activite.ActiviteCategories.Clear();
+            }
             await ActiviteService.Update(activite);
             await LoggerAudit(TypeLog.Modification);
             Navigation.NavigateTo("/Dashboard");
