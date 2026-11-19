@@ -283,4 +283,16 @@ public class ActiviteService
         // Un seul SaveChanges : suppression et ajout se font ensemble
         await _dbContext.SaveChangesAsync();
     }
+
+    public async Task<List<string>> GetAllCategorieNoms()
+    {
+        return await _dbContext.Categories
+            .Where(c => c.Nom != null)
+            .Select(c => c.Nom!)
+            .Distinct()
+            .OrderBy(n => n)
+            .ToListAsync();
+    }
 }
+    
+
