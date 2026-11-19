@@ -53,7 +53,7 @@
 /* Voir les inscriptions */
 .inscriptions-btn {
     padding: 10px 16px;
-    background-color: #198754;
+    background-color: #68B545;
     color: white;
     text-decoration: none;
     border: 1px solid transparent;
@@ -64,7 +64,7 @@
 
 .inscriptions-btn:hover,
 .inscriptions-btn:focus {
-    background-color: #157347;
+    background-color: #1E492D;
     border-color: #F3E700;
     outline: 1px solid #F3E700;
     outline-offset: 2px;
@@ -149,23 +149,23 @@ section {
 ::deep input.valid.modified,
 ::deep textarea.valid.modified,
 ::deep select.valid.modified {
-    border: 2px solid #28a745 !important;
+    border: 2px solid #68B545 !important;
 }
 
 ::deep input.invalid,
 ::deep textarea.invalid,
 ::deep select.invalid {
-    border: 2px solid #dc3545 !important;
+    border: 2px solid #E5004D !important;
 }
 
 ::deep .validation-message {
-    color: #dc3545;
+    color: #E5004D;
     font-size: 0.85em;
     margin-top: 4px;
 }
 
 ::deep .validation-errors {
-    color: #dc3545;
+    color: #E5004D;
     margin-bottom: 10px;
 }
 
@@ -357,11 +357,11 @@ section {
 }
 
 ::deep .upload-status.success {
-    color: #198754;
+    color: #68B545;
 }
 
 ::deep .upload-status.error {
-    color: #dc3545;
+    color: #E5004D;
 }
 
 

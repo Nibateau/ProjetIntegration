@@ -51,10 +51,10 @@
 }
 
 /* Couleurs de statut */
-.status-ouverte { background-color: #6DBE45; }
-.status-pleine { background-color: #E0A32E; }
-.status-annulee { background-color: #C0392B; }
-.status-terminee { background-color: #7F8C8D; }
+.status-ouverte { background-color: #68B545; }
+.status-pleine { background-color: #ED8C00; }
+.status-annulee { background-color: #E5004D; }
+.status-terminee { background-color: #4F5959; }
 
 /* --------------------------------------------------
    CONTENU
