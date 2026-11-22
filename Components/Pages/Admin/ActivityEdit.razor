@@ -24,10 +24,10 @@
             <a href="/Dashboard" class="back-btn" aria-label="Retour">
                 <i class="fa fa-arrow-left"></i>
             </a>
-            <h1>Modifier l'activité</h1>
+            <h1>@(activiteSupprimee ? "Activité supprimée" : activiteModifiee ? "Activité modifiée" : "Modifier l'activité")</h1>
         </div>
 
-        @if (activite != null)
+        @if (activite != null  && !activiteSupprimee)
         {
             <a href="/showInscription/@Id" class="inscriptions-btn">
                 Voir les inscriptions
@@ -47,12 +47,43 @@
     {
         <p>Chargement...</p>
     }
+    else if (activiteSupprimee)
+    {
+        <div class="alert alert-success my-3" role="status">
+            L'activité « @titreSupprime » a été supprimée avec succès.
+        </div>
+
+        <section>
+            <div class="form-grid">
+                <div class="form-fields">
+                    <div class="buttons">
+                        <a href="/Dashboard" class="confirm-link">Retour au tableau de bord</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+    else if (activiteModifiee)
+    {
+        <div class="alert alert-success my-3" role="status">
+            L'activité « @activite.Titre » a été modifiée avec succès.
+        </div>
+
+        <section>
+            <div class="form-grid">
+                <div class="form-fields">
+                    <div class="buttons">
+                        <a href="/Dashboard" class="confirm-link">Retour au tableau de bord</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
     else
     {
         <section>
             <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm" class="form">
                 <DataAnnotationsValidator />
-                <ValidationSummary />
 
                 <div class="form-grid">
                     <!-- Colonne gauche : champs -->
@@ -128,7 +159,9 @@
     private Activite? activite;
     private string? errorMessage = string.Empty;
     private bool showDeleteModal = false;
-
+    private bool activiteModifiee = false;
+    private bool activiteSupprimee = false;
+    private string titreSupprime = string.Empty;
     private List<Categorie> categories = new();
     private int categorieChoisie = 0;
     private Utilisateur? utilisateur;
@@ -174,7 +207,7 @@
             }
             await ActiviteService.Update(activite);
             await LoggerAudit(TypeLog.Modification);
-            Navigation.NavigateTo("/Dashboard");
+            activiteModifiee = true;
         }
     }
 
@@ -192,10 +225,11 @@
     {
         if (activite != null)
         {
+            titreSupprime = activite.Titre;
             await ActiviteService.Delete(activite.Id);
             await LoggerAudit(TypeLog.Suppression);
             Console.WriteLine("Activité supprimée avec succès");
-            Navigation.NavigateTo("/Dashboard");
+            activiteSupprimee = true;
         }
     }
 

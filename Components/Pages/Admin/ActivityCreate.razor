@@ -57,7 +57,6 @@
         <section>
             <EditForm Model="activite" OnValidSubmit="CreateActivity" FormName="CreateActivityForm" class="form">
             <DataAnnotationsValidator />
-                <ValidationSummary />
 
                 <div class="form-grid">
                     <!-- Colonne gauche : champs -->
@@ -156,7 +155,7 @@
     private string? errorMessage;
     private bool rechercheEnCours;
 
-    private Utilisateur utilisateur;
+    private Utilisateur? utilisateur;
 
     private List<Categorie> categories = new();
     private int categorieChoisie = 0;
@@ -250,7 +249,7 @@
                 activite.ActiviteCategories.Add(new ActiviteCategorie { ID_Categorie = categorieChoisie });
             }
             await ActiviteService.Add(activite);
-            LoggerAudit(TypeLog.Création);
+            await LoggerAudit(TypeLog.Création);
             activiteCreee = true;
         }
         catch (Exception ex)
