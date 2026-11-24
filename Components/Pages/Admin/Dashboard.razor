@@ -1,11 +1,10 @@
-
 @page "/Dashboard"
 @layout DashboardLayout
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
-
+@using ProjetIntegration.Enums
 @attribute [Authorize(Roles = "Administrateur, Organisateur")]
 
 @inject NavigationManager Navigation
@@ -47,8 +46,7 @@
 
                     <label>Catégorie</label>
 
-                    <select class="form-select"
-                            @bind="selectedCategory">
+                    <select class="form-select" @bind="selectedCategory">
 
                         <option value="">Toutes les catégories</option>
 
@@ -94,18 +92,16 @@
         }
         else
         {
-            @foreach (var a in filteredByCategory)
+            @foreach (Activite a in filteredByCategory)
             {
-                <ListCard
-                    Id="@a.Id"
-                    Activite="@a"
-                    ImageUrl="@a.ImageRef"
-                    Title="@a.Titre"
-                    Date="@a.DateHeure.ToString("MMMM d, yyyy")"
-                    AvailableSpots="@a.CapaciteMax"
-                    Statut="@a.Statut"
-                    IsVisible="false"
-                />
+                <ListCard Id="@a.Id"
+                          Activite="@a"
+                          ImageUrl="@a.ImageRef"
+                          Title="@a.Titre"
+                          Date="@a.DateHeure.ToString("d MMMM yyyy")"
+                          AvailableSpots="@GetAvailableSpots(a)"
+                          Statut="@a.Statut"
+                          IsVisible="true" />
             }
         }
 
@@ -127,17 +123,34 @@
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await activiteService.GetAll();
-
-        categoriesDisponibles =
-            await activiteService.GetAllCategorieNoms();
-
-        isLoad = false;
+        try
+        {
+            activites = await activiteService.GetAllPublic();
+            categoriesDisponibles = await activiteService.GetAllCategorieNoms();
+            Console.WriteLine($"Dashboard : {activites.Count} activités chargées");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Dashboard ERREUR : {ex}");
+        }
+        finally
+        {
+            isLoad = false;
+        }
     }
 
     private void ToggleFilters()
     {
         showFilters = !showFilters;
+    }
+
+    // Places restantes = capacité - inscriptions non annulées
+    private int GetAvailableSpots(Activite a)
+    {
+        int inscrits = a.Inscriptions?
+            .Count(i => i.Statut != StatutInscription.Annulée) ?? 0;
+
+        return a.CapaciteMax - inscrits;
     }
 
     // Recherche par titre
