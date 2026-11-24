@@ -225,11 +225,23 @@
     {
         if (activite != null)
         {
-            titreSupprime = activite.Titre;
-            await ActiviteService.Delete(activite.Id);
-            await LoggerAudit(TypeLog.Suppression);
-            Console.WriteLine("Activité supprimée avec succès");
-            activiteSupprimee = true;
+            try
+            {
+                titreSupprime = activite.Titre;
+                await ActiviteService.Delete(activite.Id);
+                await LoggerAudit(TypeLog.Suppression);
+                Console.WriteLine("Activité supprimée avec succès");
+                activiteSupprimee = true;
+            }
+            catch (Exception ex)
+            {
+                errorMessage = "La suppression de l'activité a échoué. Veuillez réessayer.";
+                Console.WriteLine(ex.Message);
+            }
+            finally
+            {
+                showDeleteModal = false;
+            }
         }
     }
 
