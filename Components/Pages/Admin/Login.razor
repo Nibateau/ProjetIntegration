@@ -61,7 +61,7 @@
 </script>
 @code{
     [CascadingParameter]
-    public HttpContext HttpContext {get; set;}
+    public HttpContext? HttpContext {get; set;}
     public string? errorMessage;
     public string? successMessage;
     [SupplyParameterFromForm]

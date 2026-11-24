@@ -81,7 +81,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<ActiviteCategorie>()
             .HasOne(ac => ac.Activite)
             .WithMany(a => a.ActiviteCategories)
-            .HasForeignKey(ac => ac.ID_Activite);
+            .HasForeignKey(ac => ac.ID_Activite)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<ActiviteCategorie>()
             .HasOne(ac => ac.Categorie)
