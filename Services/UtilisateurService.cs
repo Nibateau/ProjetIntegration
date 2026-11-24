@@ -7,10 +7,12 @@ namespace ProjetIntegration.Services;
 public class UtilisateurService
 {
     private readonly AppDbContext _dbcontext;
+    private readonly LogService _logService;
 
-    public UtilisateurService(AppDbContext dbContext)
+    public UtilisateurService(AppDbContext dbContext, LogService logService)
     {
         _dbcontext = dbContext;
+        _logService = logService;
     }
 
     public async Task<Utilisateur?> Authenticate(string identifiant, string password)
@@ -19,7 +21,7 @@ public class UtilisateurService
 
         if (utilisateur != null)
         {
-            return VerifyPassword(utilisateur, password);
+            return await VerifyPassword(utilisateur, password);
         }
 
         return null;
@@ -46,12 +48,13 @@ public class UtilisateurService
 
     public async Task CreateUserForOrganizationAsync(Utilisateur newUser, int organizationId)
     {
-        newUser = CreatePasswordHash(newUser, newUser.MotDePasseHash);
+        newUser = await CreatePasswordHash(newUser, newUser.MotDePasseHash);
 
         newUser.ID_Organisation = organizationId;
         newUser.Role = "Organisateur";
 
         _dbcontext.Utilisateurs.Add(newUser);
+        await _logService.Add(new Log(TypeLog.Création, $"L'utilisateur {newUser.Identifiant} a été créé pour l'organisation #{organizationId}"));
         await _dbcontext.SaveChangesAsync();
     }
 
@@ -61,33 +64,48 @@ public class UtilisateurService
         if (user != null)
         {
             _dbcontext.Utilisateurs.Remove(user);
+            await _logService.Add(new Log(TypeLog.Suppression, $"L'utilisateur {user.Identifiant} a été supprimé"));
             await _dbcontext.SaveChangesAsync();
         }
     }
 
-    private Utilisateur CreatePasswordHash(Utilisateur user, string plainPwd)
+    public async Task ModifyPassword(string identifiant, string newPwd)
+    {
+        Utilisateur? utilisateur = await _dbcontext.Utilisateurs.FirstOrDefaultAsync(u => u.Identifiant == identifiant);
+
+        if (utilisateur != null)
+        {
+            await CreatePasswordHash(utilisateur, newPwd);
+        }
+    }
+
+    private async Task<Utilisateur> CreatePasswordHash(Utilisateur user, string plainPwd)
     {
         var passwordHasher = new PasswordHasher<Utilisateur>();
         string hash = passwordHasher.HashPassword(user, plainPwd);
         user.MotDePasseHash = hash;
 
+        await _logService.Add(new Log(TypeLog.MotDePasse, $"Le mot de passe de {user.Identifiant} a été modifié"));
         return user;
     }
 
-    private Utilisateur? VerifyPassword(Utilisateur user, string plainPwd)
+    private async Task<Utilisateur?> VerifyPassword(Utilisateur user, string plainPwd)
     {
         var passwordHasher = new PasswordHasher<Utilisateur>();
         PasswordVerificationResult pwdVerRes = passwordHasher.VerifyHashedPassword(user, user.MotDePasseHash, plainPwd);
 
         if (pwdVerRes == PasswordVerificationResult.SuccessRehashNeeded)
         {
-            return CreatePasswordHash(user, plainPwd);
+            await _logService.Add(new Log(TypeLog.Connexion, $"{user.Identifiant} s'est connecté"));
+            return await CreatePasswordHash(user, plainPwd);
         }
         else if (pwdVerRes == PasswordVerificationResult.Success)
         {
+            await _logService.Add(new Log(TypeLog.Connexion, $"{user.Identifiant} s'est connecté"));
             return user;
         }
 
+        await _logService.Add(new Log(TypeLog.Connexion, $"{user.Identifiant} a essayé de se connecté"));
         return null;
     }
 }

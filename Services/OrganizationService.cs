@@ -2,29 +2,32 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using System.IO;
+using ProjetIntegration.Services;
 
 public class OrganizationService
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly AppDbContext _dbContext;
     private readonly EventNotifierService _notifierService;
     private readonly IWebHostEnvironment _environment;
+    private readonly LogService _logService;
 
     public OrganizationService(
-        IDbContextFactory<AppDbContext> dbFactory, 
+        AppDbContext dbContext, 
         EventNotifierService notifierService, 
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        LogService logService)
     {
-        _dbFactory = dbFactory;
+        _dbContext = dbContext;
         _notifierService = notifierService;
         _environment = environment;
+        _logService = logService;
     }
 
     // Read all organizations along with their linked utilisateurs
     public async Task<List<Organization>> GetAllAsync()
     {
-        await using var context = await _dbFactory.CreateDbContextAsync();
         
-        var organizations = await context.Organizations
+        var organizations = await _dbContext.Organizations
             .Include(o => o.Utilisateurs)
             .ToListAsync();
 
@@ -34,9 +37,8 @@ public class OrganizationService
     // Read one organization by ID with its utilisateurs
     public async Task<Organization?> GetByIDAsync(int id)
     {
-        await using var context = await _dbFactory.CreateDbContextAsync();
         
-        var organization = await context.Organizations
+        var organization = await _dbContext.Organizations
             .Include(o => o.Utilisateurs)
             .FirstOrDefaultAsync(o => o.Id == id);
             
@@ -49,31 +51,31 @@ public class OrganizationService
     // Create an organization
     public async Task AddAsync(Organization organization)
     {
-        await using var context = await _dbFactory.CreateDbContextAsync();
         
-        context.Organizations.Add(organization);
-        await context.SaveChangesAsync();
+        _dbContext.Organizations.Add(organization);
+        await _logService.Add(new Log(TypeLog.Création, $"L'organisation \"{organization.Nom}\" a été créée"));
+        await _dbContext.SaveChangesAsync();
     }
 
     // Update an organization
     public async Task UpdateAsync(Organization organization)
     {
-        await using var context = await _dbFactory.CreateDbContextAsync();
         
-        context.Organizations.Update(organization);
-        await context.SaveChangesAsync();
+        _dbContext.Organizations.Update(organization);
+        await _logService.Add(new Log(TypeLog.Modification, $"L'organisation #{organization.Id} \"{organization.Nom}\" a été modifiée"));
+        await _dbContext.SaveChangesAsync();
     }
 
     // Delete an organization
     public async Task DeleteAsync(int id)
     {
-        await using var context = await _dbFactory.CreateDbContextAsync();
         
-        var organization = await context.Organizations.FindAsync(id);
+        var organization = await _dbContext.Organizations.FindAsync(id);
         if (organization != null)
         {
-            context.Organizations.Remove(organization);
-            await context.SaveChangesAsync();
+            _dbContext.Organizations.Remove(organization);
+            await _logService.Add(new Log(TypeLog.Suppression, $"L'organisation #{organization.Id} \"{organization.Nom}\" a été supprimée"));
+            await _dbContext.SaveChangesAsync();
         }
     }
 }
