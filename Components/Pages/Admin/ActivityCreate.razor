@@ -1,17 +1,22 @@
+
 @page "/CreateActivity"
 @layout DashboardLayout
 @rendermode InteractiveServer
+
 @using Microsoft.AspNetCore.Authorization
 @using ProjetIntegration.Enums
 @using ProjetIntegration.Services
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Authorization
+
 @attribute [Authorize(Roles = "Administrateur, Organisateur")]
+
 @inject AddressSuggestionService AddressSuggestionService
 @inject AuthenticationStateProvider AuthProvider
 @inject ActiviteService ActiviteService
 @inject UtilisateurService UtilisateurService
 @inject CategorieService CategorieService
+@inject OrganizationService OrganizationService
 @inject LogService LogService
 @inject NavigationManager Navigation
 @inject ILogger<ActivityCreate> Logger
@@ -37,7 +42,9 @@
             <div class="form-grid">
                 <div class="form-fields">
                     <div class="buttons">
-                        <a href="/Dashboard" class="confirm-link">Retour au tableau de bord</a>
+                        <a href="/Dashboard" class="confirm-link">
+                            Retour au tableau de bord
+                        </a>
                     </div>
                 </div>
             </div>
@@ -54,36 +61,46 @@
         }
 
         <section>
-            <EditForm Model="activite" OnValidSubmit="CreateActivity" FormName="CreateActivityForm" class="form">
-            <DataAnnotationsValidator />
+            <EditForm Model="activite"
+                      OnValidSubmit="CreateActivity"
+                      FormName="CreateActivityForm"
+                      class="form">
+
+                <DataAnnotationsValidator />
 
                 <div class="form-grid">
-                    <!-- Colonne gauche : champs -->
+
                     <div class="form-fields">
+
                         <label for="titre">Titre :</label>
                         <InputText id="titre" @bind-Value="activite.Titre" />
                         <ValidationMessage For="@(() => activite.Titre)" />
 
                         <label for="description">Description :</label>
-                        <InputTextArea id="description" @bind-Value="activite.Description" rows="4" />
+                        <InputTextArea id="description"
+                                       @bind-Value="activite.Description"
+                                       rows="4" />
                         <ValidationMessage For="@(() => activite.Description)" />
 
                         <label for="dateHeure">Date et heure :</label>
-                        <InputDate id="dateHeure" @bind-Value="activite.DateHeure" Type="InputDateType.DateTimeLocal" />
+                        <InputDate id="dateHeure"
+                                   @bind-Value="activite.DateHeure"
+                                   Type="InputDateType.DateTimeLocal" />
                         <ValidationMessage For="@(() => activite.DateHeure)" />
 
-                        
-                        
                         <label for="lieu">Lieu :</label>
 
                         <input id="lieu"
-                            class="form-control"
-                            value="@activite.Lieu"
-                            @oninput="LorsSaisieLieu"
-                            autocomplete="off" />
+                               class="form-control"
+                               value="@activite.Lieu"
+                               @oninput="LorsSaisieLieu"
+                               autocomplete="off" />
+
                         @if (rechercheEnCours)
                         {
-                            <small class="text-muted">Recherche d'adresses...</small>
+                            <small class="text-muted">
+                                Recherche d'adresses...
+                            </small>
                         }
 
                         <ValidationMessage For="@(() => activite.Lieu)" />
@@ -104,10 +121,9 @@
                             </ul>
                         }
 
-
-
                         <label for="capacite">Capacité maximale :</label>
-                        <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" />
+                        <InputNumber id="capacite"
+                                     @bind-Value="activite.CapaciteMax" />
                         <ValidationMessage For="@(() => activite.CapaciteMax)" />
 
                         <label for="statut">Statut :</label>
@@ -118,24 +134,56 @@
                             }
                         </InputSelect>
                         <ValidationMessage For="@(() => activite.Statut)" />
+
+                        <!-- Organisation responsable -->
+                        <label for="organisation">Organisation :</label>
+
+                        <InputSelect id="organisation"
+                                     @bind-Value="activite.ID_Organisation">
+
+                            <option value="0">
+                                Choisir une organisation
+                            </option>
+
+                            @foreach (var organisation in organisations)
+                            {
+                                <option value="@organisation.Id">
+                                    @organisation.Nom
+                                </option>
+                            }
+
+                        </InputSelect>
+
+                        <!-- Catégories -->
                         <label for="categories">Catégories :</label>
-                            <InputSelect id="categories" multiple @bind-Value="categorieChoisie">
-                                @foreach (var categorie in categories)
-                                {
-                                    <option value="@categorie.Id">@categorie.Nom</option>
-                                }
-                            </InputSelect>
+
+                        <InputSelect id="categories"
+                                     multiple
+                                     @bind-Value="categorieChoisie">
+
+                            @foreach (var categorie in categories)
+                            {
+                                <option value="@categorie.Id">
+                                    @categorie.Nom
+                                </option>
+                            }
+
+                        </InputSelect>
+
                         <div class="buttons">
-                            <button type="submit" class="confirm" disabled="@enCours">
+                            <button type="submit"
+                                    class="confirm"
+                                    disabled="@enCours">
                                 @(enCours ? "Création..." : "Créer l'activité")
                             </button>
                         </div>
+
                     </div>
 
-                    <!-- Colonne droite : aperçu de l'image (disponible après la création) -->
                     <div class="form-image">
                         <ImageUpload ActiviteModel="activite" />
                     </div>
+
                 </div>
             </EditForm>
         </section>
@@ -143,6 +191,7 @@
 </div>
 
 @code {
+
     private Activite activite = new()
     {
         Statut = StatutActivité.Ouverte,
@@ -157,15 +206,21 @@
     private Utilisateur? utilisateur;
 
     private List<Categorie> categories = new();
+
+    private List<Organization> organisations = new();
+
     private int categorieChoisie = 0;
+
+    private List<AddressSuggestionService.AddressSuggestion> suggestions = new();
+
+    private CancellationTokenSource? rechercheCts;
+
     protected override async Task OnInitializedAsync()
     {
         categories = await CategorieService.GetAllCategoriesAsync();
+
+     organisations = await OrganizationService.GetAllAsync();
     }
-
-    private List<AddressSuggestionService.AddressSuggestion> suggestions = new();
-    private CancellationTokenSource? rechercheCts;
-
 
     private async Task LorsSaisieLieu(ChangeEventArgs e)
     {
@@ -173,14 +228,13 @@
         await RechercherLieux();
     }
 
-
-
     private async Task RechercherLieux()
     {
         rechercheCts?.Cancel();
         rechercheCts?.Dispose();
 
         rechercheCts = new CancellationTokenSource();
+
         var cts = rechercheCts;
         var token = cts.Token;
 
@@ -228,7 +282,8 @@
         }
     }
 
-    private void SelectionnerLieu(AddressSuggestionService.AddressSuggestion suggestion)
+    private void SelectionnerLieu(
+        AddressSuggestionService.AddressSuggestion suggestion)
     {
         activite.Lieu = suggestion.Label;
         suggestions.Clear();
@@ -243,17 +298,31 @@
 
         try
         {
+            if (activite.ID_Organisation <= 0)
+            {
+                errorMessage = "Veuillez choisir une organisation.";
+                return;
+            }
+
             if (categorieChoisie != 0)
             {
-                activite.ActiviteCategories.Add(new ActiviteCategorie { ID_Categorie = categorieChoisie });
+                activite.ActiviteCategories.Add(
+                    new ActiviteCategorie
+                    {
+                        ID_Categorie = categorieChoisie
+                    });
             }
+
             await ActiviteService.Add(activite);
+
             await LoggerAudit(TypeLog.Création);
+
             activiteCreee = true;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Échec de la création de l'activité");
+
             errorMessage = "La création de l'activité a échoué. Veuillez réessayer.";
         }
         finally
@@ -262,16 +331,23 @@
         }
     }
 
-    private async Task LoggerAudit(TypeLog typeLog) 
+    private async Task LoggerAudit(TypeLog typeLog)
     {
         var state = await AuthProvider.GetAuthenticationStateAsync();
-        string userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        string? userId = state.User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
         if (int.TryParse(userId, out int userId_int))
         {
             utilisateur = await UtilisateurService.GetUtilisateurById(userId_int);
-            Log log = new Log(utilisateur, typeLog, $"");
-            //Console.WriteLine("TEST");
-            await LogService.Add(log);
+
+            if (utilisateur != null)
+            {
+                Log log = new Log(utilisateur, typeLog, "");
+
+                await LogService.Add(log);
+            }
         }
     }
 }
