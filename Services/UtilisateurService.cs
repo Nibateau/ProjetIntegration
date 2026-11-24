@@ -19,6 +19,7 @@ public class UtilisateurService
 
         if (utilisateur != null)
         {
+            if (string.IsNullOrEmpty(utilisateur.MotDePasseHash)) return null;
             return VerifyPassword(utilisateur, password);
         }
 
