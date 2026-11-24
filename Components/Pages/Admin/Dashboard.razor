@@ -7,18 +7,25 @@
 @inject ActiviteService activiteService
 <div class="container">
     <div class="card-grid">
-        @foreach (var a in activites)
+        @if (activites.Count() == 0)
         {
-            <ListCard
-                Id="@a.Id"
-                Activite="@a"
-                ImageUrl="@a.ImageRef"
-                Title="@a.Titre"
-                Date="@a.DateHeure.ToString("MMMM d, yyyy")"
-                AvailableSpots="@a.CapaciteMax"
-                Statut="@a.Statut"
-                IsVisible="false"
-            />
+            <h4>Aucunes activités n'est encore ...</h4>
+        } 
+        else
+        {
+            @foreach (var a in activites)
+            {
+                <ListCard
+                    Id="@a.Id"
+                    Activite="@a"
+                    ImageUrl="@a.ImageRef"
+                    Title="@a.Titre"
+                    Date="@a.DateHeure.ToString("MMMM d, yyyy")"
+                    AvailableSpots="@a.CapaciteMax"
+                    Statut="@a.Statut"
+                    IsVisible="false"
+                />
+            }
         }
     </div>
 </div>
