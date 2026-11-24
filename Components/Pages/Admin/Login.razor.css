@@ -61,15 +61,15 @@ section {
 }
 
 .form ::deep input.valid.modified {
-    border: 2px solid #28a745;
+    border: 2px solid #68B545;
 }
 
 .form ::deep input.invalid {
-    border: 2px solid #dc3545;
+    border: 2px solid #E5004D;
 }
 
 .form ::deep .validation-message {
-    color: #dc3545;
+    color: #E5004D;
     font-size: 0.85em;
     margin-top: 4px;
     margin-bottom: 0;

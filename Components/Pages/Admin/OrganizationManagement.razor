@@ -269,11 +269,12 @@
         try
         {
             await OrganizationService.AddAsync(newOrganization);
+            organizations?.Add(newOrganization);
             feedbackMessage = $"L'organisation « {newOrganization.Nom} » a été créée avec succès !";
             feedbackAlertClass = "feedback-success";
+            
             newOrganization = new();
             showCreateForm = false;
-            await LoadOrganizations();
         }
         catch (Exception ex)
         {
@@ -299,10 +300,10 @@
         try
         {
             await OrganizationService.DeleteAsync(orgToDelete.Id);
+            organizations?.Remove(orgToDelete);
             feedbackMessage = $"L'organisation « {orgToDelete.Nom} » a été supprimée avec succès.";
             feedbackAlertClass = "feedback-warning";
             orgToDelete = null;
-            await LoadOrganizations();
         }
         catch (Exception ex)
         {
@@ -334,7 +335,7 @@
             selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
             await LoadOrganizations();
 
-            feedbackMessage = "Le membre a été supprimé définitivement avec succès !";
+            feedbackMessage = "Le membre a été supprimé avec succès !";
             feedbackAlertClass = "feedback-success";
         }
         catch (Exception ex)

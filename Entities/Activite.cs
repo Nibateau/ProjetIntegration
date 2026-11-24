@@ -36,4 +36,23 @@ public class Activite : Entity
 
     public int? ID_Organisation { get; set; }
 
+    // override object.Equals
+    public override bool Equals(Object? obj)
+    {
+
+        if (obj == null || obj is not Activite)
+        {
+            return false;
+        }
+        
+        Activite act = (Activite) obj;
+        return act.Id == Id && act.Titre == Titre && act.DateCreation == DateCreation;
+    }
+    
+    // override object.GetHashCode
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Id, Titre, DateCreation);
+    }
+
 }
