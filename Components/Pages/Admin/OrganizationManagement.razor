@@ -4,10 +4,12 @@
 @inject NavigationManager Navigation
 @inject OrganizationService OrganizationService
 @inject UtilisateurService UtilisateurService
+@inject ActivationCompteService Activation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using ProjetIntegration.Services
+@using System.ComponentModel.DataAnnotations
 @attribute [Authorize]
 
 <div class="org-container">
@@ -180,11 +182,8 @@
                             <label for="memberIdentifiant">Identifiant</label>
                             <InputText id="memberIdentifiant" @bind-Value="newMember.Identifiant" placeholder="Courriel..." />
 
-                            <label for="memberPassword">Mot de passe</label>
-                            <InputText id="memberPassword" @bind-Value="newMember.MotDePasseHash" placeholder="Mot de passe..." />
-
                             <div class="buttons full">
-                                <button type="submit" class="confirm">Créer &amp; ajouter le membre</button>
+                                <button type="submit" class="confirm">Créer &amp; envoyer l'activation</button>
                             </div>
                         </EditForm>
                     </div>
@@ -222,7 +221,15 @@
     private Organization? orgToDelete;
     private Utilisateur? userToDelete;
 
-    private Utilisateur newMember = new();
+    private NouveauMembreModele newMember = new();
+
+    private class NouveauMembreModele
+    {
+        [Required(ErrorMessage = "L'adresse courriel est obligatoire.")]
+        [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "L'identifiant doit être une adresse courriel valide.")]
+        public string Identifiant { get; set; } = string.Empty;
+    }
+    
     private bool showCreateForm = false;
 
     private string? feedbackMessage;
@@ -360,21 +367,28 @@
         if (selectedOrganization == null || string.IsNullOrWhiteSpace(newMember.Identifiant)) return;
 
         try
-        {
-            await UtilisateurService.CreateUserForOrganizationAsync(newMember, selectedOrganization.Id);
+            {
+                var erreur = await Activation.CreerCompteAsync(newMember.Identifiant, "Organisateur", selectedOrganization.Id, Navigation.BaseUri);
 
-            selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
-            newMember = new(); 
-            await LoadOrganizations();
+                if (erreur != null)
+                {
+                    feedbackMessage = erreur;
+                    feedbackAlertClass = "feedback-danger";
+                    return;
+                }
 
-            feedbackMessage = "Le nouveau membre a été créé et assigné avec succès !";
-            feedbackAlertClass = "feedback-success";
-        }
-        catch (Exception ex)
-        {
-            feedbackMessage = $"Erreur lors de la création du membre : {ex.Message}";
-            feedbackAlertClass = "feedback-danger";
-        }
+                selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
+                newMember = new();
+                await LoadOrganizations();
+
+                feedbackMessage = "Le compte a été créé. Un courriel d'activation a été envoyé !";
+                feedbackAlertClass = "feedback-success";
+            }
+            catch (Exception ex)
+            {
+                feedbackMessage = $"Erreur lors de la création du membre : {ex.Message}";
+                feedbackAlertClass = "feedback-danger";
+            }
     }
 
     private void CloseModal()

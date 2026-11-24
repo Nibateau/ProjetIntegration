@@ -1,42 +1,189 @@
+
 @page "/Dashboard"
 @layout DashboardLayout
-@rendermode InteractiveServer
-@inject NavigationManager Navigation
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+
 @attribute [Authorize(Roles = "Administrateur, Organisateur")]
+
+@inject NavigationManager Navigation
 @inject ActiviteService activiteService
+
 <div class="container">
-    <div class="card-grid">
-        @foreach (var a in activites)
+
+    <div class="search-container">
+
+        <div class="search-bar">
+
+            <i class="bi bi-search search-icon"></i>
+
+            <input id="recherche"
+                   type="search"
+                   placeholder="Rechercher une activité"
+                   @bind="searchText"
+                   @bind:event="oninput" />
+
+            <div class="search-divider"></div>
+
+            <button type="button"
+                    class="filter-button"
+                    @onclick="ToggleFilters">
+
+                <i class="bi bi-sliders"></i>
+                <span>Filtres</span>
+                <i class="bi bi-chevron-down"></i>
+
+            </button>
+
+        </div>
+
+        @if (showFilters)
         {
-            <ListCard
-                Id="@a.Id"
-                Activite="@a"
-                ImageUrl="@a.ImageRef"
-                Title="@a.Titre"
-                Date="@a.DateHeure.ToString("MMMM d, yyyy")"
-                AvailableSpots="@a.CapaciteMax"
-                Statut="@a.Statut"
-                IsVisible="false"
-            />
+            <div class="filter-panel">
+
+                <div class="filter-group">
+
+                    <label>Catégorie</label>
+
+                    <select class="form-select"
+                            @bind="selectedCategory">
+
+                        <option value="">Toutes les catégories</option>
+
+                        @foreach (string nom in categoriesDisponibles)
+                        {
+                            <option value="@nom">@nom</option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="filter-actions">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="ApplyCategoryFilter">
+                        Rechercher
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            @onclick="ToggleFilters">
+                        Fermer
+                    </button>
+
+                </div>
+
+            </div>
         }
+
     </div>
+
+    <div class="card-grid">
+        @if (activites.Count() == 0)
+        {
+            <h4>Aucunes activités n'est encore ...</h4>
+        } 
+        else
+        {
+            @foreach (var a in activites)
+            {
+                <ListCard
+                    Id="@a.Id"
+                    Activite="@a"
+                    ImageUrl="@a.ImageRef"
+                    Title="@a.Titre"
+                    Date="@a.DateHeure.ToString("MMMM d, yyyy")"
+                    AvailableSpots="@a.CapaciteMax"
+                    Statut="@a.Statut"
+                    IsVisible="false"
+                />
+            }
+
+        @if (isLoad)
+        {
+            <p>Chargement des activités...</p>
+        }
+        else if (!filteredByCategory.Any())
+        {
+            <p>Aucune activité ne correspond à votre recherche.</p>
+        }
+        else
+        {
+            @foreach (var a in filteredByCategory)
+            {
+                <ListCard
+                    Id="@a.Id"
+                    Activite="@a"
+                    ImageUrl="@a.ImageRef"
+                    Title="@a.Titre"
+                    Date="@a.DateHeure.ToString("MMMM d, yyyy")"
+                    AvailableSpots="@a.CapaciteMax"
+                    Statut="@a.Statut"
+                    IsVisible="false"
+                />
+            }
+        }
+
+    </div>
+
 </div>
 
-@code{
-    private List<Activite> activites = new List<Activite>();
-    [CascadingParameter]
-    private Task<AuthenticationState>? authenticationState {get; set;}
+@code {
 
-    private System.Security.Claims.ClaimsPrincipal? user;
+    private List<Activite> activites = new();
+    private List<string> categoriesDisponibles = new();
+
+    private bool isLoad = true;
+    private bool showFilters = false;
+
+    private string selectedCategory = string.Empty;
+    private string appliedCategory = string.Empty;
+    private string searchText = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
-        if(authenticationState != null)
-        {
-            var authState = await authenticationState;
-            user = authState.User;
-        }
         activites = await activiteService.GetAll();
+
+        categoriesDisponibles =
+            await activiteService.GetAllCategorieNoms();
+
+        isLoad = false;
     }
+
+    private void ToggleFilters()
+    {
+        showFilters = !showFilters;
+    }
+
+    // Recherche par titre
+    private IEnumerable<Activite> filteredActivites =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? activites
+            : activites.Where(a =>
+                a.Titre.Contains(
+                    searchText.Trim(),
+                    StringComparison.CurrentCultureIgnoreCase));
+
+    // Recherche par titre et catégorie
+    private IEnumerable<Activite> filteredByCategory =>
+        string.IsNullOrWhiteSpace(appliedCategory)
+            ? filteredActivites
+            : filteredActivites.Where(a =>
+                a.ActiviteCategories.Any(ac =>
+                    string.Equals(
+                        ac.Categorie.Nom?.Trim(),
+                        appliedCategory.Trim(),
+                        StringComparison.OrdinalIgnoreCase)));
+
+    // Appliquer le filtre
+    private void ApplyCategoryFilter()
+    {
+        appliedCategory = selectedCategory;
+        showFilters = false;
+    }
+
 }
