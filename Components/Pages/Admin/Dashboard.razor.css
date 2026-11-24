@@ -1,3 +1,187 @@
+
+/* --------------------------------------------------
+   BARRE DE RECHERCHE
+   -------------------------------------------------- */
+
+.search-container {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    margin: 20px auto;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 55px;
+    background: white;
+    border: 1px solid #dcdcdc;
+    border-radius: 0;
+    padding: 0 12px 0 18px;
+    gap: 12px;
+    box-sizing: border-box;
+    transition: box-shadow 0.2s;
+}
+
+.search-bar:focus-within {
+    border-color: #888;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ICÔNE ET CHAMP DE RECHERCHE */
+
+.search-icon {
+    color: #777;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.search-bar input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #333;
+    font-size: 15px;
+    box-shadow: none;
+}
+
+.search-bar input:focus {
+    box-shadow: none;
+}
+
+/* SÉPARATEUR */
+
+.search-divider {
+    height: 28px;
+    width: 1px;
+    background: #dedede;
+    flex-shrink: 0;
+}
+
+/* --------------------------------------------------
+   BOUTON FILTRES
+   -------------------------------------------------- */
+
+.filter-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background-color: #0B2341;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+}
+
+.filter-button i {
+    color: white;
+    font-size: 16px;
+}
+
+.filter-button:hover,
+.filter-button:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+    color: white;
+}
+
+.filter-button:hover i,
+.filter-button:focus i {
+    color: white;
+}
+
+/* --------------------------------------------------
+   MENU DÉROULANT DES FILTRES
+   -------------------------------------------------- */
+
+.filter-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 320px;
+    padding: 20px;
+    background: white;
+    border-radius: 0;
+    border: 1px solid #ddd;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    color: #333;
+    box-sizing: border-box;
+}
+
+/* GROUPES DE FILTRES */
+
+.filter-group {
+    margin-bottom: 15px;
+}
+
+.filter-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #333;
+}
+
+/* MENUS DE SÉLECTION */
+
+@supports (appearance: base-select) {
+    .filter-panel .form-select,
+    .filter-panel .form-select::picker(select) {
+        appearance: base-select;
+    }
+
+    .filter-panel .form-select option::checkmark {
+        display: none;
+    }
+
+    .filter-panel .form-select::picker-icon {
+        display: none;
+    }
+
+    .filter-panel .form-select {
+        border-radius: 0;
+        border: 1px solid #dcdcdc;
+        background-color: #fff;
+        padding: 0.375rem 0.75rem;
+        color: #000;
+    }
+
+    .filter-panel .form-select::picker(select) {
+        border: 1px solid #dcdcdc;
+        border-radius: 0;
+        padding: 0;
+    }
+
+    .filter-panel .form-select option {
+        color: #000;
+    }
+
+    .filter-panel .form-select option:hover,
+    .filter-panel .form-select option:focus,
+    .filter-panel .form-select option:checked:hover {
+        background-color: #0d6efd;
+        color: #fff;
+    }
+}
+
+/* --------------------------------------------------
+   DASHBOARD
+   -------------------------------------------------- */
+
 .card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 500px));
@@ -31,6 +215,16 @@
     overflow: hidden;
 }
 
+.card-grid > p {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 25px;
+    background: #ffffff;
+    color: #0B2341;
+    text-align: center;
+    font-weight: bold;
+}
+
 @media (min-width: 640px) {
     .card-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -40,5 +234,23 @@
 @media (min-width: 1024px) {
     .card-grid {
         grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* PETITS ÉCRANS */
+
+@media (max-width: 480px) {
+    .filter-panel {
+        width: 100%;
+    }
+
+    .search-bar {
+        gap: 8px;
+        padding: 0 8px;
+    }
+
+    .filter-button {
+        padding: 0 10px;
+        font-size: 12px;
     }
 }

@@ -163,7 +163,21 @@ section {
     margin-top: 4px;
 }
 
-
+.form .confirm,
+.confirm-link {
+    flex: 1;
+    padding: 14px;
+    background-color: #0B2341;
+    color: white;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+}
 /* --------------------------------------------------
    FILE UPLOAD
    -------------------------------------------------- */

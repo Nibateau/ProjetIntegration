@@ -12,6 +12,8 @@ public class Utilisateur : Entity
     public string MotDePasseHash { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
 
+    public string? Token { get; set; }
+
     [NotMapped]
     public bool RememberMe { get; set; } = true;
 

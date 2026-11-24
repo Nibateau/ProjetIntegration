@@ -5,13 +5,13 @@
 @using ProjetIntegration.Enums
 @using ProjetIntegration.Services
 @using System.Security.Claims
-@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @attribute [Authorize(Roles = "Administrateur, Organisateur")]
 @inject AddressSuggestionService AddressSuggestionService
 @inject AuthenticationStateProvider AuthProvider
 @inject ActiviteService ActiviteService
 @inject UtilisateurService UtilisateurService
+@inject CategorieService CategorieService
 @inject LogService LogService
 @inject NavigationManager Navigation
 @inject ILogger<ActivityCreate> Logger
@@ -55,8 +55,7 @@
 
         <section>
             <EditForm Model="activite" OnValidSubmit="CreateActivity" FormName="CreateActivityForm" class="form">
-                <DataAnnotationsValidator />
-                <ValidationSummary />
+            <DataAnnotationsValidator />
 
                 <div class="form-grid">
                     <!-- Colonne gauche : champs -->
@@ -119,7 +118,13 @@
                             }
                         </InputSelect>
                         <ValidationMessage For="@(() => activite.Statut)" />
-
+                        <label for="categories">Catégories :</label>
+                            <InputSelect id="categories" multiple @bind-Value="categorieChoisie">
+                                @foreach (var categorie in categories)
+                                {
+                                    <option value="@categorie.Id">@categorie.Nom</option>
+                                }
+                            </InputSelect>
                         <div class="buttons">
                             <button type="submit" class="confirm" disabled="@enCours">
                                 @(enCours ? "Création..." : "Créer l'activité")
@@ -149,79 +154,85 @@
     private string? errorMessage;
     private bool rechercheEnCours;
 
-    private Utilisateur utilisateur;
+    private Utilisateur? utilisateur;
 
-    
-private List<AddressSuggestionService.AddressSuggestion> suggestions = new();
-private CancellationTokenSource? rechercheCts;
-
-
-private async Task LorsSaisieLieu(ChangeEventArgs e)
-{
-    activite.Lieu = e.Value?.ToString() ?? string.Empty;
-    await RechercherLieux();
-}
-
-
-
-private async Task RechercherLieux()
-{
-    rechercheCts?.Cancel();
-    rechercheCts?.Dispose();
-
-    rechercheCts = new CancellationTokenSource();
-    var cts = rechercheCts;
-    var token = cts.Token;
-
-    suggestions.Clear();
-
-    if (activite.Lieu.Trim().Length < 3)
+    private List<Categorie> categories = new();
+    private int categorieChoisie = 0;
+    protected override async Task OnInitializedAsync()
     {
-        rechercheEnCours = false;
-        return;
+        categories = await CategorieService.GetAllCategoriesAsync();
     }
 
-    rechercheEnCours = true;
+    private List<AddressSuggestionService.AddressSuggestion> suggestions = new();
+    private CancellationTokenSource? rechercheCts;
 
-    try
+
+    private async Task LorsSaisieLieu(ChangeEventArgs e)
     {
-        await Task.Delay(500, token);
-
-        var resultats = await AddressSuggestionService.SearchAddressesAsync(
-            activite.Lieu, token);
-
-        if (!token.IsCancellationRequested)
-        {
-            suggestions = resultats;
-        }
+        activite.Lieu = e.Value?.ToString() ?? string.Empty;
+        await RechercherLieux();
     }
-    catch (OperationCanceledException)
-    {
-        // Une recherche plus récente a remplacé celle-ci.
-    }
-    catch (Exception ex)
-    {
-        Logger.LogWarning(ex, "Erreur lors de la recherche d'adresses.");
 
-        if (!token.IsCancellationRequested)
-        {
-            suggestions.Clear();
-        }
-    }
-    finally
+
+
+    private async Task RechercherLieux()
     {
-        if (ReferenceEquals(rechercheCts, cts))
+        rechercheCts?.Cancel();
+        rechercheCts?.Dispose();
+
+        rechercheCts = new CancellationTokenSource();
+        var cts = rechercheCts;
+        var token = cts.Token;
+
+        suggestions.Clear();
+
+        if (activite.Lieu.Trim().Length < 3)
         {
             rechercheEnCours = false;
+            return;
+        }
+
+        rechercheEnCours = true;
+
+        try
+        {
+            await Task.Delay(500, token);
+
+            var resultats = await AddressSuggestionService.SearchAddressesAsync(
+                activite.Lieu, token);
+
+            if (!token.IsCancellationRequested)
+            {
+                suggestions = resultats;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Une recherche plus récente a remplacé celle-ci.
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Erreur lors de la recherche d'adresses.");
+
+            if (!token.IsCancellationRequested)
+            {
+                suggestions.Clear();
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(rechercheCts, cts))
+            {
+                rechercheEnCours = false;
+            }
         }
     }
-}
 
-private void SelectionnerLieu(AddressSuggestionService.AddressSuggestion suggestion)
-{
-    activite.Lieu = suggestion.Label;
-    suggestions.Clear();
-}
+    private void SelectionnerLieu(AddressSuggestionService.AddressSuggestion suggestion)
+    {
+        activite.Lieu = suggestion.Label;
+        suggestions.Clear();
+    }
 
     private async Task CreateActivity()
     {
@@ -229,11 +240,14 @@ private void SelectionnerLieu(AddressSuggestionService.AddressSuggestion suggest
 
         enCours = true;
         errorMessage = null;
-
         try
         {
+            if (categorieChoisie != 0)
+            {
+                activite.ActiviteCategories.Add(new ActiviteCategorie { ID_Categorie = categorieChoisie });
+            }
             await ActiviteService.Add(activite);
-            LoggerAudit(TypeLog.Création);
+            await LoggerAudit(TypeLog.Création);
             activiteCreee = true;
         }
         catch (Exception ex)

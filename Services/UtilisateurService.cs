@@ -21,7 +21,8 @@ public class UtilisateurService
 
         if (utilisateur != null)
         {
-            return await VerifyPassword(utilisateur, password);
+            if (string.IsNullOrEmpty(utilisateur.MotDePasseHash)) return null;
+            return VerifyPassword(utilisateur, password);
         }
 
         return null;
