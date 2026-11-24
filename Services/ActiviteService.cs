@@ -90,6 +90,7 @@ public class ActiviteService
         if (activite is null) throw new InvalidOperationException("ACTIVITY NOT FOUND");
 
         activite.Inscriptions = await _dbContext.Inscriptions.AsNoTracking().Where(i => i.ID_Activite == id).ToListAsync();
+        activite.ActiviteCategories = await _dbContext.Set<ActiviteCategorie>().AsNoTracking().Where(ac => ac.ID_Activite == id).ToListAsync();
         return activite;
     }
 
@@ -258,13 +259,40 @@ public class ActiviteService
         Utilisateur? utilisateur = await _dbContext.Utilisateurs.FirstOrDefaultAsync(u => u.Id == id);
         return utilisateur;
     }
+
+    public async Task UpdateCategorie(int activiteId, int categorieId)
+    {
+        // Chercher les anciennes associations de cette activité
+        var anciennes = await _dbContext.Set<ActiviteCategorie>()
+            .Where(ac => ac.ID_Activite == activiteId)
+            .ToListAsync();
+
+        // Les supprimer
+        _dbContext.RemoveRange(anciennes);
+
+        //  Ajouter la nouvelle (0 = aucune catégorie)
+        if (categorieId != 0)
+        {
+            _dbContext.Add(new ActiviteCategorie
+            {
+                ID_Activite = activiteId,
+                ID_Categorie = categorieId
+            });
+        }
+
+        // Un seul SaveChanges : suppression et ajout se font ensemble
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task<List<string>> GetAllCategorieNoms()
+    {
+        return await _dbContext.Categories
+            .Where(c => c.Nom != null)
+            .Select(c => c.Nom!)
+            .Distinct()
+            .OrderBy(n => n)
+            .ToListAsync();
+    }
+}
     
-public async Task<List<string>> GetAllCategorieNoms()
-{
-    return await _dbContext.Categories
-        .Where(c => c.Nom != null)
-        .Select(c => c.Nom!)
-        .Distinct()
-        .OrderBy(n => n)
-        .ToListAsync();
-}}
+

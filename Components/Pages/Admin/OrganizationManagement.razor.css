@@ -64,19 +64,19 @@ header h1 {
 .feedback-success {
     background-color: #d1e7dd;
     border-color: #badbcc;
-    color: #0f5132;
+    color: #68B545;
 }
 
 .feedback-warning {
     background-color: #fff3cd;
     border-color: #ffecb5;
-    color: #664d03;
+    color: #ED8C00;
 }
 
 .feedback-danger {
     background-color: #f8d7da;
     border-color: #f5c2c7;
-    color: #842029;
+    color: #E5004D;
 }
 
 .feedback-close {
@@ -237,13 +237,13 @@ header h1 {
 .org-container ::deep .form input.valid.modified,
 .org-container ::deep .form textarea.valid.modified,
 .org-container ::deep .form select.valid.modified {
-    border: 2px solid #28a745;
+    border: 2px solid #68B545;
 }
 
 .org-container ::deep .form input.invalid,
 .org-container ::deep .form textarea.invalid,
 .org-container ::deep .form select.invalid {
-    border: 2px solid #dc3545;
+    border: 2px solid #E5004D;
 }
 
 /* Hover / focus must beat the validation borders above */
@@ -263,7 +263,7 @@ header h1 {
 }
 
 .org-container ::deep .form .validation-message {
-    color: #dc3545;
+    color: #E5004D;
     font-size: 0.85em;
     margin-top: 4px;
     margin-bottom: 0;
@@ -272,7 +272,7 @@ header h1 {
 .org-container ::deep .form .validation-errors {
     margin: 10px 0;
     padding-left: 18px;
-    color: #dc3545;
+    color: #E5004D;
 }
 
 /* ---------- Buttons ---------- */
@@ -343,12 +343,12 @@ header h1 {
 }
 
 .delete-btn {
-    background-color: #dc3545;
+    background-color: #E5004D;
 }
 
 .delete-btn:hover,
 .delete-btn:focus {
-    background-color: #bb2d3b;
+    background-color: #E5004D;
     border-color: #F3E700;
 }
 

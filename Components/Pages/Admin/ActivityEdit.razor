@@ -7,6 +7,7 @@
 @inject AuthenticationStateProvider AuthProvider
 @rendermode InteractiveServer
 @layout DashboardLayout
+@inject CategorieService CategorieService
 @using System.Threading.Tasks
 @using ProjetIntegration.Enums
 @inject ActiviteService ActiviteService
@@ -23,10 +24,10 @@
             <a href="/Dashboard" class="back-btn" aria-label="Retour">
                 <i class="fa fa-arrow-left"></i>
             </a>
-            <h1>Modifier l'activité</h1>
+            <h1>@(activiteSupprimee ? "Activité supprimée" : activiteModifiee ? "Activité modifiée" : "Modifier l'activité")</h1>
         </div>
 
-        @if (activite != null)
+        @if (activite != null  && !activiteSupprimee)
         {
             <a href="/showInscription/@Id" class="inscriptions-btn">
                 Voir les inscriptions
@@ -46,12 +47,43 @@
     {
         <p>Chargement...</p>
     }
+    else if (activiteSupprimee)
+    {
+        <div class="alert alert-success my-3" role="status">
+            L'activité « @titreSupprime » a été supprimée avec succès.
+        </div>
+
+        <section>
+            <div class="form-grid">
+                <div class="form-fields">
+                    <div class="buttons">
+                        <a href="/Dashboard" class="confirm-link">Retour au tableau de bord</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+    else if (activiteModifiee)
+    {
+        <div class="alert alert-success my-3" role="status">
+            L'activité « @activite.Titre » a été modifiée avec succès.
+        </div>
+
+        <section>
+            <div class="form-grid">
+                <div class="form-fields">
+                    <div class="buttons">
+                        <a href="/Dashboard" class="confirm-link">Retour au tableau de bord</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
     else
     {
         <section>
             <EditForm Model="activite" OnValidSubmit="Save" FormName="SaveActivityForm" class="form">
                 <DataAnnotationsValidator />
-                <ValidationSummary />
 
                 <div class="form-grid">
                     <!-- Colonne gauche : champs -->
@@ -81,6 +113,14 @@
                         </InputSelect>
                         <ValidationMessage For="@(() => activite.Statut)" />
 
+                        <label for="categorie">Catégorie :</label>
+                        <InputSelect id="categorie" @bind-Value="categorieChoisie">
+                            <option value="0">-- Choisir une catégorie --</option>
+                            @foreach (var categorie in categories)
+                            {
+                                <option value="@categorie.Id">@categorie.Nom</option>
+                            }
+                        </InputSelect>
                         <div class="buttons">
                             <button type="submit" class="confirm">Enregistrer</button>
                             <button type="button" class="confirm delete-btn" @onclick="PromptDeleteActivity">Supprimer</button>
@@ -119,13 +159,19 @@
     private Activite? activite;
     private string? errorMessage = string.Empty;
     private bool showDeleteModal = false;
-
+    private bool activiteModifiee = false;
+    private bool activiteSupprimee = false;
+    private string titreSupprime = string.Empty;
+    private List<Categorie> categories = new();
+    private int categorieChoisie = 0;
     private Utilisateur? utilisateur;
     protected override async Task OnInitializedAsync()
     {
         try
         {
             activite = await ActiviteService.GetByID(Id);
+            categories = await CategorieService.GetAllCategoriesAsync();
+            categorieChoisie = activite?.ActiviteCategories.FirstOrDefault()?.ID_Categorie ?? 0;
             if (activite == null)
             {
                 errorMessage = $"L'activité avec l'ID {Id} n'a pas été trouvée dans la base de données.";
@@ -140,10 +186,28 @@
     private async Task Save()
     {
         if (activite != null)
-        {
+        {   
+            // Récupérer la catégorie sélectionnée
+            var ancienneCategorie = activite.ActiviteCategories.FirstOrDefault();
+            if (ancienneCategorie != null)
+            {
+                ancienneCategorie.ID_Categorie = categorieChoisie;
+            }
+            else if (categorieChoisie != 0)
+            {
+                activite.ActiviteCategories.Add(new ActiviteCategorie
+                {
+                    ID_Activite = activite.Id,
+                    ID_Categorie = categorieChoisie
+                });
+            }
+            else
+            {
+                activite.ActiviteCategories.Clear();
+            }
             await ActiviteService.Update(activite);
             await LoggerAudit(TypeLog.Modification);
-            Navigation.NavigateTo("/Dashboard");
+            activiteModifiee = true;
         }
     }
 
@@ -161,10 +225,23 @@
     {
         if (activite != null)
         {
-            await ActiviteService.Delete(activite.Id);
-            await LoggerAudit(TypeLog.Suppression);
-            Console.WriteLine("Activité supprimée avec succès");
-            Navigation.NavigateTo("/Dashboard");
+            try
+            {
+                titreSupprime = activite.Titre;
+                await ActiviteService.Delete(activite.Id);
+                await LoggerAudit(TypeLog.Suppression);
+                Console.WriteLine("Activité supprimée avec succès");
+                activiteSupprimee = true;
+            }
+            catch (Exception ex)
+            {
+                errorMessage = "La suppression de l'activité a échoué. Veuillez réessayer.";
+                Console.WriteLine(ex.Message);
+            }
+            finally
+            {
+                showDeleteModal = false;
+            }
         }
     }
 

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProjetIntegration;
 
@@ -14,11 +15,14 @@ public class UtilisateurService
 
     public async Task<Utilisateur?> Authenticate(string identifiant, string password)
     {
-        Utilisateur? utilisateur = await _dbcontext.Utilisateurs.FirstOrDefaultAsync(u => 
-            u.Identifiant == identifiant && u.MotDePasseHash == password
-        );
-    
-        return utilisateur;
+        Utilisateur? utilisateur = await _dbcontext.Utilisateurs.FirstOrDefaultAsync(u => u.Identifiant == identifiant);
+
+        if (utilisateur != null)
+        {
+            return VerifyPassword(utilisateur, password);
+        }
+
+        return null;
     }
 
     public async Task<Utilisateur?> GetUtilisateurByIdentifiantAsync(string identifiant)
@@ -42,13 +46,15 @@ public class UtilisateurService
 
     public async Task CreateUserForOrganizationAsync(Utilisateur newUser, int organizationId)
     {
+        newUser = CreatePasswordHash(newUser, newUser.MotDePasseHash);
+
         newUser.ID_Organisation = organizationId;
-        newUser.Role = "Organisateur"; // Automatically set the role here
-        
+        newUser.Role = "Organisateur";
+
         _dbcontext.Utilisateurs.Add(newUser);
         await _dbcontext.SaveChangesAsync();
     }
-    
+
     public async Task DeleteAsync(int id)
     {
         var user = await _dbcontext.Utilisateurs.FindAsync(id);
@@ -57,5 +63,31 @@ public class UtilisateurService
             _dbcontext.Utilisateurs.Remove(user);
             await _dbcontext.SaveChangesAsync();
         }
+    }
+
+    private Utilisateur CreatePasswordHash(Utilisateur user, string plainPwd)
+    {
+        var passwordHasher = new PasswordHasher<Utilisateur>();
+        string hash = passwordHasher.HashPassword(user, plainPwd);
+        user.MotDePasseHash = hash;
+
+        return user;
+    }
+
+    private Utilisateur? VerifyPassword(Utilisateur user, string plainPwd)
+    {
+        var passwordHasher = new PasswordHasher<Utilisateur>();
+        PasswordVerificationResult pwdVerRes = passwordHasher.VerifyHashedPassword(user, user.MotDePasseHash, plainPwd);
+
+        if (pwdVerRes == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            return CreatePasswordHash(user, plainPwd);
+        }
+        else if (pwdVerRes == PasswordVerificationResult.Success)
+        {
+            return user;
+        }
+
+        return null;
     }
 }
