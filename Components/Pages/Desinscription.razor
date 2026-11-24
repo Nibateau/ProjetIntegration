@@ -3,8 +3,14 @@
 
 @using Microsoft.EntityFrameworkCore
 @using ProjetIntegration.Enums
+@using ProjetIntegration.Components.Email
+@using ProjetIntegration.Services
 
 @inject AppDbContext Db
+@inject InscriptionService InscriptionService
+@inject EmailService EmailService
+@inject EventNotifierService NotifierService
+@inject NavigationManager Navigation
 
 <div class="container">
 
@@ -24,38 +30,38 @@
             <h2>Vous avez été désinscrit avec succès !</h2>
 
             <p>
-                Votre inscription a été supprimée.
+                Votre inscription a été annulée.
             </p>
         </div>
     }
     else if (LienValide)
     {
-       <div class="success-message">
-    <h2>Confirmer votre désinscription</h2>
+        <div class="success-message">
+            <h2>Confirmer votre désinscription</h2>
 
-    <p>
-        Voulez-vous vraiment annuler votre inscription
-        à cette activité ?
-    </p>
+            <p>
+                Voulez-vous vraiment annuler votre inscription
+                à cette activité ?
+            </p>
 
-    <div class="confirm-container">
-        <button type="button"
-                class="confirm"
-                @onclick="ConfirmerDesinscription"
-                disabled="@Traitement">
+            <div class="confirm-container">
+                <button type="button"
+                        class="confirm"
+                        @onclick="ConfirmerDesinscription"
+                        disabled="@Traitement">
 
-            @(Traitement
-                ? "Désinscription en cours..."
-                : "Confirmer ma désinscription")
+                    @(Traitement
+                        ? "Désinscription en cours..."
+                        : "Confirmer ma désinscription")
 
-        </button>
-    </div>
+                </button>
+            </div>
 
-    @if (!string.IsNullOrWhiteSpace(Erreur))
-    {
-        <p>@Erreur</p>
-    }
-</div>
+            @if (!string.IsNullOrWhiteSpace(Erreur))
+            {
+                <p>@Erreur</p>
+            }
+        </div>
     }
     else
     {
@@ -75,10 +81,15 @@
 
 </div>
 
+<!-- Composant qui génère le courriel d'offre de place en liste d'attente -->
+<EmailAttente @ref="emailAttenteComponent" />
+
 @code {
 
     [Parameter]
     public string Token { get; set; } = "";
+
+    private EmailAttente? emailAttenteComponent;
 
     private bool Chargement = true;
     private bool Succes = false;
@@ -91,12 +102,18 @@
     {
         try
         {
+            if (string.IsNullOrWhiteSpace(Token))
+            {
+                LienValide = false;
+                return;
+            }
+
             var inscription = await Db.Inscriptions
                 .AsNoTracking()
                 .FirstOrDefaultAsync(i => i.Token == Token);
 
-            // Valid only if it exists AND is NOT a confirmation token (status != 0)
-            LienValide = inscription != null && (int)inscription.Statut != 0;
+            LienValide = inscription != null &&
+                         inscription.Statut == StatutInscription.Confirmée;
         }
         catch (Exception ex)
         {
@@ -126,27 +143,96 @@
             var inscription = await Db.Inscriptions
                 .FirstOrDefaultAsync(i => i.Token == Token);
 
-            // Double-check status on submit to prevent bypassing
-            if (inscription == null || (int)inscription.Statut == 0)
+            if (inscription == null ||
+                inscription.Statut != StatutInscription.Confirmée)
             {
                 LienValide = false;
 
                 Erreur =
-                    "Ce lien est invalide ou l'inscription n'est pas active.";
+                    "Ce lien est invalide ou l'inscription n'est pas confirmée.";
 
                 return;
             }
 
+            int activiteId = inscription.ID_Activite;
+
             inscription.Statut = StatutInscription.Annulée;
+            inscription.Token = null;
             Db.Inscriptions.Update(inscription);
 
             await Db.SaveChangesAsync();
+
+            // Promouvoir le plus ancien inscrit en liste d'attente (3 -> 4)
+            Inscription? promue = await InscriptionService
+                .PromouvoirProchainListeAttenteAsync(activiteId);
+
+            if (promue != null &&
+                promue.Citoyen != null &&
+                promue.Activite != null &&
+                !string.IsNullOrWhiteSpace(promue.Token))
+            {
+                string lienConfirmation = new Uri(
+                    new Uri(Navigation.BaseUri),
+                    $"confirmation/{Uri.EscapeDataString(promue.Token)}"
+                ).AbsoluteUri;
+
+                if (emailAttenteComponent != null)
+                {
+                    string messageOffre = emailAttenteComponent.GenerateWaitlistSpotEmail(
+                        promue.Citoyen.Prenom,
+                        promue.Activite.Titre,
+                        promue.Activite.Lieu,
+                        promue.Activite.DateHeure.ToString("dd MMMM yyyy 'à' HH'h'"),
+                        lienConfirmation
+                    );
+
+                    try
+                    {
+                        await EmailService.EnvoyerEmailAsync(
+                            promue.Citoyen.Courriel,
+                            "Une place s'est libérée sur votre liste d'attente",
+                            messageOffre
+                        );
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Erreur d'envoi du courriel d'offre : {ex}");
+                    }
+                }
+            }
+            else
+            {
+                // Aucun inscrit promu : vérifier si une place est réellement libre pour rouvrir l'activité.
+                Activite? activite = await Db.Activites
+                    .FirstOrDefaultAsync(a => a.Id == activiteId);
+
+                bool aListeAttenteOuOffre = await Db.Inscriptions.AnyAsync(i =>
+                    i.ID_Activite == activiteId &&
+                    (i.Statut == StatutInscription.ListeAttente ||
+                     i.Statut == StatutInscription.OffreListeAttente));
+
+                int placesPrises = await Db.Inscriptions.CountAsync(i =>
+                    i.ID_Activite == activiteId &&
+                    (i.Statut == StatutInscription.EnAttente ||
+                     i.Statut == StatutInscription.Confirmée ||
+                     i.Statut == StatutInscription.OffreListeAttente));
+
+                if (activite != null &&
+                    !aListeAttenteOuOffre &&
+                    placesPrises < activite.CapaciteMax &&
+                    activite.Statut == StatutActivité.Pleine)
+                {
+                    activite.Statut = StatutActivité.Ouverte;
+                    await Db.SaveChangesAsync();
+                    await NotifierService.ActiviteStatutChange(activiteId);
+                }
+            }
 
             Succes = true;
             LienValide = false;
 
             Console.WriteLine(
-                $"Inscription {inscription.Id} supprimée définitivement.");
+                $"Inscription {inscription.Id} annulée.");
         }
         catch (Exception ex)
         {

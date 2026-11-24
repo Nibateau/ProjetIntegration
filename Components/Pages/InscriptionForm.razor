@@ -1,7 +1,7 @@
-
 @page "/Inscription/{id:int}"
 @rendermode InteractiveServer
 
+@using System.Net
 @using Microsoft.EntityFrameworkCore
 @using ProjetIntegration.Services
 @using ProjetIntegration.Enums
@@ -151,6 +151,10 @@
 
         try
         {
+            // Recharger l'activité depuis la base : le statut affiché dans la page
+            // peut être périmé (circuit Blazor ouvert depuis un moment).
+            activitySelected = await activiteService.GetByID(Id);
+
             // Vérifier que l'activité existe.
             if (activitySelected == null)
             {
@@ -158,21 +162,25 @@
                 return;
             }
 
-            // Vérifier que l'activité est ouverte.
-            if (activitySelected.Statut != StatutActivité.Ouverte)
+            // Vérifier que l'activité accepte les inscriptions ou la liste d'attente.
+            if (activitySelected.Statut != StatutActivité.Ouverte &&
+                activitySelected.Statut != StatutActivité.Pleine)
             {
                 errorMessage = "L'activité n'est plus ouverte.";
                 return;
             }
 
-            // Vérifier la capacité.
+            // Vérifier la capacité et la priorité de la liste d'attente.
             int nbCapacity = await activiteService.CountCapacity(Id);
 
-            if (nbCapacity <= 0)
-            {
-                errorMessage = "L'activité est complète.";
-                return;
-            }
+            bool aListeAttenteOuOffre = await Db.Inscriptions.AnyAsync(i =>
+                i.ID_Activite == Id &&
+                (i.Statut == StatutInscription.ListeAttente ||
+                 i.Statut == StatutInscription.OffreListeAttente));
+
+            bool estListeAttente = activitySelected.Statut == StatutActivité.Pleine ||
+                                    nbCapacity <= 0 ||
+                                    aListeAttenteOuOffre;
 
             // Rechercher le citoyen par son adresse courriel.
             string courriel = citoyen.Courriel.Trim();
@@ -194,13 +202,21 @@
                 await Db.SaveChangesAsync();
             }
 
-            // Vérifier si une inscription existe déjà.
+            // Vérifier si une inscription non annulée existe déjà.
+            // AsNoTracking : on lit toujours l'état réel de la base de données,
+            // jamais une copie périmée gardée par le DbContext du circuit Blazor.
             Inscription? inscriptionExistante =
-                await Db.Inscriptions.FirstOrDefaultAsync(i =>
-                    i.ID_Citoyen == citoyenBD.Id &&
-                    i.ID_Activite == Id);
+                await Db.Inscriptions
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(i =>
+                        i.ID_Citoyen == citoyenBD.Id &&
+                        i.ID_Activite == Id);
 
-            if (inscriptionExistante != null)
+            Console.WriteLine(
+                $"[PAGE] existante={(inscriptionExistante == null ? "null" : $"#{inscriptionExistante.Id}/st{(int)inscriptionExistante.Statut}")}");
+
+            if (inscriptionExistante != null &&
+                inscriptionExistante.Statut != StatutInscription.Annulée)
             {
                 errorMessage =
                     "Vous avez déjà une inscription pour cette activité.";
@@ -209,9 +225,86 @@
 
             // Générer un token unique.
             string token = Guid.NewGuid().ToString("N");
+            DateTime maintenant = DateTime.Now;
 
-            // Créer l'inscription en attente de confirmation.
-            await activiteService.SubscribeAsync(Id, citoyenBD.Id, token);
+            if (estListeAttente)
+            {
+                if (inscriptionExistante != null)
+                {
+                    // Réutiliser une ligne annulée (Statut 2 -> 3) au lieu d'en créer une nouvelle.
+                    inscriptionExistante.Token = token;
+                    inscriptionExistante.DateInscription = maintenant;
+                    inscriptionExistante.Statut = StatutInscription.ListeAttente;
+                    await inscriptionService.Update(inscriptionExistante);
+                }
+                else
+                {
+                    var inscriptionListeAttente = new Inscription(
+                        Id,
+                        citoyenBD.Id,
+                        maintenant,
+                        token,
+                        StatutInscription.ListeAttente
+                    );
+
+                    await inscriptionService.Add(inscriptionListeAttente);
+                }
+
+                // Courriel informatif d'entrée en liste d'attente (pas de lien de confirmation tant qu'une place n'est pas libérée).
+                string prenomHtml = WebUtility.HtmlEncode(citoyenBD.Prenom);
+                string titreHtml = WebUtility.HtmlEncode(activitySelected.Titre);
+                string lieuHtml = WebUtility.HtmlEncode(activitySelected.Lieu);
+                string dateHtml = WebUtility.HtmlEncode(
+                    activitySelected.DateHeure.ToString("dd MMMM yyyy 'à' HH'h'")
+                );
+
+                string messageListeAttente = $@"
+                    <html>
+                    <body style='font-family: Arial, sans-serif;'>
+                        <h2>Inscription sur la liste d'attente</h2>
+                        <p>Bonjour <strong>{prenomHtml}</strong>,</p>
+                        <p>L'activité <strong>{titreHtml}</strong> ({dateHtml} — {lieuHtml}) est actuellement complète.</p>
+                        <p>Vous avez bien été ajouté(e) à la <strong>liste d'attente</strong>. Vous recevrez un courriel avec un lien de confirmation dès qu'une place se libérera.</p>
+                    </body>
+                    </html>";
+
+                try
+                {
+                    await EmailService.EnvoyerEmailAsync(
+                        citoyenBD.Courriel,
+                        "Inscription sur la liste d'attente",
+                        messageListeAttente
+                    );
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Erreur d'envoi du courriel (liste d'attente) : {ex}");
+
+                    successMessage =
+                        "Vous avez été ajouté(e) à la liste d'attente, mais le courriel " +
+                        "de confirmation n'a pas pu être envoyé. " +
+                        "Veuillez contacter le responsable.";
+                    return;
+                }
+
+                successMessage =
+                    "L'activité est complète : vous avez été ajouté(e) à la liste d'attente. Un courriel vous a été envoyé.";
+
+                citoyen = new Citoyen();
+                editContext = new EditContext(citoyen);
+                return;
+            }
+
+            // Flux normal : une place est disponible et aucune file d'attente/offre prioritaire n'est active.
+            await inscriptionService.EnregistrerOuReutiliserAsync(
+                Id,
+                citoyenBD.Id,
+                token,
+                StatutInscription.EnAttente,
+                inscriptionExistante);
+
+            // Recharger l'activité pour que la page reflète le nouveau statut (Ouverte -> Pleine).
+            activitySelected = await activiteService.GetByID(Id);
 
             // Construire le lien de confirmation.
             string lienConfirmation = new Uri(
@@ -229,7 +322,7 @@
 
             string message = emailConfirmationComponent.GenerateConfirmationEmail(
                 citoyenBD.Prenom,
-                activitySelected.Titre,
+                activitySelected!.Titre,
                 activitySelected.Lieu,
                 activitySelected.DateHeure.ToString(
                     "dd MMMM yyyy 'à' HH'h'"

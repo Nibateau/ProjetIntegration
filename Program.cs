@@ -55,7 +55,7 @@ builder.Services.AddScoped<ActiviteService>();
 builder.Services.AddScoped<EventNotifierService>();
 builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddSignalR();
-
+builder.Services.AddHostedService<ExpirationOffreListeAttenteService>();
 
 
 builder.Services.AddScoped<CitoyenService>();
