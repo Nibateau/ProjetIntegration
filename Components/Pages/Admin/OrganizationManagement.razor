@@ -6,10 +6,12 @@
 @inject UtilisateurService UtilisateurService
 @inject ActivationCompteService Activation
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject EmailService EmailService
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using ProjetIntegration.Services
 @using System.ComponentModel.DataAnnotations
+@using ProjetIntegration.Components.Email
 @attribute [Authorize]
 
 <div class="org-container">
@@ -214,6 +216,8 @@
     }
 </div>
 
+<EmailActivation @ref="emailActivationComponent" />
+
 @code {
     private List<Organization>? organizations;
     private Organization newOrganization = new();
@@ -362,33 +366,66 @@
         newMember = new(); 
     }
 
+    private EmailActivation? emailActivationComponent;
+    private bool enCours;
+
     private async Task HandleCreateNewMember()
     {
-        if (selectedOrganization == null || string.IsNullOrWhiteSpace(newMember.Identifiant)) return;
+        if (enCours || selectedOrganization == null || string.IsNullOrWhiteSpace(newMember.Identifiant)) return;
+        enCours = true;
 
         try
+        {
+            string courriel = newMember.Identifiant.Trim();
+
+            var (erreur, id, jeton) = await Activation.CreerCompteAsync(courriel, "Organisateur", selectedOrganization.Id);
+
+            if (erreur != null)
             {
-                var erreur = await Activation.CreerCompteAsync(newMember.Identifiant, "Organisateur", selectedOrganization.Id, Navigation.BaseUri);
+                feedbackMessage = erreur;
+                feedbackAlertClass = "feedback-danger";
+                return;
+            }
 
-                if (erreur != null)
-                {
-                    feedbackMessage = erreur;
-                    feedbackAlertClass = "feedback-danger";
-                    return;
-                }
+            try
+            {
+                string lien = new Uri(
+                    new Uri(Navigation.BaseUri),
+                    $"activate-account/{Uri.EscapeDataString(jeton!)}"
+                ).AbsoluteUri;
 
-                selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
-                newMember = new();
-                await LoadOrganizations();
+                if (emailActivationComponent == null)
+                    throw new InvalidOperationException("Le composant EmailActivation n'a pas été initialisé.");
 
-                feedbackMessage = "Le compte a été créé. Un courriel d'activation a été envoyé !";
-                feedbackAlertClass = "feedback-success";
+                string message = emailActivationComponent.GenerateActivationEmail(lien);
+
+                await EmailService.EnvoyerEmailAsync(courriel, "Activation de votre compte", message);
             }
             catch (Exception ex)
             {
-                feedbackMessage = $"Erreur lors de la création du membre : {ex.Message}";
+                // L'envoi a échoué : on retire le compte pour pouvoir réessayer
+                await UtilisateurService.DeleteAsync(id);
+                feedbackMessage = $"Le courriel n'a pas pu être envoyé : {ex.Message}";
                 feedbackAlertClass = "feedback-danger";
+                return;
             }
+
+            selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
+            newMember = new();
+            await LoadOrganizations();
+
+            feedbackMessage = "Le compte a été créé. Un courriel d'activation a été envoyé !";
+            feedbackAlertClass = "feedback-success";
+        }
+        catch (Exception ex)
+        {
+            feedbackMessage = $"Erreur lors de la création du membre : {ex.Message}";
+            feedbackAlertClass = "feedback-danger";
+        }
+        finally
+        {
+            enCours = false;
+        }
     }
 
     private void CloseModal()

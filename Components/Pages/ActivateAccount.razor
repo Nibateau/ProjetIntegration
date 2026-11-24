@@ -8,35 +8,37 @@
 <div class="container">
     <header><h1>Activer votre compte</h1></header>
 
-    @if (valide == null)
-    {
-        <p>Chargement...</p>
-    }
-    else if (valide == false)
-    {
-        <p>Ce lien est invalide ou a déjà été utilisé. Demandez un nouveau lien à votre administrateur.</p>
-    }
-    else
-    {
-        <EditForm Model="modele" OnValidSubmit="Soumettre">
-            <DataAnnotationsValidator />
-            <div class="form">
-                <label>Mot de passe *</label>
-                <InputText type="password" @bind-Value="modele.MotDePasse" />
-                <ValidationMessage For="@(() => modele.MotDePasse)" />
+    <section>
+        @if (valide == null)
+        {
+            <p>Chargement...</p>
+        }
+        else if (valide == false)
+        {
+            <p class="message-erreur">Ce lien est invalide ou a déjà été utilisé. Demandez un nouveau lien à votre administrateur.</p>
+        }
+        else
+        {
+            <EditForm Model="modele" OnValidSubmit="Soumettre">
+                <DataAnnotationsValidator />
+                <div class="form">
+                    <label for="motDePasse">Mot de passe *</label>
+                    <InputText id="motDePasse" type="password" @bind-Value="modele.MotDePasse" />
+                    <ValidationMessage For="@(() => modele.MotDePasse)" />
 
-                <label>Confirmation *</label>
-                <InputText type="password" @bind-Value="modele.Confirmation" />
-                <ValidationMessage For="@(() => modele.Confirmation)" />
+                    <label for="confirmation">Confirmation *</label>
+                    <InputText id="confirmation" type="password" @bind-Value="modele.Confirmation" />
+                    <ValidationMessage For="@(() => modele.Confirmation)" />
 
-                @if (erreur != null) { <p>@erreur</p> }
+                    @if (erreur != null) { <p class="message-erreur">@erreur</p> }
 
-                <div class="buttons">
-                    <button type="submit" class="confirm">Activer mon compte</button>
+                    <div class="buttons">
+                        <button type="submit" class="confirm">Activer mon compte</button>
+                    </div>
                 </div>
-            </div>
-        </EditForm>
-    }
+            </EditForm>
+        }
+    </section>
 </div>
 
 @code {
