@@ -96,23 +96,48 @@ public class ActiviteService
 
     public async Task<int> CountCapacity(int id)
     {
-        Activite? activiteSelected = await _dbContext.Activites.FirstOrDefaultAsync(activite => activite.Id == id);
-        return activiteSelected?.CapaciteMax ?? 0;
+        Activite? activiteSelected = await _dbContext.Activites
+            .FirstOrDefaultAsync(activite => activite.Id == id);
+
+        if (activiteSelected is null)
+            return 0;
+
+        bool aListeAttenteOuOffre = await _dbContext.Inscriptions.AnyAsync(i =>
+            i.ID_Activite == id &&
+            (i.Statut == StatutInscription.ListeAttente ||
+            i.Statut == StatutInscription.OffreListeAttente));
+
+        if (aListeAttenteOuOffre)
+            return 0;
+
+        int placesPrises = await _dbContext.Inscriptions.CountAsync(i =>
+            i.ID_Activite == id &&
+            (i.Statut == StatutInscription.EnAttente ||
+            i.Statut == StatutInscription.Confirmée ||
+            i.Statut == StatutInscription.OffreListeAttente));
+
+        return Math.Max(0, activiteSelected.CapaciteMax - placesPrises);
     }
 
     // Create
     public async Task Add(Activite a)
     {
         Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
-        bool isAdmin = utilisateur?.Role == "Administrateur";
+        if (utilisateur is null)
+        {
+            throw new UnauthorizedAccessException("Utilisateur non connecté");
+        }
+
+        bool isAdmin = utilisateur.Role == "Administrateur";
         if (!isAdmin)
         {
-            if(utilisateur.ID_Organisation is null)
+            if (utilisateur.ID_Organisation is null)
             {
                 throw new InvalidOperationException("Pas le droit");
             }
             a.ID_Organisation = utilisateur.ID_Organisation;
         }
+
         _dbContext.Activites.Add(a);
         await _dbContext.SaveChangesAsync();
     }
@@ -121,19 +146,25 @@ public class ActiviteService
     public async Task Update(Activite a)
     {
         Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
-        bool isAdmin = utilisateur?.Role == "Administrateur";
+        if (utilisateur is null)
+        {
+            throw new UnauthorizedAccessException("Utilisateur non connecté");
+        }
+
+        bool isAdmin = utilisateur.Role == "Administrateur";
         if (!isAdmin)
         {
-            int organisationId = utilisateur.ID_Organisation??0;
+            int organisationId = utilisateur.ID_Organisation ?? 0;
 
-                bool isHis = await _dbContext.Activites.AnyAsync(x => x.Id == a.Id && x.ID_Organisation == organisationId);
-                if (!isHis)
-                {
-                    throw new InvalidOperationException("Pas le droit");
-                }
+            bool isHis = await _dbContext.Activites.AnyAsync(x => x.Id == a.Id && x.ID_Organisation == organisationId);
+            if (!isHis)
+            {
+                throw new InvalidOperationException("Pas le droit");
+            }
 
             a.ID_Organisation = organisationId;
         }
+
         _dbContext.Activites.Update(a);
         await _dbContext.SaveChangesAsync();
     }

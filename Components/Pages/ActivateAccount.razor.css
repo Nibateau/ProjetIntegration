@@ -1,0 +1,112 @@
+.container {
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    font-family: inherit;
+    color: inherit;
+}
+
+section {
+    background: #ffffff;
+    color: #0B2341;
+    padding: 25px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form label {
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-weight: bold;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.form ::deep input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 0;
+    height: auto;
+    border-radius: 0px;
+    box-sizing: border-box;
+    border: 1px solid #0B2341;
+    outline: 1px solid transparent;
+    outline-offset: 2px;
+}
+
+.form ::deep input:hover,
+.form ::deep input:focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.form ::deep input.valid.modified {
+    border: 2px solid #68B545;
+}
+
+.form ::deep input.invalid {
+    border: 2px solid #E5004D;
+}
+
+.form ::deep .validation-message {
+    color: #E5004D;
+    font-size: 0.85em;
+    margin-top: 4px;
+    margin-bottom: 0;
+}
+
+.message-erreur {
+    color: #E5004D;
+    font-size: 0.9em;
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+
+.buttons {
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.confirm {
+    flex: 1;
+    padding: 14px;
+    background-color: #0B2341;
+    color: white;
+    border: 1px solid transparent;
+    border-radius: 0px;
+    font-size: 16px;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.confirm:hover,
+.confirm:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}

@@ -187,27 +187,28 @@
     {
         if (activite != null)
         {   
-            // Récupérer la catégorie sélectionnée
-            var ancienneCategorie = activite.ActiviteCategories.FirstOrDefault();
-            if (ancienneCategorie != null)
-            {
-                ancienneCategorie.ID_Categorie = categorieChoisie;
-            }
-            else if (categorieChoisie != 0)
-            {
-                activite.ActiviteCategories.Add(new ActiviteCategorie
+            try{
+                // Récupérer la catégorie sélectionnée
+                var ancienneCategorie = activite.ActiviteCategories.FirstOrDefault();
+                if (ancienneCategorie != null)
                 {
-                    ID_Activite = activite.Id,
-                    ID_Categorie = categorieChoisie
-                });
-            }
-            else
+                    ancienneCategorie.ID_Categorie = categorieChoisie;
+                }
+                else if (categorieChoisie != 0)
+                {
+                    activite.ActiviteCategories.Add(new ActiviteCategorie (activite.Id,categorieChoisie));
+                }
+                else
+                {
+                    activite.ActiviteCategories.Clear();
+                }
+                await ActiviteService.Update(activite);
+                await LoggerAudit(TypeLog.Modification);
+                activiteModifiee = true;
+            } catch (Exception ex)
             {
-                activite.ActiviteCategories.Clear();
+                errorMessage = $"Erreur Service/BDD : {ex.Message}";
             }
-            await ActiviteService.Update(activite);
-            await LoggerAudit(TypeLog.Modification);
-            activiteModifiee = true;
         }
     }
 

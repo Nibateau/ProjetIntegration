@@ -33,7 +33,4 @@ public class Inscription : Entity
         ID_Citoyen = id_Citoyen;
         Statut = statut;
     }
-
-
-
 }

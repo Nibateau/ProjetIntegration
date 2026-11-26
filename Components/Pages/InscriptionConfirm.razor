@@ -1,4 +1,3 @@
-
 @page "/confirmation/{Token}"
 @rendermode InteractiveServer
 
@@ -8,6 +7,7 @@
 @using ProjetIntegration.Components.Email
 
 @inject AppDbContext Db
+@inject InscriptionService InscriptionService
 @inject EmailService EmailService
 @inject NavigationManager Navigation
 
@@ -81,7 +81,7 @@
 
             <p>
                 Ce lien est invalide, a déjà été utilisé ou ne correspond
-                pas à une inscription en attente.
+                pas à une inscription en attente ou à une offre active.
             </p>
 
             @if (!string.IsNullOrWhiteSpace(Erreur))
@@ -93,12 +93,16 @@
 
 </div>
 
-<!-- Composant qui génère le courriel de désinscription -->
+<!-- Composants qui génèrent les courriels -->
 <EmailDeinscription @ref="emailDeinscriptionComponent" />
+<EmailAttente @ref="emailAttenteComponent" />
 
 @code {
     [Parameter]
     public string Token { get; set; } = "";
+
+    // Ajustez ce délai selon la durée d'expiration souhaitée pour une offre de liste d'attente.
+    private static readonly TimeSpan DelaiOffre = TimeSpan.FromHours(24);
 
     private bool Chargement = true;
     private bool Success;
@@ -108,23 +112,97 @@
     private string? Erreur;
 
     private EmailDeinscription? emailDeinscriptionComponent;
+    private EmailAttente? emailAttenteComponent;
+
+    private static bool EstOffreExpiree(Inscription inscription, DateTime maintenant) =>
+        inscription.Statut == StatutInscription.OffreListeAttente &&
+        inscription.DateInscription.Add(DelaiOffre) <= maintenant;
+
+    private static bool EstConfirmationPermise(Inscription inscription, DateTime maintenant)
+    {
+        if (inscription.Statut == StatutInscription.EnAttente)
+            return true;
+
+        if (inscription.Statut == StatutInscription.OffreListeAttente)
+            return !EstOffreExpiree(inscription, maintenant);
+
+        return false;
+    }
+
+    private async Task EnvoyerOffreListeAttenteAsync(Inscription promue, string nouveauToken)
+    {
+        if (promue.Citoyen == null || promue.Activite == null || emailAttenteComponent == null)
+            return;
+
+        string lienConfirmation = new Uri(
+            new Uri(Navigation.BaseUri),
+            $"confirmation/{Uri.EscapeDataString(nouveauToken)}"
+        ).AbsoluteUri;
+
+        string messageOffre = emailAttenteComponent.GenerateWaitlistSpotEmail(
+            promue.Citoyen.Prenom,
+            promue.Activite.Titre,
+            promue.Activite.Lieu,
+            promue.Activite.DateHeure.ToString("dd MMMM yyyy 'à' HH'h'"),
+            lienConfirmation
+        );
+
+        try
+        {
+            await EmailService.EnvoyerEmailAsync(
+                promue.Citoyen.Courriel,
+                "Une place s'est libérée sur votre liste d'attente",
+                messageOffre
+            );
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur d'envoi du courriel d'offre de liste d'attente : {ex}");
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            if (string.IsNullOrWhiteSpace(Token))
+            {
+                LienValide = false;
+                Erreur = "Le lien de confirmation est invalide.";
+                return;
+            }
+
+            // Expire les offres dépassées et fait passer le relais au prochain inscrit en liste d'attente.
+            await InscriptionService.TraiterOffresExpireesAsync(
+                DelaiOffre,
+                EnvoyerOffreListeAttenteAsync
+            );
+
             var inscription = await Db.Inscriptions
                 .AsNoTracking()
                 .FirstOrDefaultAsync(i => i.Token == Token);
 
-            LienValide =
-                inscription != null &&
-                inscription.Statut == StatutInscription.EnAttente;
+            if (inscription == null)
+            {
+                LienValide = false;
+                Erreur = "Cette inscription est introuvable ou le lien a déjà été utilisé.";
+                return;
+            }
+
+            DateTime maintenant = DateTime.Now;
+
+            if (EstOffreExpiree(inscription, maintenant))
+            {
+                LienValide = false;
+                Erreur = "Cette offre de place en liste d'attente a expiré.";
+                return;
+            }
+
+            LienValide = EstConfirmationPermise(inscription, maintenant);
 
             if (!LienValide)
             {
-                Erreur =
-                    "Cette inscription n'est plus en attente de confirmation.";
+                Erreur = "Cette inscription n'est plus en attente de confirmation.";
             }
         }
         catch (Exception ex)
@@ -153,15 +231,41 @@
             var inscription = await Db.Inscriptions
                 .FirstOrDefaultAsync(i => i.Token == Token);
 
-            // Revérifier le statut avant de modifier l'inscription.
-            if (inscription == null ||
-                inscription.Statut != StatutInscription.EnAttente)
+            if (inscription == null)
             {
                 LienValide = false;
+                Erreur = "Ce lien est invalide ou a déjà été utilisé.";
+                return;
+            }
 
-                Erreur =
-                    "Ce lien est invalide ou l'inscription a déjà été confirmée.";
+            DateTime maintenant = DateTime.Now;
 
+            if (EstOffreExpiree(inscription, maintenant))
+            {
+                int activiteId = inscription.ID_Activite;
+
+                inscription.Statut = StatutInscription.Annulée;
+                inscription.Token = null;
+                await Db.SaveChangesAsync();
+
+                Inscription? promue = await InscriptionService
+                    .PromouvoirProchainListeAttenteAsync(activiteId);
+
+                if (promue != null && !string.IsNullOrWhiteSpace(promue.Token))
+                {
+                    await EnvoyerOffreListeAttenteAsync(promue, promue.Token);
+                }
+
+                LienValide = false;
+                Erreur = "Cette offre de place en liste d'attente a expiré.";
+                return;
+            }
+
+            // Revérifier le statut avant de modifier l'inscription.
+            if (!EstConfirmationPermise(inscription, maintenant))
+            {
+                LienValide = false;
+                Erreur = "Ce lien est invalide ou l'inscription a déjà été confirmée.";
                 return;
             }
 
@@ -180,8 +284,12 @@
                 return;
             }
 
-            // Confirmer l'inscription.
+            // Générer un nouveau token dédié à la désinscription.
+            string tokenDesinscription = Guid.NewGuid().ToString("N");
+
+            // Confirmer l'inscription (0 -> 1 ou 4 -> 1).
             inscription.Statut = StatutInscription.Confirmée;
+            inscription.Token = tokenDesinscription;
 
             await Db.SaveChangesAsync();
 
@@ -194,7 +302,7 @@
             // Préparer le lien de désinscription.
             string lienDesinscription = new Uri(
                 new Uri(Navigation.BaseUri),
-                $"desinscription/{Uri.EscapeDataString(Token)}"
+                $"desinscription/{Uri.EscapeDataString(tokenDesinscription)}"
             ).AbsoluteUri;
 
             // Générer le contenu du courriel de désinscription.
