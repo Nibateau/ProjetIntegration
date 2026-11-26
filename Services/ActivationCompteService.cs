@@ -56,7 +56,19 @@ public class ActivationCompteService
     private async Task<Utilisateur?> ChargerSiValideAsync(AppDbContext db, string jeton)
     {
         if (string.IsNullOrWhiteSpace(jeton)) return null;
-        return await db.Utilisateurs.FirstOrDefaultAsync(u =>
-            u.Token == jeton && u.MotDePasseHash == "");
+        return await db.Utilisateurs.FirstOrDefaultAsync(u => u.Token == jeton);
+    }
+
+    public async Task<(string? Erreur, string? Jeton)> CreerJetonReinitialisationAsync(int userId)
+    {
+        await using var db = await _factory.CreateDbContextAsync();
+        var u = await db.Utilisateurs.FindAsync(userId);
+        if (u == null) return ("Utilisateur introuvable.", null);
+
+        string jeton = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+        u.Token = jeton;
+        await db.SaveChangesAsync();
+
+        return (null, jeton);
     }
 }
