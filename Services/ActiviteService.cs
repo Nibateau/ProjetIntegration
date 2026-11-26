@@ -16,21 +16,23 @@ public class ActiviteService
     private readonly IWebHostEnvironment _environment;
     private readonly AuthenticationStateProvider _authProvider;
     private readonly LogService _logService;
+    private readonly UtilisateurService _utilisateurService;
 
-    public ActiviteService(AppDbContext dbContext, EventNotifierService notifierService, IWebHostEnvironment environment, AuthenticationStateProvider authProvider, LogService logService)
+    public ActiviteService(AppDbContext dbContext, EventNotifierService notifierService, IWebHostEnvironment environment, AuthenticationStateProvider authProvider, LogService logService, UtilisateurService utilisateurService)
     {
         _dbContext = dbContext;
         _notifierService = notifierService;
         _environment = environment;
         _authProvider = authProvider;
         _logService = logService;
+        _utilisateurService = utilisateurService;
     }
 
 
     // Read all
     public async Task<List<Activite>> GetAll()
     {
-        Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
+        Utilisateur? utilisateur = await _utilisateurService.GetUtilisateurConnecteAsync();
         bool isAdmin = utilisateur?.Role == "Administrateur";
         int organisationId = utilisateur?.ID_Organisation ?? 0;
         List<Activite>? activiteList;
@@ -109,7 +111,7 @@ public class ActiviteService
     // Create
     public async Task Add(Activite a)
     {
-        Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
+        Utilisateur? utilisateur = await _utilisateurService.GetUtilisateurConnecteAsync();
         if(utilisateur is null){
             throw new UnauthorizedAccessException("Utilisateur non connecté");
         }
@@ -133,7 +135,7 @@ public class ActiviteService
     // Update
     public async Task Update(Activite a)
     {
-        Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
+        Utilisateur? utilisateur = await _utilisateurService.GetUtilisateurConnecteAsync();
         if(utilisateur is null){
             throw new UnauthorizedAccessException("Utilisateur non connecté");
         }
@@ -161,7 +163,7 @@ public class ActiviteService
     // Delete (cleans up wwwroot image)
     public async Task Delete(int id)
     {
-        Utilisateur? utilisateur = await GetUtilisateurConnecteAsync();
+        Utilisateur? utilisateur = await _utilisateurService.GetUtilisateurConnecteAsync();
         if(utilisateur is null){
             throw new UnauthorizedAccessException("Utilisateur non connecté");
         }
@@ -268,17 +270,6 @@ public class ActiviteService
                 await _logService.Add(new Log(TypeLog.Suppression, $"Tentative de suppression de l'image en utilisation \"{fullPath}\""));
             }
         }
-    }
-
-    private async Task<Utilisateur?> GetUtilisateurConnecteAsync()
-    {
-        var state = await _authProvider.GetAuthenticationStateAsync();
-        string? userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!int.TryParse(userId, out int id))
-            return null;
-        Utilisateur? utilisateur = await _dbContext.Utilisateurs.FirstOrDefaultAsync(u => u.Id == id);
-        return utilisateur;
     }
 
     public async Task UpdateCategorie(int activiteId, int categorieId)
