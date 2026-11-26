@@ -10,25 +10,25 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using ProjetIntegration.Services
-@using System.ComponentModel.DataAnnotations
+@using ProjetIntegration.Components.Layout
 @using ProjetIntegration.Components.Email
+@using System.ComponentModel.DataAnnotations
 @attribute [Authorize]
 
 <div class="org-container">
-    <header class="header-left-group"> <!-- or keep tag <header> -->
+    <header class="header-left-group">
         <div class="header-left">
             <a href="/Dashboard" class="back-btn" aria-label="Retour">
                 <i class="fa fa-arrow-left"></i>
             </a>
             <h1>Gestion des organisations</h1>
         </div>
-        
+
         <button class="confirm" @onclick="ToggleCreateForm">
             @(showCreateForm ? "Annuler" : "+ Nouvelle organisation")
         </button>
     </header>
 
-    <!-- Message de rétroaction -->
     @if (!string.IsNullOrEmpty(feedbackMessage))
     {
         <div class="feedback @feedbackAlertClass" role="alert">
@@ -37,7 +37,6 @@
         </div>
     }
 
-    <!-- Section du formulaire de création d'organisation -->
     @if (showCreateForm)
     {
         <div class="card-section create-card">
@@ -58,7 +57,6 @@
         </div>
     }
 
-    <!-- Grille de la liste des organisations -->
     <div class="org-grid">
         @if (organizations is null)
         {
@@ -72,39 +70,34 @@
         {
             @foreach (var org in organizations)
             {
-                <div>
-                    <div class="card-section">
-                        <div class="card-body-content">
-                            <div class="card-header-row">
-                                <h3>@org.Nom</h3>
-                                <button class="confirm delete-btn small-btn" @onclick="() => PromptDeleteOrg(org)">Supprimer</button>
-                            </div>
+                <div class="card-section">
+                    <div class="card-body-content">
+                        <div class="card-header-row">
+                            <h3>@org.Nom</h3>
+                            <button class="confirm delete-btn small-btn" @onclick="() => orgToDelete = org">Supprimer</button>
+                        </div>
 
-                            <h4 class="section-title muted">Membres (@(org.Utilisateurs?.Count ?? 0)) :</h4>
+                        <h4 class="section-title muted">Membres (@(org.Utilisateurs?.Count ?? 0)) :</h4>
 
-                            @if (org.Utilisateurs != null && org.Utilisateurs.Any())
-                            {
-                                <ul class="member-list">
-                                    @foreach (var user in org.Utilisateurs)
-                                    {
-                                        <li class="member-item">
-                                            <span>@user.Identifiant</span>
-                                            <span class="role-badge">@user.Role</span>
-                                        </li>
-                                    }
-                                </ul>
-                            }
-                            else
-                            {
-                                <p class="muted small-text" style="flex-grow:1">Aucun membre n'est encore lié à cette organisation.</p>
-                            }
+                        @if (org.Utilisateurs?.Any() == true)
+                        {
+                            <ul class="member-list">
+                                @foreach (var user in org.Utilisateurs)
+                                {
+                                    <li class="member-item">
+                                        <span>@user.Identifiant</span>
+                                        <span class="role-badge">@user.Role</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="muted small-text" style="flex-grow:1">Aucun membre n'est encore lié à cette organisation.</p>
+                        }
 
-                            <!-- Action pour gérer les membres -->
-                            <div class="buttons full">
-                                <button class="confirm" @onclick="() => SelectOrganization(org)">
-                                    Gérer les membres
-                                </button>
-                            </div>
+                        <div class="buttons full">
+                            <button class="confirm" @onclick="() => SelectOrganization(org)">Gérer les membres</button>
                         </div>
                     </div>
                 </div>
@@ -112,24 +105,6 @@
         }
     </div>
 
-    <!-- Fenêtre modale de confirmation de suppression d'organisation -->
-    @if (orgToDelete != null)
-    {
-        <div class="custom-modal-backdrop">
-            <div class="custom-modal" role="dialog" aria-modal="true">
-                <div class="custom-modal-header">
-                    <h3>Confirmer la suppression</h3>
-                </div>
-                <p>Êtes-vous sûr de vouloir supprimer l'organisation <strong>@orgToDelete.Nom</strong> ? Cette action est irréversible.</p>
-                <div class="custom-modal-footer">
-                    <button type="button" class="confirm secondary-btn" @onclick="CancelDeleteOrg">Annuler</button>
-                    <button type="button" class="confirm delete-btn" @onclick="ConfirmDeleteOrg">Oui, supprimer</button>
-                </div>
-            </div>
-        </div>
-    }
-
-    <!-- Fenêtre modale de gestion des membres -->
     @if (selectedOrganization != null)
     {
         <div class="custom-modal-backdrop">
@@ -139,29 +114,31 @@
                 </div>
 
                 <div class="modal-columns">
-                    <!-- Colonne de la liste des membres actuels -->
                     <div>
                         <h4 class="section-title">Membres actuels (@(selectedOrganization.Utilisateurs?.Count ?? 0))</h4>
-                        @if (selectedOrganization.Utilisateurs != null && selectedOrganization.Utilisateurs.Any())
+                        @if (selectedOrganization.Utilisateurs?.Any() == true)
                         {
                             <ul class="member-list">
                                 @foreach (var member in selectedOrganization.Utilisateurs)
                                 {
-                                    bool isCurrentLoggedInUser = !string.IsNullOrEmpty(currentUsername) && member.Identifiant.Equals(currentUsername, StringComparison.OrdinalIgnoreCase);
+                                    bool estMoi = member.Identifiant.Equals(currentUsername, StringComparison.OrdinalIgnoreCase);
 
                                     <li class="member-item">
-                                        <div>
+                                        <div class="member-info">
                                             <strong>@member.Identifiant</strong><br />
                                             <small class="muted">Rôle : @member.Role</small>
                                         </div>
-                                        <div>
-                                            @if (isCurrentLoggedInUser)
+                                        <div class="member-actions">
+                                            @if (estMoi)
                                             {
-                                                <span class="muted small-text" style="font-style: italic; margin-right: 5px;">(Vous)</span>
+                                                <span class="muted small-text" style="font-style: italic;">(Vous)</span>
                                             }
                                             else
                                             {
-                                                <button type="button" class="confirm delete-btn small-btn" @onclick="() => PromptDeleteUser(member)">Supprimer</button>
+                                                <button type="button" class="confirm secondary-btn small-btn reset-btn"
+                                                        @onclick="() => userToReset = member">Réinitialiser le mot de passe</button>
+                                                <button type="button" class="confirm delete-btn small-btn"
+                                                        @onclick="() => userToDelete = member">Supprimer</button>
                                             }
                                         </div>
                                     </li>
@@ -174,7 +151,6 @@
                         }
                     </div>
 
-                    <!-- Colonne de création et d'ajout d'un nouveau membre -->
                     <div>
                         <h4 class="section-title">Créer un nouveau membre</h4>
                         <EditForm Model="@newMember" OnValidSubmit="HandleCreateNewMember" class="form">
@@ -185,7 +161,7 @@
                             <InputText id="memberIdentifiant" @bind-Value="newMember.Identifiant" placeholder="Courriel..." />
 
                             <div class="buttons full">
-                                <button type="submit" class="confirm">Créer &amp; envoyer l'activation</button>
+                                <button type="submit" class="confirm" disabled="@enCours">Créer &amp; envoyer l'activation</button>
                             </div>
                         </EditForm>
                     </div>
@@ -198,22 +174,24 @@
         </div>
     }
 
-    <!-- Fenêtre modale de confirmation de suppression de membre (Placée au niveau racine avec z-index supérieur) -->
-    @if (userToDelete != null)
-    {
-        <div class="custom-modal-backdrop user-delete-backdrop">
-            <div class="custom-modal" role="dialog" aria-modal="true">
-                <div class="custom-modal-header">
-                    <h3>Confirmer la suppression du membre</h3>
-                </div>
-                <p>Êtes-vous sûr de vouloir supprimer définitivement le membre <strong>@userToDelete.Identifiant</strong> ? Cette action est irréversible.</p>
-                <div class="custom-modal-footer">
-                    <button type="button" class="confirm secondary-btn" @onclick="CancelDeleteUser">Annuler</button>
-                    <button type="button" class="confirm delete-btn" @onclick="ConfirmDeleteUser">Oui, supprimer</button>
-                </div>
-            </div>
-        </div>
-    }
+    <!-- Modales de confirmation (celles des membres sont au-dessus de la modale de gestion) -->
+    <ConfirmModal Visible="orgToDelete != null" Titre="Confirmer la suppression"
+                  ConfirmLabel="Oui, supprimer" Danger="true"
+                  OnCancel="() => orgToDelete = null" OnConfirm="ConfirmDeleteOrg">
+        Êtes-vous sûr de vouloir supprimer l'organisation <strong>@orgToDelete?.Nom</strong> ? Cette action est irréversible.
+    </ConfirmModal>
+
+    <ConfirmModal Visible="userToDelete != null" Titre="Confirmer la suppression du membre"
+                  ConfirmLabel="Oui, supprimer" Danger="true" CssClass="user-delete-backdrop"
+                  OnCancel="() => userToDelete = null" OnConfirm="ConfirmDeleteUser">
+        Êtes-vous sûr de vouloir supprimer définitivement le membre <strong>@userToDelete?.Identifiant</strong> ? Cette action est irréversible.
+    </ConfirmModal>
+
+    <ConfirmModal Visible="userToReset != null" Titre="Réinitialiser le mot de passe"
+                  ConfirmLabel="@(enCours ? "Envoi..." : "Oui, envoyer")" Busy="enCours" CssClass="user-delete-backdrop"
+                  OnCancel="() => userToReset = null" OnConfirm="ConfirmResetPassword">
+        Un courriel de réinitialisation sera envoyé à <strong>@userToReset?.Identifiant</strong>. Continuer ?
+    </ConfirmModal>
 </div>
 
 <EmailActivation @ref="emailActivationComponent" />
@@ -224,8 +202,15 @@
     private Organization? selectedOrganization;
     private Organization? orgToDelete;
     private Utilisateur? userToDelete;
-
+    private Utilisateur? userToReset;
     private NouveauMembreModele newMember = new();
+    private EmailActivation? emailActivationComponent;
+
+    private bool showCreateForm;
+    private bool enCours;
+    private string? feedbackMessage;
+    private string feedbackAlertClass = "feedback-success";
+    private string? currentUsername;
 
     private class NouveauMembreModele
     {
@@ -233,44 +218,51 @@
         [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "L'identifiant doit être une adresse courriel valide.")]
         public string Identifiant { get; set; } = string.Empty;
     }
-    
-    private bool showCreateForm = false;
-
-    private string? feedbackMessage;
-    private string feedbackAlertClass = "feedback-success";
-    private string? currentUsername;
 
     protected override async Task OnInitializedAsync()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-        if (user.Identity != null && user.Identity.IsAuthenticated)
-        {
-            currentUsername = user.Identity.Name;
-        }
-
+        currentUsername = authState.User.Identity?.Name;
         await LoadOrganizations();
+    }
+
+    // ---------- Utilitaires ----------
+
+    // type : "success", "warning" ou "danger"
+    private void Notifier(string message, string type = "success")
+    {
+        feedbackMessage = message;
+        feedbackAlertClass = $"feedback-{type}";
     }
 
     private async Task LoadOrganizations()
     {
-        try
-        {
-            organizations = await OrganizationService.GetAllAsync();
-        }
-        catch
-        {
-            organizations = new List<Organization>();
-        }
+        try { organizations = await OrganizationService.GetAllAsync(); }
+        catch { organizations = new List<Organization>(); }
     }
+
+    private async Task RafraichirAsync()
+    {
+        if (selectedOrganization != null)
+            selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
+        await LoadOrganizations();
+    }
+
+    private async Task EnvoyerLienAsync(string courriel, string route, string jeton, string sujet, Func<string, string> genererCourriel)
+    {
+        if (emailActivationComponent == null)
+            throw new InvalidOperationException("Le composant EmailActivation n'a pas été initialisé.");
+
+        string lien = new Uri(new Uri(Navigation.BaseUri), $"{route}/{Uri.EscapeDataString(jeton)}").AbsoluteUri;
+        await EmailService.EnvoyerEmailAsync(courriel, sujet, genererCourriel(lien));
+    }
+
+    // ---------- Organisations ----------
 
     private void ToggleCreateForm()
     {
         showCreateForm = !showCreateForm;
-        if (!showCreateForm)
-        {
-            newOrganization = new();
-        }
+        if (!showCreateForm) newOrganization = new();
     }
 
     private async Task HandleCreateOrganization()
@@ -281,27 +273,14 @@
         {
             await OrganizationService.AddAsync(newOrganization);
             organizations?.Add(newOrganization);
-            feedbackMessage = $"L'organisation « {newOrganization.Nom} » a été créée avec succès !";
-            feedbackAlertClass = "feedback-success";
-            
+            Notifier($"L'organisation « {newOrganization.Nom} » a été créée avec succès !");
             newOrganization = new();
             showCreateForm = false;
         }
         catch (Exception ex)
         {
-            feedbackMessage = $"Erreur lors de la création de l'organisation : {ex.Message}";
-            feedbackAlertClass = "feedback-danger";
+            Notifier($"Erreur lors de la création de l'organisation : {ex.Message}", "danger");
         }
-    }
-
-    private void PromptDeleteOrg(Organization org)
-    {
-        orgToDelete = org;
-    }
-
-    private void CancelDeleteOrg()
-    {
-        orgToDelete = null;
     }
 
     private async Task ConfirmDeleteOrg()
@@ -312,62 +291,51 @@
         {
             await OrganizationService.DeleteAsync(orgToDelete.Id);
             organizations?.Remove(orgToDelete);
-            feedbackMessage = $"L'organisation « {orgToDelete.Nom} » a été supprimée avec succès.";
-            feedbackAlertClass = "feedback-warning";
-            orgToDelete = null;
+            Notifier($"L'organisation « {orgToDelete.Nom} » a été supprimée avec succès.", "warning");
         }
         catch (Exception ex)
         {
-            feedbackMessage = $"Erreur lors de la suppression de l'organisation : {ex.Message}";
-            feedbackAlertClass = "feedback-danger";
+            Notifier($"Erreur lors de la suppression de l'organisation : {ex.Message}", "danger");
+        }
+        finally
+        {
             orgToDelete = null;
         }
     }
 
-    private void PromptDeleteUser(Utilisateur user)
+    // ---------- Membres ----------
+
+    private void SelectOrganization(Organization org)
     {
-        userToDelete = user;
+        selectedOrganization = org;
+        newMember = new();
     }
 
-    private void CancelDeleteUser()
+    private void CloseModal()
     {
-        userToDelete = null;
+        selectedOrganization = null;
+        newMember = new();
     }
 
     private async Task ConfirmDeleteUser()
     {
-        if (userToDelete == null || selectedOrganization == null) return;
+        if (userToDelete == null) return;
 
         try
         {
             await UtilisateurService.DeleteAsync(userToDelete.Id);
-
-            // Rafraîchir l'organisation sélectionnée et la liste principale
-            selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
-            await LoadOrganizations();
-
-            feedbackMessage = "Le membre a été supprimé avec succès !";
-            feedbackAlertClass = "feedback-success";
+            await RafraichirAsync();
+            Notifier("Le membre a été supprimé avec succès !");
         }
         catch (Exception ex)
         {
-            feedbackMessage = $"Erreur lors de la suppression du membre : {ex.Message}";
-            feedbackAlertClass = "feedback-danger";
+            Notifier($"Erreur lors de la suppression du membre : {ex.Message}", "danger");
         }
         finally
         {
             userToDelete = null;
         }
     }
-
-    private void SelectOrganization(Organization org)
-    {
-        selectedOrganization = org;
-        newMember = new(); 
-    }
-
-    private EmailActivation? emailActivationComponent;
-    private bool enCours;
 
     private async Task HandleCreateNewMember()
     {
@@ -377,50 +345,34 @@
         try
         {
             string courriel = newMember.Identifiant.Trim();
-
             var (erreur, id, jeton) = await Activation.CreerCompteAsync(courriel, "Organisateur", selectedOrganization.Id);
 
             if (erreur != null)
             {
-                feedbackMessage = erreur;
-                feedbackAlertClass = "feedback-danger";
+                Notifier(erreur, "danger");
                 return;
             }
 
             try
             {
-                string lien = new Uri(
-                    new Uri(Navigation.BaseUri),
-                    $"activate-account/{Uri.EscapeDataString(jeton!)}"
-                ).AbsoluteUri;
-
-                if (emailActivationComponent == null)
-                    throw new InvalidOperationException("Le composant EmailActivation n'a pas été initialisé.");
-
-                string message = emailActivationComponent.GenerateActivationEmail(lien);
-
-                await EmailService.EnvoyerEmailAsync(courriel, "Activation de votre compte", message);
+                await EnvoyerLienAsync(courriel, "activate-account", jeton!, "Activation de votre compte",
+                    lien => emailActivationComponent!.GenerateActivationEmail(lien));
             }
             catch (Exception ex)
             {
                 // L'envoi a échoué : on retire le compte pour pouvoir réessayer
                 await UtilisateurService.DeleteAsync(id);
-                feedbackMessage = $"Le courriel n'a pas pu être envoyé : {ex.Message}";
-                feedbackAlertClass = "feedback-danger";
+                Notifier($"Le courriel n'a pas pu être envoyé : {ex.Message}", "danger");
                 return;
             }
 
-            selectedOrganization = await OrganizationService.GetByIDAsync(selectedOrganization.Id);
             newMember = new();
-            await LoadOrganizations();
-
-            feedbackMessage = "Le compte a été créé. Un courriel d'activation a été envoyé !";
-            feedbackAlertClass = "feedback-success";
+            await RafraichirAsync();
+            Notifier("Le compte a été créé. Un courriel d'activation a été envoyé !");
         }
         catch (Exception ex)
         {
-            feedbackMessage = $"Erreur lors de la création du membre : {ex.Message}";
-            feedbackAlertClass = "feedback-danger";
+            Notifier($"Erreur lors de la création du membre : {ex.Message}", "danger");
         }
         finally
         {
@@ -428,9 +380,34 @@
         }
     }
 
-    private void CloseModal()
+    private async Task ConfirmResetPassword()
     {
-        selectedOrganization = null;
-        newMember = new();
+        if (userToReset == null || enCours) return;
+        enCours = true;
+
+        try
+        {
+            var (erreur, jeton) = await Activation.CreerJetonReinitialisationAsync(userToReset.Id);
+
+            if (erreur != null)
+            {
+                Notifier(erreur, "danger");
+                return;
+            }
+
+            await EnvoyerLienAsync(userToReset.Identifiant, "reset-password", jeton!, "Réinitialisation de votre mot de passe",
+                lien => emailActivationComponent!.GenerateResetPasswordEmail(lien));
+
+            Notifier($"Un courriel de réinitialisation a été envoyé à {userToReset.Identifiant}.");
+        }
+        catch (Exception ex)
+        {
+            Notifier($"Erreur lors de la réinitialisation : {ex.Message}", "danger");
+        }
+        finally
+        {
+            enCours = false;
+            userToReset = null;
+        }
     }
 }

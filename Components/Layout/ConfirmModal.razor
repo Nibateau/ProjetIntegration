@@ -1,0 +1,29 @@
+@if (Visible)
+{
+    <div class="custom-modal-backdrop @CssClass">
+        <div class="custom-modal" role="dialog" aria-modal="true">
+            <div class="custom-modal-header">
+                <h3>@Titre</h3>
+            </div>
+            <p>@ChildContent</p>
+            <div class="custom-modal-footer">
+                <button type="button" class="confirm secondary-btn" @onclick="OnCancel" disabled="@Busy">Annuler</button>
+                <button type="button" class="confirm @(Danger ? "delete-btn" : "")" @onclick="OnConfirm" disabled="@Busy">
+                    @ConfirmLabel
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public string Titre { get; set; } = "";
+    [Parameter] public string ConfirmLabel { get; set; } = "Confirmer";
+    [Parameter] public bool Danger { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+}
