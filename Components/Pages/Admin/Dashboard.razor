@@ -3,13 +3,8 @@
 @layout DashboardLayout
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
-@using Microsoft.AspNetCore.Authorization
-@using Microsoft.AspNetCore.Components.Authorization
 @using ProjetIntegration.Enums
 
-@attribute [Authorize(Roles = "Administrateur, Organisateur")]
-
-@inject NavigationManager Navigation
 @inject ActiviteService activiteService
 @inject OrganizationService organizationService
 
@@ -89,12 +84,14 @@
 
                     <button type="button"
                             class="btn btn-outline-secondary"
-                            @onclick="ApplyCategoryFilter">
+                            @onclick="ApplyFilters">
                         Rechercher
                     </button>
 
+    
+
                     <button type="button"
-                            class="btn btn-secondary"
+                            class="btn btn-primary"
                             @onclick="ToggleFilters">
                         Fermer
                     </button>
@@ -107,7 +104,6 @@
     </div>
 
     <div class="card-grid">
-        
 
         @if (isLoad)
         {
@@ -129,7 +125,7 @@
                     Date="@a.DateHeure.ToString("d MMMM yyyy")"
                     AvailableSpots="@GetAvailableSpots(a)"
                     Statut="@a.Statut"
-                    IsVisible="true"
+                    IsVisible="false"
                 />
             }
         }
@@ -162,7 +158,7 @@
     {
         try
         {
-            activites = await activiteService.GetAllPublic();
+            activites = await  activiteService.GetAll();;
 
             categoriesDisponibles =
                 await activiteService.GetAllCategorieNoms();
@@ -193,7 +189,7 @@
     }
 
 
-    // Calcul des places restantes
+    // Calcul des places disponibles
     private int GetAvailableSpots(Activite a)
     {
         int inscrits = a.Inscriptions?
@@ -213,11 +209,10 @@
                     StringComparison.CurrentCultureIgnoreCase));
 
 
-    // Recherche par catégorie ET organisation
+    // Filtrage par catégorie et organisation
     private IEnumerable<Activite> filteredByCategory =>
         filteredActivites.Where(a =>
 
-            // Filtre par catégorie
             (string.IsNullOrWhiteSpace(appliedCategory) ||
              a.ActiviteCategories.Any(ac =>
                  string.Equals(
@@ -227,14 +222,13 @@
 
             &&
 
-            // Filtre par organisation
             (appliedOrganization == 0 ||
              a.ID_Organisation == appliedOrganization)
         );
 
 
     // Appliquer les filtres
-    private void ApplyCategoryFilter()
+    private void ApplyFilters()
     {
         appliedCategory = selectedCategory;
         appliedOrganization = selectedOrganization;

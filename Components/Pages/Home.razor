@@ -223,12 +223,23 @@
             organisations =
                 await organizationService.GetAllAsync();
 
+            // Calcul des places disponibles pour chaque activité
             foreach (Activite a in activites)
             {
-                int inscrits = a.Inscriptions?
-                    .Count(i => i.Statut != StatutInscription.Annulée) ?? 0;
+                int placesPrises = a.Inscriptions?.Count(i =>
+                    i.Statut == StatutInscription.EnAttente ||
+                    i.Statut == StatutInscription.Confirmée ||
+                    i.Statut == StatutInscription.OffreListeAttente) ?? 0;
 
-                inscCount[a.Id] = a.CapaciteMax - inscrits;
+                bool aListeAttenteOuOffre = a.Inscriptions?.Any(i =>
+                    i.Statut == StatutInscription.ListeAttente ||
+                    i.Statut == StatutInscription.OffreListeAttente) ?? false;
+
+                int placesRestantes = a.CapaciteMax - placesPrises;
+
+                inscCount[a.Id] = aListeAttenteOuOffre
+                    ? 0
+                    : Math.Max(0, placesRestantes);
             }
         }
         catch (Exception ex)
@@ -252,20 +263,6 @@
     // Appliquer les filtres
     private void ApplyFilters()
     {
-        int placesPrises = a.Inscriptions.Count(i =>
-            i.Statut == StatutInscription.EnAttente ||
-            i.Statut == StatutInscription.Confirmée ||
-            i.Statut == StatutInscription.OffreListeAttente);
-
-        bool aListeAttenteOuOffre = a.Inscriptions.Any(i =>
-            i.Statut == StatutInscription.ListeAttente ||
-            i.Statut == StatutInscription.OffreListeAttente);
-
-        int placesRestantes = a.CapaciteMax - placesPrises;
-
-        inscCount[a.Id] = aListeAttenteOuOffre
-            ? 0
-            : Math.Max(0, placesRestantes);
         appliedCategory = selectedCategory;
         appliedOrganization = selectedOrganization;
 
