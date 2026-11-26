@@ -76,7 +76,7 @@
 
     protected async Task SignIn()
     {
-        Utilisateur userAuth = await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
+        Utilisateur? userAuth = await utilisateurService.Authenticate(user.Identifiant, user.MotDePasseHash);
 
         if (userAuth == null)
         {

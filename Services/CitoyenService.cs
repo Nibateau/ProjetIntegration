@@ -1,12 +1,15 @@
 using Microsoft.EntityFrameworkCore;
+using ProjetIntegration.Services;
 
 public class CitoyenService
 {
-    private AppDbContext _dbContext;
+    private readonly AppDbContext _dbContext;
+    private readonly LogService _logService;
 
-    public CitoyenService(AppDbContext dbContext)
+    public CitoyenService(AppDbContext dbContext, LogService logService)
     {
         _dbContext = dbContext;
+        _logService = logService;
     }
 
     // read all
@@ -24,6 +27,7 @@ public class CitoyenService
     public async Task Update (Citoyen a)
     {
         _dbContext.Citoyens.Update(a);
+        await _logService.Add(new Log(TypeLog.Modification, $"Citoyen #{a.Id} {a.Prenom} {a.Nom} a été modifié"));
         await _dbContext.SaveChangesAsync();
     }
 
@@ -33,6 +37,7 @@ public class CitoyenService
         if (citoyen != null)
         {
             _dbContext.Citoyens.Remove(citoyen);
+            await _logService.Add(new Log(TypeLog.Suppression, $"Citoyen #{a.Id} {a.Prenom} {a.Nom} a été supprimé"));
             await _dbContext.SaveChangesAsync();
         }
     }
@@ -40,7 +45,7 @@ public class CitoyenService
     public async Task Add(Citoyen a)
     {
         _dbContext.Citoyens.Add(a);
-
+        await _logService.Add(new Log(TypeLog.Création, $"Citoyen #{a.Id} {a.Prenom} {a.Nom} a été créé"));
         await _dbContext.SaveChangesAsync();
     }
 
