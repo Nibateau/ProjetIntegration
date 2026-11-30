@@ -1,0 +1,160 @@
+@page "/CategorieManagement"
+@layout DashboardLayout
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject CategorieService CategorieService
+
+<h3>Catégories</h3>
+
+<!-- Bouton Créer en haut de la page -->
+<div class="mb-3">
+    <button class="btn btn-success" @onclick="StartCreate">+ Créer une catégorie</button>
+</div>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (categoryToDelete is not null)
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <span>Supprimer la catégorie « @categoryToDelete.Nom » ?</span>
+        <span>
+            <button class="btn btn-danger btn-sm" @onclick="ConfirmDeleteAsync">Oui, supprimer</button>
+            <button class="btn btn-secondary btn-sm" @onclick="() => categoryToDelete = null">Annuler</button>
+        </span>
+    </div>
+}
+
+@if (categoryBeingEdited is not null)
+{
+    <div class="form-panel">
+        <h5>@(isNew ? "Créer" : "Modifier") une catégorie</h5>
+
+        <EditForm Model="categoryBeingEdited" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="mb-3">
+                <label class="form-label">Nom</label>
+                <InputText class="form-control" @bind-Value="categoryBeingEdited.Nom" />
+            </div>
+
+            <button type="submit" class="btn btn-success btn-sm">Enregistrer</button>
+            <button type="button" class="btn btn-secondary btn-sm" @onclick="CancelEdit">Annuler</button>
+        </EditForm>
+    </div>
+}
+
+@if (categories is null)
+{
+    <p>Chargement...</p>
+}
+else if (categories.Count == 0)
+{
+    <p>Aucune catégorie pour le moment.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th style="width:220px">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in categories)
+            {
+                <tr>
+                    <td>@c.Nom</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" @onclick="() => StartEdit(c)">Modifier</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => categoryToDelete = c">Supprimer</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Categorie>? categories;
+    private Categorie? categoryToDelete;
+    private Categorie? categoryBeingEdited;
+    private bool isNew;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        categories = await CategorieService.GetAllCategoriesAsync();
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (categoryToDelete is null) return;
+
+        try
+        {
+            errorMessage = null;
+            await CategorieService.Delete(categoryToDelete.Id);
+            categoryToDelete = null;
+            await LoadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+            categoryToDelete = null;
+        }
+    }
+
+    private void StartCreate()
+    {
+        errorMessage = null;
+        categoryToDelete = null;
+        isNew = true;
+        categoryBeingEdited = new Categorie();
+    }
+
+    private void StartEdit(Categorie c)
+    {
+        errorMessage = null;
+        categoryToDelete = null;
+        isNew = false;
+        // Copie, pour ne pas changer la ligne du tableau avant d'enregistrer
+        categoryBeingEdited = new Categorie (c.Id, c.Nom );
+    }
+
+    private void CancelEdit()
+    {
+        categoryBeingEdited = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (categoryBeingEdited is null) return;
+
+        try
+        {
+            errorMessage = null;
+
+            if (isNew)
+                await CategorieService.Add(categoryBeingEdited);
+            else
+                await CategorieService.Update(categoryBeingEdited);
+
+            categoryBeingEdited = null;
+            await LoadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}

@@ -6,8 +6,13 @@ public class Categorie : Entity
     public ICollection<ActiviteCategorie> ActiviteCategories { get; set; } = new List<ActiviteCategorie>();
 
 
-    public Categorie (string nom)
+    public Categorie()
     {
+        
+    }
+    public Categorie (int id, string nom)
+    {
+        Id = id;
         Nom = nom;
     }
 }

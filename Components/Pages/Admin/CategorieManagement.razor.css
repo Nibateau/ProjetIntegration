@@ -1,0 +1,105 @@
+/* Titre */
+h3 {
+    font-family: "Alumni Sans", sans-serif;
+    font-weight: 800;
+    font-size: 2.5rem;
+    color: #ffffff;
+    margin-bottom: 1rem;
+}
+
+/* Boutons : coins carrés, texte en gras */
+.btn {
+    border-radius: 0;
+    font-weight: 700;
+    border-width: 2px;
+}
+
+/* Bouton Créer : jaune */
+.btn.btn-success {
+    background-color: #ffd500;
+    border-color: #ffd500;
+    color: #0b2545;
+}
+.btn.btn-success:hover {
+    background-color: #ffe14d;
+    border-color: #ffe14d;
+    color: #0b2545;
+}
+
+/* Modifier : contour bleu foncé */
+.btn.btn-primary {
+    background-color: transparent;
+    border-color: #0b2545;
+    color: #0b2545;
+}
+.btn.btn-primary:hover {
+    background-color: #0b2545;
+    color: #ffffff;
+}
+
+/* Supprimer (dans le tableau) : contour rouge */
+td .btn.btn-danger {
+    background-color: transparent;
+    border-color: #c62f3d;
+    color: #c62f3d;
+}
+td .btn.btn-danger:hover {
+    background-color: #c62f3d;
+    color: #ffffff;
+}
+
+/* Boîtes d'alerte : blanches, trait à gauche */
+.alert {
+    background-color: #ffffff;
+    color: #0b2545;
+    font-weight: 700;
+    border: none;
+    border-left: 6px solid #ffd500;
+    border-radius: 0;
+}
+.alert.alert-danger {
+    border-left-color: #c62f3d;
+}
+
+.alert .btn.btn-danger {
+    background-color: #c62f3d;
+    border-color: #c62f3d;
+    color: #ffffff;
+}
+.alert .btn.btn-danger:hover {
+    background-color: #a8232f;
+    border-color: #a8232f;
+}
+.alert .btn.btn-secondary {
+    background-color: transparent;
+    border-color: #0b2545;
+    color: #0b2545;
+}
+.alert .btn.btn-secondary:hover {
+    background-color: #0b2545;
+    color: #ffffff;
+}
+
+/* Tableau : boîte blanche carrée */
+.table {
+    --bs-table-bg: #ffffff;
+    --bs-table-striped-bg: #f4f7fb;
+    --bs-table-color: #0b2545;
+    --bs-table-striped-color: #0b2545;
+    --bs-table-hover-bg: #eaf0f8;
+    border-radius: 0;
+}
+.table th {
+    font-weight: 800;
+    padding: 1rem 1.25rem;
+    border-bottom: 3px solid #ffd500;
+}
+.table td {
+    padding: 0.85rem 1.25rem;
+    vertical-align: middle;
+}
+
+/* Message "Chargement..." et "Aucune catégorie" (les <p>) */
+p {
+    color: #ffffff;
+}

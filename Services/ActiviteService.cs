@@ -68,7 +68,7 @@ public class ActiviteService
             .ToListAsync();
 
         if (activiteList is null || !activiteList.Any()) 
-            throw new InvalidOperationException("ACTIVITY NOT FOUND");
+            throw new InvalidOperationException("Aucune activité pour l'instant");
 
         /*
         foreach (Activite a in activiteList)

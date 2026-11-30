@@ -1,16 +1,20 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProjetIntegration;
+using Microsoft.AspNetCore.Components.Authorization;
+using System.Security.Claims;
 
 namespace ProjetIntegration.Services;
 
 public class UtilisateurService
 {
     private readonly AppDbContext _dbcontext;
+    private readonly AuthenticationStateProvider _authProvider;
 
-    public UtilisateurService(AppDbContext dbContext)
+    public UtilisateurService(AppDbContext dbContext, AuthenticationStateProvider authProvider)
     {
         _dbcontext = dbContext;
+        _authProvider = authProvider;
     }
 
     public async Task<Utilisateur?> Authenticate(string identifiant, string password)
@@ -91,4 +95,16 @@ public class UtilisateurService
 
         return null;
     }
+
+    public async Task<Utilisateur?> GetUtilisateurConnecteAsync()
+    {
+        var state = await _authProvider.GetAuthenticationStateAsync();
+        string? userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userId, out int id))
+            return null;
+        Utilisateur? utilisateur = await _dbcontext.Utilisateurs.FirstOrDefaultAsync(u => u.Id == id);
+        return utilisateur;
+    }
 }
+

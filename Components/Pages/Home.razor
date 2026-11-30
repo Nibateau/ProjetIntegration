@@ -106,6 +106,12 @@
     </div>
 </div>
 
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="nullMessage">@error</div>
+}
+<br>
+
 <div class="card-grid">
 
     @if (isLoad)
@@ -157,25 +163,33 @@
     private string appliedCategory = string.Empty;
     private string searchText = string.Empty;
 
+    private string? error;
     // Ouvrir / fermer le panneau de filtres
     private void ToggleFilters()
     {
         showFilters = !showFilters;
     }
 
-protected override async Task OnInitializedAsync()
-{
-    activites = await activiteService.GetAllPublic();
-    categoriesDisponibles = await activiteService.GetAllCategorieNoms();
-    isLoad = false;
-
-    foreach (Activite a in activites)
+    protected override async Task OnInitializedAsync()
     {
-        inscCount[a.Id] = a.CapaciteMax - a.Inscriptions
-            .Where(i => i.Statut != StatutInscription.Annulée)
-            .Count();
+        try
+        {
+            activites = await activiteService.GetAllPublic();
+            categoriesDisponibles = await activiteService.GetAllCategorieNoms();
+            isLoad = false;
+            foreach (Activite a in activites)
+            {
+                inscCount[a.Id] = a.CapaciteMax - a.Inscriptions
+                    .Where(i => i.Statut != StatutInscription.Annulée)
+                    .Count();
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            error = ex.Message;
+            activites = new List<Activite>();
+        }
     }
-}
 
     // Connexion SignalR
     protected override async Task OnAfterRenderAsync(bool firstRender)
