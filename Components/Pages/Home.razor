@@ -139,7 +139,6 @@
                 {
                     <span class="categorie-tag">@ac.Categorie.Nom</span>
                 }
-
             </ListCard>
         }
     }
@@ -147,8 +146,10 @@
 </div>
 
 <Details SelectedActivite="selectedActivite"
-         IsVisible="showDetail"
-         OnClose="CloseDetail" />
+            Activites="activites"
+            IsVisible="showDetail"
+            OnClose="CloseDetail" 
+            OnSelectActivite="ShowDetail"/>
 
 @code {
     private List<Activite> activites = new List<Activite>();

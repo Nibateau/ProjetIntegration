@@ -1,3 +1,4 @@
+@inject CategorieService CategorieService
 <div class="panel-backdrop @(IsVisible ? "active" : "")" @onclick="OnClose"></div>
 
 <div class="slide-up-panel @(IsVisible ? "open" : "")">
@@ -60,6 +61,29 @@
                     </div>
 
                 </div>
+
+                @if (recommandations.Any())
+                {
+                    <div class="recommandations">
+                        <h3 class="alumni-sans-extra-bold">Activités similaires</h3>
+
+                        <div class="recommandations-grid">
+                            @foreach (Activite r in recommandations)
+                            {
+                                <div class="reco-card tt-hoves-medium">
+                                    <h4 class="alumni-sans-extra-bold">@r.Titre</h4>
+                                    <p> <strong>Date :</strong> @r.DateHeure.ToString("d MMMM yyyy")</p>
+                                    <p> <strong>Lieu :</strong> @r.Lieu</p>
+                                    <button type="button"
+                                            class="btn text-white"
+                                            @onclick="() => OnSelectActivite.InvokeAsync(r.Id)">
+                                        Voir
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
             </div>
         </div>
     }
@@ -77,11 +101,27 @@
     [Parameter]
     public EventCallback OnClose { get; set; }
 
-    protected override void OnParametersSet()
+    [Parameter]
+    public List<Activite> Activites { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<int> OnSelectActivite { get; set; }
+
+    private List<Activite> recommandations = new();
+
+    private int? lastLoadedId;
+    protected override async Task OnParametersSetAsync()
     {
         if (SelectedActivite != null)
         {
             currentActivite = SelectedActivite;
+
+            // On ne recharge que si l'activité a changé
+            if (lastLoadedId != currentActivite.Id)
+            {
+                recommandations = await CategorieService.GetRecommandationsAsync(currentActivite.Id);
+                lastLoadedId = currentActivite.Id;
+            }
         }
     }
 }

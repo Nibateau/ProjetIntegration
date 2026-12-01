@@ -105,4 +105,25 @@ public class CategorieService
          if (exists)
         throw new InvalidOperationException($"La catégorie « {name} » existe déjà");
     }
+
+    public async Task<List<Activite>> GetRecommandationsAsync(int activiteId, int nombre = 3)
+    {
+        //  Les Id des catégories de l'activité affichée
+        List<int> categorieIds = await _dbContext.Activites
+            .AsNoTracking()
+            .Where(a => a.Id == activiteId)
+            .SelectMany(a => a.ActiviteCategories)
+            .Select(ac => ac.Categorie.Id)
+            .ToListAsync();
+
+        // Les autres activités qui partagent au moins une de ces catégories
+        return await _dbContext.Activites
+            .AsNoTracking()
+            .Where(a => a.Id != activiteId)
+            .Where(a => a.ActiviteCategories
+                .Any(ac => categorieIds.Contains(ac.Categorie.Id)))
+            .OrderBy(a => a.DateHeure)
+            .Take(nombre)
+            .ToListAsync();
+    }
 }
