@@ -1,6 +1,184 @@
+
 @using System.Net
 
 @code {
+    // COURRIEL 1 : confirmation de l'ajout à la liste d'attente.
+    // Aucun lien de confirmation n'est envoyé à cette étape.
+    public string GenerateWaitlistRegistrationEmail(
+        string firstName,
+        string activityTitle,
+        string location,
+        string date)
+    {
+        string firstNameHtml = WebUtility.HtmlEncode(firstName);
+        string activityTitleHtml = WebUtility.HtmlEncode(activityTitle);
+        string locationHtml = WebUtility.HtmlEncode(location);
+        string dateHtml = WebUtility.HtmlEncode(date);
+
+        return $@"
+<!DOCTYPE html>
+<html lang='fr'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Inscription sur la liste d'attente</title>
+</head>
+
+<body style='margin:0;padding:0;background-color:#F2F4F7;
+             font-family:Arial,Helvetica,sans-serif;'>
+
+    <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+           style='background-color:#F2F4F7;padding:30px 12px;'>
+        <tr>
+            <td align='center'>
+
+                <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+                       style='max-width:560px;background-color:#FFFFFF;'>
+
+                    <!-- En-tête -->
+                    <tr>
+                        <td align='center'
+                            style='background-color:#0B2341;padding:28px 20px;'>
+
+                            <img src='cid:logo'
+                                 alt='Logo VilleTR'
+                                 width='150'
+                                 style='display:block;width:150px;max-width:100%;
+                                        height:auto;margin:0 auto 20px;border:0;' />
+
+                            <h1 style='margin:0;color:#FFFFFF;font-size:24px;'>
+                                Inscription sur la liste d'attente
+                            </h1>
+
+                        </td>
+                    </tr>
+
+                    <!-- Ligne jaune -->
+                    <tr>
+                        <td style='height:5px;background-color:#F3E700;'></td>
+                    </tr>
+
+                    <!-- Message -->
+                    <tr>
+                        <td style='padding:32px;color:#0B2341;'>
+
+                            <h2 style='margin:0 0 16px;font-size:24px;'>
+                                Bonjour {firstNameHtml},
+                            </h2>
+
+                            <p style='font-size:16px;line-height:1.7;'>
+                                Votre demande d'inscription a bien été enregistrée.
+                                Malheureusement, cette activité affiche actuellement
+                                complet.
+                            </p>
+
+                            <p style='font-size:16px;line-height:1.7;'>
+                                Vous avez bien été ajouté(e) à la
+                                <strong>liste d'attente</strong>.
+                                Si une place se libère, vous recevrez un autre courriel
+                                contenant un lien pour confirmer votre participation.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- Informations de l'activité -->
+                    <tr>
+                        <td style='padding:0 32px 28px;'>
+
+                            <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+                                   style='background-color:#0B2341;
+                                          border-left:6px solid #F3E700;'>
+                                <tr>
+                                    <td style='padding:22px 24px;'>
+
+                                        <p style='margin:0 0 6px;color:#F3E700;
+                                                  font-size:12px;font-weight:bold;'>
+                                            ACTIVITÉ
+                                        </p>
+
+                                        <p style='margin:0 0 18px;color:#FFFFFF;
+                                                  font-size:20px;font-weight:bold;'>
+                                            {activityTitleHtml}
+                                        </p>
+
+                                        <p style='margin:0 0 6px;color:#F3E700;
+                                                  font-size:12px;font-weight:bold;'>
+                                            LIEU
+                                        </p>
+
+                                        <p style='margin:0 0 18px;color:#FFFFFF;font-size:16px;'>
+                                            {locationHtml}
+                                        </p>
+
+                                        <p style='margin:0 0 6px;color:#F3E700;
+                                                  font-size:12px;font-weight:bold;'>
+                                            DATE ET HEURE
+                                        </p>
+
+                                        <p style='margin:0;color:#FFFFFF;font-size:16px;'>
+                                            {dateHtml}
+                                        </p>
+
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+
+                    <!-- Rappel -->
+                    <tr>
+                        <td style='padding:0 32px 32px;color:#0B2341;'>
+
+                            <p style='font-size:15px;line-height:1.7;'>
+                                Pour le moment, aucune action n'est nécessaire.
+                                Nous communiquerons avec vous par courriel si une
+                                place devient disponible.
+                            </p>
+
+                            <p style='font-size:15px;line-height:1.7;'>
+                                Merci de votre intérêt envers nos activités !
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- Ligne jaune -->
+                    <tr>
+                        <td style='height:5px;background-color:#F3E700;'></td>
+                    </tr>
+
+                    <!-- Pied de page -->
+                    <tr>
+                        <td align='center'
+                            style='background-color:#0B2341;padding:22px;color:#FFFFFF;'>
+
+                            <p style='margin:0 0 6px;font-size:14px;font-weight:bold;'>
+                                VilleTR
+                            </p>
+
+                            <p style='margin:0;font-size:12px;color:#DCE8FF;'>
+                                Ce message a été envoyé automatiquement.
+                                Merci de ne pas y répondre.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>";
+    }
+
+
+    // COURRIEL 2 : une place s'est libérée.
+    // Ce courriel contient le lien permettant de confirmer la place.
     public string GenerateWaitlistSpotEmail(
         string firstName,
         string activityTitle,
@@ -15,149 +193,167 @@
         string confirmationLinkHtml = WebUtility.HtmlEncode(confirmationLink);
 
         string message = $@"
-            <!DOCTYPE html>
-            <html lang='fr'>
-                <head>
-                    <meta charset='UTF-8'>
-                    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-                    <title>Une place s'est libérée</title>
-                </head>
+<!DOCTYPE html>
+<html lang='fr'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Une place s'est libérée</title>
+</head>
 
-                <body style='margin:0;padding:0;background-color:#F2F4F7;font-family:Arial,Helvetica,sans-serif;'>
+<body style='margin:0;padding:0;background-color:#F2F4F7;
+             font-family:Arial,Helvetica,sans-serif;'>
 
-                    <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-                           style='background-color:#F2F4F7;padding:30px 12px;'>
-                        <tr>
-                            <td align='center'>
+    <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+           style='background-color:#F2F4F7;padding:30px 12px;'>
+        <tr>
+            <td align='center'>
 
-                                <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-                                       style='max-width:560px;background-color:#FFFFFF;'>
+                <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+                       style='max-width:560px;background-color:#FFFFFF;'>
 
-                                    <tr>
-                                        <td align='center'
-                                            style='background-color:#0B2341;padding:28px 20px;'>
+                    <tr>
+                        <td align='center'
+                            style='background-color:#0B2341;padding:28px 20px;'>
 
-                                            <img src='cid:logo'
-                                                 alt='Logo'
-                                                 width='150'
-                                                 style='display:block;width:150px;max-width:100%;
-                                                        height:auto;margin:0 auto 20px;border:0;' />
+                            <img src='cid:logo'
+                                 alt='Logo VilleTR'
+                                 width='150'
+                                 style='display:block;width:150px;max-width:100%;
+                                        height:auto;margin:0 auto 20px;border:0;' />
 
-                                            <h1 style='margin:0;color:#FFFFFF;font-size:24px;'>
-                                                Une place s'est libérée !
-                                            </h1>
+                            <h1 style='margin:0;color:#FFFFFF;font-size:24px;'>
+                                Une place s'est libérée !
+                            </h1>
 
-                                        </td>
-                                    </tr>
+                        </td>
+                    </tr>
 
-                                    <tr>
-                                        <td style='height:5px;background-color:#F3E700;'></td>
-                                    </tr>
+                    <tr>
+                        <td style='height:5px;background-color:#F3E700;'></td>
+                    </tr>
 
-                                    <tr>
-                                        <td style='padding:32px;color:#0B2341;'>
+                    <tr>
+                        <td style='padding:32px;color:#0B2341;'>
 
-                                            <h2 style='margin:0 0 16px;font-size:24px;'>
-                                                Bonjour {firstNameHtml},
-                                            </h2>
+                            <h2 style='margin:0 0 16px;font-size:24px;'>
+                                Bonjour {firstNameHtml},
+                            </h2>
 
-                                            <p style='font-size:16px;line-height:1.7;'>
-                                                Bonne nouvelle : vous étiez sur la liste d'attente et une place
-                                                vient de se libérer pour cette activité. Cliquez sur le bouton
-                                                ci-dessous pour confirmer votre place.
-                                            </p>
+                            <p style='font-size:16px;line-height:1.7;'>
+                                Bonne nouvelle ! Vous étiez sur la liste d'attente
+                                et une place vient de se libérer pour cette activité.
+                                Vous avez maintenant la possibilité de confirmer
+                                votre participation en cliquant sur le bouton ci-dessous.
+                            </p>
 
-                                        </td>
-                                    </tr>
+                        </td>
+                    </tr>
 
-                                    <tr>
-                                        <td style='padding:0 32px 24px;'>
+                    <tr>
+                        <td style='padding:0 32px 24px;'>
 
-                                            <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
-                                                   style='background-color:#0B2341;border-left:6px solid #F3E700;'>
-                                                <tr>
-                                                    <td style='padding:22px 24px;'>
+                            <table role='presentation' width='100%' cellpadding='0' cellspacing='0'
+                                   style='background-color:#0B2341;
+                                          border-left:6px solid #F3E700;'>
+                                <tr>
+                                    <td style='padding:22px 24px;'>
 
-                                                        <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-                                                            ACTIVITÉ
-                                                        </p>
+                                        <p style='margin:0 0 6px;color:#F3E700;
+                                                  font-size:12px;font-weight:bold;'>
+                                            ACTIVITÉ
+                                        </p>
 
-                                                        <p style='margin:0 0 18px;color:#FFFFFF;font-size:20px;font-weight:bold;'>
-                                                            {activityTitleHtml}
-                                                        </p>
+                                        <p style='margin:0 0 18px;color:#FFFFFF;
+                                                  font-size:20px;font-weight:bold;'>
+                                            {activityTitleHtml}
+                                        </p>
 
-                                                        <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-                                                            LIEU
-                                                        </p>
+                                        <p style='margin:0 0 6px;color:#F3E700;
+                                                  font-size:12px;font-weight:bold;'>
+                                            LIEU
+                                        </p>
 
-                                                        <p style='margin:0 0 18px;color:#FFFFFF;font-size:16px;'>
-                                                            {locationHtml}
-                                                        </p>
+                                        <p style='margin:0 0 18px;color:#FFFFFF;font-size:16px;'>
+                                            {locationHtml}
+                                        </p>
 
-                                                        <p style='margin:0 0 6px;color:#F3E700;font-size:12px;font-weight:bold;'>
-                                                            DATE ET HEURE
-                                                        </p>
+                                        <p style='margin:0 0 6px;color:#F3E700;
+                                                  font-size:12px;font-weight:bold;'>
+                                            DATE ET HEURE
+                                        </p>
 
-                                                        <p style='margin:0;color:#FFFFFF;font-size:16px;'>
-                                                            {dateHtml}
-                                                        </p>
+                                        <p style='margin:0;color:#FFFFFF;font-size:16px;'>
+                                            {dateHtml}
+                                        </p>
 
-                                                    </td>
-                                                </tr>
-                                            </table>
+                                    </td>
+                                </tr>
+                            </table>
 
-                                        </td>
-                                    </tr>
+                        </td>
+                    </tr>
 
-                                    <tr>
-                                        <td align='center' style='padding:12px 32px 32px;'>
+                    <tr>
+                        <td style='padding:8px 32px 32px;color:#0B2341;'>
 
-                                            <a href='{confirmationLinkHtml}'
-                                               style='display:inline-block;background-color:#0B2341;color:#FFFFFF;
-                                                      padding:14px 24px;font-size:16px;font-weight:bold;
-                                                      text-decoration:none;'>
-                                                Confirmer ma place
-                                            </a>
+                            <p style='font-size:15px;line-height:1.7;'>
+                                Pour réserver votre place, veuillez confirmer
+                                votre participation en utilisant le bouton suivant.
+                                Attention, cette place pourrait être attribuée
+                                à une autre personne si vous ne confirmez pas à temps.
+                            </p>
 
-                                            <p style='margin:22px 0 8px;color:#667085;font-size:13px;line-height:1.6;'>
-                                                Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :
-                                            </p>
+                            <p style='text-align:center;margin:24px 0;'>
+                                <a href='{confirmationLinkHtml}'
+                                   style='display:inline-block;background-color:#0B2341;
+                                          color:#FFFFFF;padding:14px 24px;font-size:15px;
+                                          font-weight:bold;text-decoration:none;'>
+                                    Confirmer ma place
+                                </a>
+                            </p>
 
-                                            <a href='{confirmationLinkHtml}'
-                                               style='color:#0d6efd;font-size:12px;word-break:break-all;'>
-                                                {confirmationLinkHtml}
-                                            </a>
+                            <p style='font-size:12px;line-height:1.6;color:#667085;'>
+                                Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :
+                            </p>
 
-                                        </td>
-                                    </tr>
+                            <p style='font-size:12px;word-break:break-all;'>
+                                <a href='{confirmationLinkHtml}' style='color:#0d6efd;'>
+                                    {confirmationLinkHtml}
+                                </a>
+                            </p>
 
-                                    <tr>
-                                        <td style='height:5px;background-color:#F3E700;'></td>
-                                    </tr>
+                        </td>
+                    </tr>
 
-                                    <tr>
-                                        <td align='center'
-                                            style='background-color:#0B2341;padding:22px;color:#FFFFFF;'>
+                    <tr>
+                        <td style='height:5px;background-color:#F3E700;'></td>
+                    </tr>
 
-                                            <p style='margin:0 0 6px;font-size:14px;font-weight:bold;'>
-                                                Merci de votre participation !
-                                            </p>
+                    <tr>
+                        <td align='center'
+                            style='background-color:#0B2341;padding:22px;color:#FFFFFF;'>
 
-                                            <p style='margin:0;font-size:12px;color:#DCE8FF;'>
-                                                Ce message a été envoyé automatiquement. Merci de ne pas y répondre.
-                                            </p>
+                            <p style='margin:0 0 6px;font-size:14px;font-weight:bold;'>
+                                Merci de votre participation !
+                            </p>
 
-                                        </td>
-                                    </tr>
+                            <p style='margin:0;font-size:12px;color:#DCE8FF;'>
+                                Ce message a été envoyé automatiquement.
+                                Merci de ne pas y répondre.
+                            </p>
 
-                                </table>
+                        </td>
+                    </tr>
 
-                            </td>
-                        </tr>
-                    </table>
+                </table>
 
-                </body>
-            </html>";
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>";
 
         return message;
     }
