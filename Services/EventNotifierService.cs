@@ -4,8 +4,8 @@ using ProjetIntegration.Enums;
 
 public class EventNotifierService
 {
-    private AppDbContext _dbContext;
-    private IHubContext<ActiviteHub> _hubContext;
+    private readonly AppDbContext _dbContext;
+    private readonly IHubContext<ActiviteHub> _hubContext;
 
     public EventNotifierService(AppDbContext dbContext, IHubContext<ActiviteHub> hubContext)
     {

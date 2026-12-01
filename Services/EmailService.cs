@@ -1,4 +1,3 @@
-
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
@@ -9,11 +8,13 @@ public class EmailService
 {
     private readonly IConfiguration _configuration;
     private readonly IWebHostEnvironment _env;
+    private readonly LogService _logService;
 
-    public EmailService(IConfiguration configuration, IWebHostEnvironment env)
+    public EmailService(IConfiguration configuration, IWebHostEnvironment env, LogService logService)
     {
         _configuration = configuration;
         _env = env;
+        _logService = logService;
     }
 
     public async Task EnvoyerEmailAsync(
@@ -68,5 +69,7 @@ public class EmailService
         await smtp.AuthenticateAsync(username, password);
         await smtp.SendAsync(email);
         await smtp.DisconnectAsync(true);
+
+        await _logService.Add(new Log(TypeLog.Courriel, $"Courriel envoyé à \"{destinataire}\""));
     }
 }

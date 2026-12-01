@@ -38,6 +38,10 @@
                 {
                     <a href="/Inscription/@Id" class="btn tt-hoves-medium text-white">S'inscrire</a>
                 }
+                else if (Statut == StatutActivité.Pleine)
+                {
+                    <a href="/Inscription/@Id" class="btn btn-waitlist tt-hoves-medium text-white">Liste d'attente</a>
+                }
             </div>
         }
         else

@@ -165,13 +165,22 @@ header h1 {
     flex-grow: 1;
 }
 
-.member-item {
+.member-info {
+    flex: 1 1 140px;
+    min-width: 0;
+    word-break: break-word;
+}
+
+.member-actions {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding: 6px 0;
-    border-bottom: 1px solid #dee2e6;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.member-actions .confirm {
+    white-space: nowrap;
 }
 
 .member-item:last-child {
@@ -352,6 +361,10 @@ header h1 {
     border-color: #F3E700;
 }
 
+.reset-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 /* ---------- Modal styling ---------- */
 .custom-modal-backdrop {
     position: fixed;
@@ -436,8 +449,4 @@ header h1 {
         padding-right: 0;
         border-right: none;
     }
-}
-
-.user-delete-backdrop {
-    z-index: 1060 !important;
 }

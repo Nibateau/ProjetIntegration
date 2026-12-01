@@ -1,0 +1,104 @@
+/* ---------- Fond et fenêtre ---------- */
+.custom-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Modales de membres : doivent passer au-dessus de la modale de gestion */
+.custom-modal-backdrop.user-delete-backdrop {
+    z-index: 1060;
+}
+
+.custom-modal {
+    background: #ffffff;
+    color: #0B2341;
+    padding: 25px;
+    border-radius: 0px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.custom-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+}
+
+.custom-modal-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.custom-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #dee2e6;
+    margin-top: 20px;
+    padding-top: 10px;
+}
+
+/* ---------- Boutons ---------- */
+.confirm {
+    padding: 10px 20px;
+    background-color: #0B2341;
+    color: white;
+    border: 1px solid transparent;
+    border-radius: 0px;
+    font-size: 15px;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.confirm:hover,
+.confirm:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.confirm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.secondary-btn {
+    background-color: #6c757d;
+}
+
+.secondary-btn:hover,
+.secondary-btn:focus {
+    background-color: #5c636a;
+    border-color: #F3E700;
+}
+
+.delete-btn {
+    background-color: #E5004D;
+}
+
+.delete-btn:hover,
+.delete-btn:focus {
+    background-color: #E5004D;
+    border-color: #F3E700;
+}

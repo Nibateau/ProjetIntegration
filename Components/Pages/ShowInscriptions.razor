@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @using System.Text
+@using ProjetIntegration.Services
 @attribute [Authorize(Roles = "Administrateur, Organisateur")]
 @inject ActiviteService ActiviteService
 @inject InscriptionService InscriptionsService
