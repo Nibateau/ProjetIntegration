@@ -28,10 +28,7 @@
     {
         <div class="success-message">
             <h2>Vous avez été désinscrit avec succès !</h2>
-
-            <p>
-                Votre inscription a été annulée.
-            </p>
+            <p>Votre inscription a été annulée.</p>
         </div>
     }
     else if (LienValide)
@@ -69,7 +66,9 @@
             <h2>Lien invalide</h2>
 
             <p>
-                Ce lien de désinscription est invalide, a déjà été utilisé ou ne correspond pas à une inscription active.
+                Ce lien de désinscription est invalide,
+                a déjà été utilisé ou ne correspond pas
+                à une inscription active.
             </p>
 
             @if (!string.IsNullOrWhiteSpace(Erreur))
@@ -81,15 +80,15 @@
 
 </div>
 
-<!-- Composant qui génère le courriel d'offre de place en liste d'attente -->
-<EmailAttente @ref="emailAttenteComponent" />
+<!-- Composant du courriel de libération de place -->
+<EmailAttente @ref="emailListeAttenteComponent" />
 
 @code {
 
     [Parameter]
     public string Token { get; set; } = "";
 
-    private EmailAttente? emailAttenteComponent;
+    private EmailAttente? emailListeAttenteComponent;
 
     private bool Chargement = true;
     private bool Succes = false;
@@ -118,9 +117,7 @@
         catch (Exception ex)
         {
             Console.WriteLine($"ERREUR : {ex}");
-
-            Erreur =
-                "Une erreur est survenue lors de la vérification.";
+            Erreur = "Une erreur est survenue lors de la vérification.";
         }
         finally
         {
@@ -131,9 +128,7 @@
     private async Task ConfirmerDesinscription()
     {
         if (Traitement || Succes || !LienValide)
-        {
             return;
-        }
 
         Traitement = true;
         Erreur = null;
@@ -156,53 +151,83 @@
 
             int activiteId = inscription.ID_Activite;
 
+            // Annuler l'inscription.
             inscription.Statut = StatutInscription.Annulée;
             inscription.Token = null;
+
             Db.Inscriptions.Update(inscription);
 
             await Db.SaveChangesAsync();
 
-            // Promouvoir le plus ancien inscrit en liste d'attente (3 -> 4)
+            // Promouvoir le prochain citoyen sur la liste d'attente.
             Inscription? promue = await InscriptionService
                 .PromouvoirProchainListeAttenteAsync(activiteId);
 
-            if (promue != null &&
-                promue.Citoyen != null &&
-                promue.Activite != null &&
-                !string.IsNullOrWhiteSpace(promue.Token))
+            if (promue != null && !string.IsNullOrWhiteSpace(promue.Token))
             {
-                string lienConfirmation = new Uri(
-                    new Uri(Navigation.BaseUri),
-                    $"confirmation/{Uri.EscapeDataString(promue.Token)}"
-                ).AbsoluteUri;
+                // Récupérer les informations du citoyen et de l'activité.
+                var citoyen = await Db.Citoyens
+                    .FirstOrDefaultAsync(c => c.Id == promue.ID_Citoyen);
 
-                if (emailAttenteComponent != null)
+                var activite = await Db.Activites
+                    .FirstOrDefaultAsync(a => a.Id == activiteId);
+
+                if (citoyen != null && activite != null)
                 {
-                    string messageOffre = emailAttenteComponent.GenerateWaitlistSpotEmail(
-                        promue.Citoyen.Prenom,
-                        promue.Activite.Titre,
-                        promue.Activite.Lieu,
-                        promue.Activite.DateHeure.ToString("dd MMMM yyyy 'à' HH'h'"),
-                        lienConfirmation
-                    );
+                    // Générer le lien de confirmation.
+                    string lienConfirmation = new Uri(
+                        new Uri(Navigation.BaseUri),
+                        $"confirmation/{Uri.EscapeDataString(promue.Token)}"
+                    ).AbsoluteUri;
 
+                    // Générer le courriel avec le modèle bleu et jaune.
+                    if (emailListeAttenteComponent == null)
+                    {
+                        throw new InvalidOperationException(
+                            "Le composant EmailListeAttente n'a pas été initialisé."
+                        );
+                    }
+
+                    string messageOffre =
+                        emailListeAttenteComponent.GenerateWaitlistSpotEmail(
+                            citoyen.Prenom,
+                            activite.Titre,
+                            activite.Lieu,
+                            activite.DateHeure.ToString(
+                                "dd MMMM yyyy 'à' HH'h'"
+                            ),
+                            lienConfirmation
+                        );
+
+                    // Envoyer le courriel.
                     try
                     {
                         await EmailService.EnvoyerEmailAsync(
-                            promue.Citoyen.Courriel,
+                            citoyen.Courriel,
                             "Une place s'est libérée sur votre liste d'attente",
                             messageOffre
+                        );
+
+                        Console.WriteLine(
+                            $"Courriel de libération de place envoyé à {citoyen.Courriel}"
                         );
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Erreur d'envoi du courriel d'offre : {ex}");
+                        Console.WriteLine(
+                            $"Erreur d'envoi du courriel d'offre : {ex}"
+                        );
+
+                        Erreur =
+                            "La désinscription a réussi, mais le courriel " +
+                            "destiné à la personne sur la liste d'attente " +
+                            "n'a pas pu être envoyé.";
                     }
                 }
             }
             else
             {
-                // Aucun inscrit promu : vérifier si une place est réellement libre pour rouvrir l'activité.
+                // Vérifier si l'activité peut être rouverte.
                 Activite? activite = await Db.Activites
                     .FirstOrDefaultAsync(a => a.Id == activiteId);
 
@@ -223,7 +248,9 @@
                     activite.Statut == StatutActivité.Pleine)
                 {
                     activite.Statut = StatutActivité.Ouverte;
+
                     await Db.SaveChangesAsync();
+
                     await NotifierService.ActiviteStatutChange(activiteId);
                 }
             }
@@ -232,7 +259,8 @@
             LienValide = false;
 
             Console.WriteLine(
-                $"Inscription {inscription.Id} annulée.");
+                $"Inscription {inscription.Id} annulée."
+            );
         }
         catch (Exception ex)
         {

@@ -54,9 +54,7 @@
     </h1>
 
     <div class="search-container">
-
         <div class="search-bar">
-
             <i class="bi bi-search search-icon"></i>
 
             <input id="recherche"
@@ -70,61 +68,45 @@
             <button type="button"
                     class="filter-button"
                     @onclick="ToggleFilters">
-
                 <i class="bi bi-sliders"></i>
                 <span>Filtres</span>
                 <i class="bi bi-chevron-down"></i>
-
             </button>
-
         </div>
 
         @if (showFilters)
         {
             <div class="filter-panel">
 
-                <!-- Filtre par catégorie -->
                 <div class="filter-group">
-
                     <label>Catégorie</label>
 
-                    <select class="form-select"
-                            @bind="selectedCategory">
-
+                    <select class="form-select" @bind="selectedCategory">
                         <option value="">Toutes les catégories</option>
 
                         @foreach (string nom in categoriesDisponibles)
                         {
                             <option value="@nom">@nom</option>
                         }
-
                     </select>
-
                 </div>
 
-                <!-- Filtre par organisation -->
                 <div class="filter-group">
-
                     <label>Organisation</label>
 
-                    <select class="form-select"
-                            @bind="selectedOrganization">
-
+                    <select class="form-select" @bind="selectedOrganization">
                         <option value="0">Toutes les organisations</option>
 
-                        @foreach (var organisation in organisations)
+                        @foreach (Organization organisation in organisations)
                         {
                             <option value="@organisation.Id">
                                 @organisation.Nom
                             </option>
                         }
-
                     </select>
-
                 </div>
 
                 <div class="filter-actions">
-
                     <button type="button"
                             class="btn btn-outline-secondary"
                             @onclick="ApplyFilters">
@@ -136,14 +118,18 @@
                             @onclick="ToggleFilters">
                         Fermer
                     </button>
-
                 </div>
-
             </div>
         }
-
     </div>
 </div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="nullMessage">@error</div>
+}
+
+<br />
 
 <div class="card-grid">
 
@@ -170,7 +156,9 @@
 
                 @foreach (ActiviteCategorie ac in a.ActiviteCategories)
                 {
-                    <span class="categorie-tag">@ac.Categorie.Nom</span>
+                    <span class="categorie-tag">
+                        @ac.Categorie.Nom
+                    </span>
                 }
 
             </ListCard>
@@ -184,33 +172,34 @@
          OnClose="CloseDetail" />
 
 @code {
-
+    // Données
     private List<Activite> activites = new();
-
     private List<string> categoriesDisponibles = new();
-
     private List<Organization> organisations = new();
 
     private Activite? selectedActivite;
 
+    // États de la page
     private bool isLoad = true;
     private bool showDetail = false;
     private bool showFilters = false;
 
-    private HubConnection? _hubConnection;
-
-    private Dictionary<int, int> inscCount = new();
-
+    private string searchText = string.Empty;
     private string selectedCategory = string.Empty;
     private string appliedCategory = string.Empty;
 
     private int selectedOrganization = 0;
     private int appliedOrganization = 0;
 
-    private string searchText = string.Empty;
+    private string? error;
 
+    // Places disponibles
+    private Dictionary<int, int> inscCount = new();
 
-    // Chargement des activités, catégories et organisations
+    // SignalR
+    private HubConnection? _hubConnection;
+
+    // Initialisation
     protected override async Task OnInitializedAsync()
     {
         try
@@ -223,17 +212,19 @@
             organisations =
                 await organizationService.GetAllAsync();
 
-            // Calcul des places disponibles pour chaque activité
+            // Calcul des places disponibles
             foreach (Activite a in activites)
             {
                 int placesPrises = a.Inscriptions?.Count(i =>
                     i.Statut == StatutInscription.EnAttente ||
                     i.Statut == StatutInscription.Confirmée ||
-                    i.Statut == StatutInscription.OffreListeAttente) ?? 0;
+                    i.Statut == StatutInscription.OffreListeAttente
+                ) ?? 0;
 
                 bool aListeAttenteOuOffre = a.Inscriptions?.Any(i =>
                     i.Statut == StatutInscription.ListeAttente ||
-                    i.Statut == StatutInscription.OffreListeAttente) ?? false;
+                    i.Statut == StatutInscription.OffreListeAttente
+                ) ?? false;
 
                 int placesRestantes = a.CapaciteMax - placesPrises;
 
@@ -244,7 +235,8 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Erreur de chargement : {ex.Message}");
+            error = ex.Message;
+            activites = new List<Activite>();
         }
         finally
         {
@@ -252,13 +244,11 @@
         }
     }
 
-
-    // Ouvrir / fermer le panneau de filtres
+    // Ouvrir ou fermer les filtres
     private void ToggleFilters()
     {
         showFilters = !showFilters;
     }
-
 
     // Appliquer les filtres
     private void ApplyFilters()
@@ -269,7 +259,6 @@
         showFilters = false;
     }
 
-
     // Recherche par titre
     private IEnumerable<Activite> filteredActivites =>
         string.IsNullOrWhiteSpace(searchText)
@@ -277,8 +266,8 @@
             : activites.Where(a =>
                 a.Titre.Contains(
                     searchText.Trim(),
-                    StringComparison.CurrentCultureIgnoreCase));
-
+                    StringComparison.CurrentCultureIgnoreCase
+                ));
 
     // Filtre combiné : catégorie et organisation
     private IEnumerable<Activite> filteredByCategory =>
@@ -290,7 +279,8 @@
                  string.Equals(
                      ac.Categorie.Nom?.Trim(),
                      appliedCategory.Trim(),
-                     StringComparison.OrdinalIgnoreCase)))
+                     StringComparison.OrdinalIgnoreCase
+                 )))
 
             &&
 
@@ -299,11 +289,11 @@
              a.ID_Organisation == appliedOrganization)
         );
 
-
     // Connexion SignalR
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
+        if (!firstRender)
+            return;
 
         try
         {
@@ -319,7 +309,8 @@
                     Activite? activite =
                         activites.FirstOrDefault(a => a.Id == idActivite);
 
-                    if (activite is null) return;
+                    if (activite is null)
+                        return;
 
                     activite.Statut = nouveauStatut;
                     inscCount[idActivite] = numInsc;
@@ -328,15 +319,13 @@
                 });
 
             await _hubConnection.StartAsync();
-
             await _hubConnection.SendAsync("JoinActiviteMain");
         }
-        catch (Exception e)
+        catch (Exception ex)
         {
-            Console.WriteLine($"Hub connection failed: {e.Message}");
+            Console.WriteLine($"Hub connection failed: {ex.Message}");
         }
     }
-
 
     // Afficher les détails d'une activité
     private void ShowDetail(int id)
@@ -349,13 +338,11 @@
         }
     }
 
-
     // Fermer les détails
     private void CloseDetail()
     {
         showDetail = false;
     }
-
 
     // Fermer la connexion SignalR
     public async ValueTask DisposeAsync()
@@ -365,5 +352,4 @@
             await _hubConnection.DisposeAsync();
         }
     }
-
 }
