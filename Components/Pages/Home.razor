@@ -1,10 +1,11 @@
 
 @page "/home"
 @rendermode InteractiveServer
-@implements IAsyncDisposable
 
 @using Microsoft.AspNetCore.SignalR.Client
 @using ProjetIntegration.Enums
+
+@implements IAsyncDisposable
 
 @inject ActiviteService activiteService
 @inject OrganizationService organizationService
@@ -150,7 +151,7 @@
                       ImageUrl="@a.ImageRef"
                       Title="@a.Titre"
                       Date="@a.DateHeure.ToString("d MMMM yyyy")"
-                      AvailableSpots="@inscCount[a.Id]"
+                      AvailableSpots="@GetAvailableSpots(a.Id)"
                       Statut="@a.Statut"
                       OnDetailsClick="ShowDetail"
                       IsVisible="true">
@@ -173,12 +174,12 @@
          OnClose="CloseDetail" />
 
 @code {
-
     // Données
     private List<Activite> activites = new();
     private List<string> categoriesDisponibles = new();
     private List<Organization> organisations = new();
 
+    // Activité sélectionnée
     private Activite? selectedActivite;
 
     // États de la page
@@ -186,13 +187,16 @@
     private bool showDetail = false;
     private bool showFilters = false;
 
+    // Recherche et filtres
     private string searchText = string.Empty;
+
     private string selectedCategory = string.Empty;
     private string appliedCategory = string.Empty;
 
     private int selectedOrganization = 0;
     private int appliedOrganization = 0;
 
+    // Gestion des erreurs
     private string? error;
 
     // Places disponibles
@@ -238,7 +242,7 @@
         catch (Exception ex)
         {
             error = ex.Message;
-            activites = new List<Activite>();
+            activites = new();
         }
         finally
         {
@@ -291,6 +295,14 @@
              a.ID_Organisation == appliedOrganization)
         );
 
+    // Récupérer le nombre de places disponibles
+    private int GetAvailableSpots(int idActivite)
+    {
+        return inscCount.TryGetValue(idActivite, out int places)
+            ? places
+            : 0;
+    }
+
     // Connexion SignalR
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -334,7 +346,7 @@
     {
         selectedActivite = activites.FirstOrDefault(a => a.Id == id);
 
-        if (selectedActivite != null)
+        if (selectedActivite is not null)
         {
             showDetail = true;
         }
@@ -346,7 +358,7 @@
         showDetail = false;
     }
 
-    // Fermer la connexion SignalR
+    // Fermer proprement la connexion SignalR
     public async ValueTask DisposeAsync()
     {
         if (_hubConnection is not null)
