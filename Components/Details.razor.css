@@ -207,6 +207,23 @@
     outline-offset: 2px;
 }
 
+.recommandations {
+    margin-top: 2rem;
+    color: white;
+}
+
+.recommandations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 320px));
+    gap: 1rem;
+}
+
+.reco-card {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
 /* --------------------------------------------------
    RESPONSIVE
    -------------------------------------------------- */

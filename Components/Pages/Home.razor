@@ -241,7 +241,9 @@
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            Console.WriteLine($"Erreur de chargement : {ex}");
+
+            error = "Une erreur est survenue lors du chargement des activités.";
             activites = new();
         }
         finally
@@ -337,7 +339,8 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Hub connection failed: {ex.Message}");
+            Console.WriteLine(
+                $"Hub connection failed: {ex.Message}");
         }
     }
 

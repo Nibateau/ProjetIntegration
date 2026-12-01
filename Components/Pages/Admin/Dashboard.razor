@@ -5,12 +5,10 @@
 
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
-@using ProjetIntegration.Enums
 
 @attribute [Authorize(Roles = "Administrateur, Organisateur")]
 
 @inject ActiviteService activiteService
-@inject OrganizationService organizationService
 
 <div class="container">
 

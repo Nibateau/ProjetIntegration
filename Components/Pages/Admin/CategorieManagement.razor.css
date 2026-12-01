@@ -1,0 +1,351 @@
+.org-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.back-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0d2b57;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 18px;
+    box-sizing: border-box;
+}
+
+.back-btn:hover,
+.back-btn:focus {
+    border: 1px solid #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    font-family: inherit;
+    color: inherit;
+}
+
+/* ---------- Feedback & inline confirmation ---------- */
+.feedback {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    border-radius: 0px;
+    font-weight: 700;
+}
+
+.feedback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.feedback-success {
+    background-color: #d1e7dd;
+    border-color: #badbcc;
+    color: #0f5132;
+}
+
+.feedback-warning {
+    background-color: #fff3cd;
+    border-color: #ffecb5;
+    color: #664d03;
+}
+
+.feedback-danger {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+}
+
+.feedback-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.feedback-close:hover,
+.feedback-close:focus {
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+/* ---------- Card ---------- */
+.create-card {
+    margin-bottom: 20px;
+}
+
+.card-section {
+    background: #ffffff;
+    color: #0B2341;
+    padding: 25px;
+    border: 1px solid #0B2341;
+    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
+    box-sizing: border-box;
+}
+
+.card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.card-header-row h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0B2341;
+}
+
+.muted {
+    color: #6c757d;
+    margin: 0;
+}
+
+/* ---------- Forms & Inputs ---------- */
+.org-container ::deep .form {
+    display: flex;
+    flex-direction: column;
+}
+
+.org-container ::deep .form label {
+    display: block;
+    margin-top: 8px;
+    margin-bottom: 6px;
+    font-weight: bold;
+    font-family: inherit;
+    font-size: inherit;
+    color: #0B2341;
+}
+
+.org-container ::deep .form input,
+.org-container ::deep .form textarea,
+.org-container ::deep .form select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 0;
+    margin-bottom: 0;
+    height: auto;
+    border-radius: 0px;
+    box-sizing: border-box;
+    border: 1px solid #0B2341;
+    background-color: #ffffff;
+    color: #0B2341;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.org-container ::deep .form input:not([type="checkbox"]):hover,
+.org-container ::deep .form input:not([type="checkbox"]):focus,
+.org-container ::deep .form textarea:hover,
+.org-container ::deep .form textarea:focus,
+.org-container ::deep .form select:hover,
+.org-container ::deep .form select:focus {
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.org-container ::deep .form input.valid.modified,
+.org-container ::deep .form textarea.valid.modified,
+.org-container ::deep .form select.valid.modified {
+    border: 2px solid #68B545;
+}
+
+.org-container ::deep .form input.invalid,
+.org-container ::deep .form textarea.invalid,
+.org-container ::deep .form select.invalid {
+    border: 2px solid #E5004D;
+}
+
+.org-container ::deep .form input.valid.modified:not([type="checkbox"]):hover,
+.org-container ::deep .form input.valid.modified:not([type="checkbox"]):focus,
+.org-container ::deep .form textarea.valid.modified:hover,
+.org-container ::deep .form textarea.valid.modified:focus,
+.org-container ::deep .form select.valid.modified:hover,
+.org-container ::deep .form select.valid.modified:focus,
+.org-container ::deep .form input.invalid:not([type="checkbox"]):hover,
+.org-container ::deep .form input.invalid:not([type="checkbox"]):focus,
+.org-container ::deep .form textarea.invalid:hover,
+.org-container ::deep .form textarea.invalid:focus,
+.org-container ::deep .form select.invalid:hover,
+.org-container ::deep .form select.invalid:focus {
+    border-color: #F3E700;
+}
+
+.org-container ::deep .form .validation-message {
+    color: #E5004D;
+    font-size: 0.85em;
+    margin-top: 4px;
+    margin-bottom: 0;
+}
+
+.org-container ::deep .form .validation-errors {
+    margin: 10px 0;
+    padding-left: 18px;
+    color: #E5004D;
+}
+
+/* ---------- Buttons ---------- */
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.confirm {
+    padding: 10px 20px;
+    background-color: #0B2341;
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 0px;
+    font-size: 15px;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.confirm:hover,
+.confirm:focus {
+    background-color: #0d6efd;
+    border-color: #F3E700;
+    outline: 1px solid #F3E700;
+    outline-offset: 2px;
+}
+
+.org-container ::deep .form .confirm {
+    flex: 1 1 180px;
+    padding: 12px 18px;
+    font-size: 15px;
+    text-align: center;
+}
+
+.confirm.small-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+    flex: unset;
+}
+
+.secondary-btn {
+    background-color: #6c757d;
+    color: #ffffff;
+}
+
+.secondary-btn:hover,
+.secondary-btn:focus {
+    background-color: #5c636a;
+    border-color: #F3E700;
+}
+
+.delete-btn {
+    background-color: #E5004D;
+    color: #ffffff;
+}
+
+.delete-btn:hover,
+.delete-btn:focus {
+    background-color: #E5004D;
+    border-color: #F3E700;
+}
+
+/* ---------- Table ---------- */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.cat-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #0B2341;
+}
+
+.cat-table th,
+.cat-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.cat-table thead th {
+    font-weight: 800;
+    border-bottom: 2px solid #0B2341;
+    background-color: #f4f7fb;
+}
+
+.cat-table tbody tr:hover {
+    background-color: #eaf0f8;
+}
+
+.cat-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.cat-name {
+    font-weight: 600;
+}
+
+.actions-col {
+    width: 210px;
+    text-align: right;
+}
+
+.row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 700px) {
+    header {
+        flex-wrap: wrap;
+    }
+
+    .actions-col {
+        width: auto;
+    }
+
+    .row-actions {
+        flex-wrap: wrap;
+    }
+}
