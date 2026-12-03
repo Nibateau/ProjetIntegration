@@ -62,25 +62,32 @@
 
                 </div>
 
-                <div class="filter-group">
+                @* Filtre réservé aux administrateurs *@
+                <AuthorizeView Roles="Administrateur">
+                    <Authorized>
 
-                    <label>Organisation</label>
+                        <div class="filter-group">
 
-                    <select class="form-select"
-                            @bind="selectedOrganization">
+                            <label>Organisation</label>
 
-                        <option value="0">Toutes les organisations</option>
+                            <select class="form-select"
+                                    @bind="selectedOrganization">
 
-                        @foreach (Organization organisation in organisations)
-                        {
-                            <option value="@organisation.Id">
-                                @organisation.Nom
-                            </option>
-                        }
+                                <option value="0">Toutes les organisations</option>
 
-                    </select>
+                                @foreach (Organization organisation in organisations)
+                                {
+                                    <option value="@organisation.Id">
+                                        @organisation.Nom
+                                    </option>
+                                }
 
-                </div>
+                            </select>
+
+                        </div>
+
+                    </Authorized>
+                </AuthorizeView>
 
                 <div class="filter-actions">
 
@@ -123,6 +130,7 @@
             @foreach (var a in filteredByCategory)
             {
                 <ListCard
+                    @key="a.Id"
                     Id="@a.Id"
                     Activite="@a"
                     ImageUrl="@a.ImageRef"
@@ -141,12 +149,19 @@
 
 @code {
 
-    // Données
+    // --------------------------------------------------
+    // DONNÉES
+    // --------------------------------------------------
+
     private List<Activite> activites = new();
     private List<string> categoriesDisponibles = new();
     private List<Organization> organisations = new();
 
-    // États de la page
+
+    // --------------------------------------------------
+    // ÉTATS DE LA PAGE
+    // --------------------------------------------------
+
     private bool isLoad = true;
     private bool showFilters = false;
 
@@ -159,7 +174,11 @@
 
     private string? error;
 
-    // Chargement des données
+
+    // --------------------------------------------------
+    // CHARGEMENT DES DONNÉES
+    // --------------------------------------------------
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -188,13 +207,29 @@
         }
     }
 
-    // Ouvrir ou fermer les filtres
+
+    // --------------------------------------------------
+    // GESTION DES FILTRES
+    // --------------------------------------------------
+
     private void ToggleFilters()
     {
         showFilters = !showFilters;
     }
 
-    // Calcul des places disponibles
+    private void ApplyFilters()
+    {
+        appliedCategory = selectedCategory;
+        appliedOrganization = selectedOrganization;
+
+        showFilters = false;
+    }
+
+
+    // --------------------------------------------------
+    // CALCUL DES PLACES DISPONIBLES
+    // --------------------------------------------------
+
     private int GetAvailableSpots(Activite a)
     {
         int inscrits = a.Inscriptions?
@@ -203,7 +238,11 @@
         return Math.Max(0, a.CapaciteMax - inscrits);
     }
 
-    // Recherche par titre
+
+    // --------------------------------------------------
+    // RECHERCHE PAR TITRE
+    // --------------------------------------------------
+
     private IEnumerable<Activite> filteredActivites =>
         string.IsNullOrWhiteSpace(searchText)
             ? activites
@@ -212,7 +251,11 @@
                     searchText.Trim(),
                     StringComparison.CurrentCultureIgnoreCase));
 
-    // Filtrage par catégorie et organisation
+
+    // --------------------------------------------------
+    // FILTRAGE DES ACTIVITÉS
+    // --------------------------------------------------
+
     private IEnumerable<Activite> filteredByCategory =>
         filteredActivites.Where(a =>
 
@@ -230,14 +273,5 @@
             (appliedOrganization == 0 ||
              a.ID_Organisation == appliedOrganization)
         );
-
-    // Appliquer les filtres
-    private void ApplyFilters()
-    {
-        appliedCategory = selectedCategory;
-        appliedOrganization = selectedOrganization;
-
-        showFilters = false;
-    }
 
 }
