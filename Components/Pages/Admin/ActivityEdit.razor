@@ -12,6 +12,8 @@
 @using ProjetIntegration.Enums
 @inject ActiviteService ActiviteService
 @inject UtilisateurService UtilisateurService
+@inject AddressSuggestionService AddressSuggestionService
+@inject GeocodingService GeocodingService
 
 @attribute [Authorize(Roles = "Administrateur, Organisateur")]
 
@@ -101,8 +103,34 @@
                         <ValidationMessage For="@(() => activite.DateHeure)" />
 
                         <label for="lieu">Lieu :</label>
-                        <InputText id="lieu" @bind-Value="activite.Lieu" />
+
+                        <input id="lieu"
+                            class="form-control"
+                            value="@activite.Lieu"
+                            @oninput="LorsSaisieLieu"
+                            autocomplete="off" />
+                        @if (rechercheEnCours)
+                        {
+                            <small class="text-muted">Recherche d'adresses...</small>
+                        }
+
                         <ValidationMessage For="@(() => activite.Lieu)" />
+
+                        @if (suggestions.Count > 0)
+                        {
+                            <ul class="list-group">
+                                @foreach (var suggestion in suggestions)
+                                {
+                                    <li class="list-group-item" @key="suggestion">
+                                        <button type="button"
+                                                class="btn btn-link text-start w-100"
+                                                @onclick="() => SelectionnerLieu(suggestion)">
+                                            @suggestion.Label
+                                        </button>
+                                    </li>
+                                }
+                            </ul>
+                        }
 
                         <label for="statut">Statut :</label>
                         <InputSelect id="statut" @bind-Value="activite.Statut">
@@ -257,4 +285,74 @@
             await LogService.Add(log);
         }
     }
+
+private List<AddressSuggestionService.AddressSuggestion> suggestions = new();
+private CancellationTokenSource? rechercheCts;
+private bool rechercheEnCours;
+
+private async Task LorsSaisieLieu(ChangeEventArgs e)
+{
+    activite!.Lieu = e.Value?.ToString() ?? string.Empty;
+    await RechercherLieux();
+}
+
+private async Task RechercherLieux()
+{
+    rechercheCts?.Cancel();
+    rechercheCts?.Dispose();
+
+    rechercheCts = new CancellationTokenSource();
+    var cts = rechercheCts;
+    var token = cts.Token;
+
+    suggestions.Clear();
+
+    if (activite!.Lieu.Trim().Length < 3)
+    {
+        rechercheEnCours = false;
+        return;
+    }
+
+    rechercheEnCours = true;
+
+    try
+    {
+        await Task.Delay(500, token);
+
+        var resultats = await AddressSuggestionService.SearchAddressesAsync(
+            activite.Lieu, token);
+
+        if (!token.IsCancellationRequested)
+        {
+            suggestions = resultats;
+        }
+    }
+    catch (OperationCanceledException)
+    {
+        // Une recherche plus récente a remplacé celle-ci.
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Erreur de recherche d'adresses : {ex.Message}");
+
+        if (!token.IsCancellationRequested)
+        {
+            suggestions.Clear();
+        }
+    }
+    finally
+    {
+        if (ReferenceEquals(rechercheCts, cts))
+        {
+            rechercheEnCours = false;
+        }
+    }
+}
+
+private void SelectionnerLieu(
+    AddressSuggestionService.AddressSuggestion suggestion)
+{
+    activite!.Lieu = suggestion.Label;
+    suggestions.Clear();
+}
 }
