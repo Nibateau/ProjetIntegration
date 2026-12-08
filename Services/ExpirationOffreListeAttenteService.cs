@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using ProjetIntegration.Components.Email;
 using ProjetIntegration.Services;
 

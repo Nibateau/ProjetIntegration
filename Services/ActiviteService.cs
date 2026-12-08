@@ -67,16 +67,6 @@ public class ActiviteService
 
         if (activiteList is null || !activiteList.Any()) 
             throw new InvalidOperationException("Aucune activité pour l'instant");
-
-        /*
-        foreach (Activite a in activiteList)
-        {
-            a.Inscriptions = await _dbContext.Inscriptions
-                .AsNoTracking()
-                .Where(i => i.ID_Activite == a.Id)
-                .ToListAsync();
-        }*/
-
         
         return activiteList;
     }

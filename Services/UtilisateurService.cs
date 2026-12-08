@@ -3,8 +3,6 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProjetIntegration;
-using Microsoft.AspNetCore.Components.Authorization;
-using System.Security.Claims;
 
 namespace ProjetIntegration.Services;
 
