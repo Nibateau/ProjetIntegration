@@ -21,6 +21,7 @@ public class EventNotifierService
 
         int numInsc = await _dbContext.Inscriptions.CountAsync(i => i.ID_Activite == ID_Activite && i.Statut != StatutInscription.Annulée);
         numInsc = activite.CapaciteMax - numInsc;
+        Console.WriteLine($"Activite {ID_Activite} en ligne");
 
         // Detail
         await _hubContext.Clients

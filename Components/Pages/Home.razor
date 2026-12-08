@@ -151,7 +151,7 @@
                       ImageUrl="@a.ImageRef"
                       Title="@a.Titre"
                       Date="@a.DateHeure.ToString("d MMMM yyyy")"
-                      AvailableSpots="@GetAvailableSpots(a.Id)"
+                      AvailableSpots="@inscCount[a.Id]"
                       Statut="@a.Statut"
                       OnDetailsClick="ShowDetail"
                       IsVisible="true">
@@ -201,7 +201,7 @@
     private string? error;
 
     // Places disponibles
-    private Dictionary<int, int> inscCount = new();
+    private Dictionary<int, int> inscCount = new Dictionary<int, int>();
 
     // SignalR
     private HubConnection? _hubConnection;
@@ -298,14 +298,6 @@
              a.ID_Organisation == appliedOrganization)
         );
 
-    // Récupérer le nombre de places disponibles
-    private int GetAvailableSpots(int idActivite)
-    {
-        return inscCount.TryGetValue(idActivite, out int places)
-            ? places
-            : 0;
-    }
-
     // Connexion SignalR
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -332,6 +324,8 @@
                     activite.Statut = nouveauStatut;
                     inscCount[idActivite] = numInsc;
 
+                    Console.WriteLine($"Activite {idActivite} modifiee");
+
                     await InvokeAsync(StateHasChanged);
                 });
 
@@ -340,8 +334,7 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine(
-                $"Hub connection failed: {ex.Message}");
+            Console.WriteLine($"Hub connection failed: {ex.Message}");
         }
     }
 

@@ -318,6 +318,8 @@
                 inscriptionExistante
             );
 
+            await activiteService.SubscribeAsync(Id, citoyenBD.Id);
+
             // Recharger l'activité pour actualiser son statut.
             activitySelected = await activiteService.GetByID(Id);
 

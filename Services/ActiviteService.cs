@@ -68,7 +68,7 @@ public class ActiviteService
             .ToListAsync();
 
         if (activiteList is null || !activiteList.Any()) 
-            throw new InvalidOperationException("Aucune activité pour l'instant");
+            throw new InvalidOperationException("NO ACTIVITIES FOUND");
         
         return activiteList;
     }
@@ -193,7 +193,7 @@ public class ActiviteService
     }
 
 
-    public async Task SubscribeAsync(int ID_Activite, int ID_Citoyen, string token)
+    public async Task SubscribeAsync(int ID_Activite, int ID_Citoyen)
     {
         Activite? activite = await _dbContext.Activites.FindAsync(ID_Activite);
         if (activite is null)
@@ -210,7 +210,7 @@ public class ActiviteService
         else if (numInscriptions + 1 == activite.CapaciteMax && activite.Statut == StatutActivité.Ouverte)
         {
             activite.Statut = StatutActivité.Pleine;
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, DateTime.Now, token, StatutInscription.EnAttente));
+            //_dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, DateTime.Now, token, StatutInscription.EnAttente));
             await _logService.Add(new Log(TypeLog.Inscription, $"Citoyen #{ID_Citoyen} s'est inscrit à l'activité {activite.Titre} qui est maintenant complète"));
             await _dbContext.SaveChangesAsync();
 
@@ -218,7 +218,7 @@ public class ActiviteService
         }
         else
         {
-            _dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, DateTime.Now, token, StatutInscription.EnAttente));
+            //_dbContext.Inscriptions.Add(new Inscription(ID_Activite, ID_Citoyen, DateTime.Now, token, StatutInscription.EnAttente));
             await _logService.Add(new Log(TypeLog.Inscription, $"Citoyen #{ID_Citoyen} s'est inscrit à l'activité {activite.Titre}"));
             await _dbContext.SaveChangesAsync();
 
