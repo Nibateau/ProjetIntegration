@@ -41,6 +41,7 @@ public class ActiviteService
             activiteList = await _dbContext.Activites
                 .Include(a => a.Inscriptions)
                 .Include(a => a.ActiviteCategories)
+                    .ThenInclude(ac => ac.Categorie)
                 .ToListAsync();
         }
         else
@@ -49,6 +50,7 @@ public class ActiviteService
                 .Where(a => a.ID_Organisation == organisationId)
                     .Include(a => a.Inscriptions)
                     .Include(a => a.ActiviteCategories)
+                        .ThenInclude(ac => ac.Categorie)
                     .ToListAsync();
         }
         if (activiteList is null) throw new InvalidOperationException("ACTIVITY NOT FOUND");

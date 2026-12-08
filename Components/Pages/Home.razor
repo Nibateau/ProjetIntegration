@@ -1,16 +1,26 @@
+
 @page "/home"
 @rendermode InteractiveServer
+
 @using Microsoft.AspNetCore.SignalR.Client
 @using ProjetIntegration.Enums
+
+@implements IAsyncDisposable
+
 @inject ActiviteService activiteService
+@inject OrganizationService organizationService
 @inject NavigationManager Navigation
 
-<CitizenOnly/>
+<CitizenOnly />
 
 <div class="page-header">
     <section class="intro">
         <p class="intro-eyebrow">Bienvenue</p>
-        <p class="intro-lead alumni-sans-extra-bold">Trois-Rivières vous invite à bouger, créer et vous rassembler.</p>
+
+        <p class="intro-lead alumni-sans-extra-bold">
+            Trois-Rivières vous invite à bouger, créer et vous rassembler.
+        </p>
+
         <p class="intro-text">
             Chères citoyennes, chers citoyens, cette plateforme vous donne accès à l'offre
             d'activités de culture, de loisirs, de sport et de plein air de votre ville.
@@ -24,13 +34,14 @@
                 <span class="step-number alumni-sans-extra-bold">01</span>
                 <h2 class="step-title">Explorez</h2>
                 <p>Parcourez la programmation et trouvez l'activité qui vous convient.</p>
-                
             </li>
+
             <li class="step">
                 <span class="step-number alumni-sans-extra-bold">02</span>
                 <h2 class="step-title">Réservez</h2>
                 <p>Réservez votre place en quelques clics, tant qu'il reste des places disponibles.</p>
             </li>
+
             <li class="step">
                 <span class="step-number alumni-sans-extra-bold">03</span>
                 <h2 class="step-title">Participez</h2>
@@ -38,14 +49,13 @@
             </li>
         </ol>
     </section>
+
     <h1 class="alumni-sans-extra-bold text-white text-center">
         Activités à venir
     </h1>
 
     <div class="search-container">
-
         <div class="search-bar">
-
             <i class="bi bi-search search-icon"></i>
 
             <input id="recherche"
@@ -59,13 +69,10 @@
             <button type="button"
                     class="filter-button"
                     @onclick="ToggleFilters">
-
                 <i class="bi bi-sliders"></i>
                 <span>Filtres</span>
                 <i class="bi bi-chevron-down"></i>
-
             </button>
-
         </div>
 
         @if (showFilters)
@@ -75,20 +82,35 @@
                 <div class="filter-group">
                     <label>Catégorie</label>
 
-                   <select class="form-select" @bind="selectedCategory">
-    <option value="">Toutes les catégories</option>
-    @foreach (string nom in categoriesDisponibles)
-    {
-        <option value="@nom">@nom</option>
-    }
-</select>
+                    <select class="form-select" @bind="selectedCategory">
+                        <option value="">Toutes les catégories</option>
+
+                        @foreach (string nom in categoriesDisponibles)
+                        {
+                            <option value="@nom">@nom</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Organisation</label>
+
+                    <select class="form-select" @bind="selectedOrganization">
+                        <option value="0">Toutes les organisations</option>
+
+                        @foreach (Organization organisation in organisations)
+                        {
+                            <option value="@organisation.Id">
+                                @organisation.Nom
+                            </option>
+                        }
+                    </select>
                 </div>
 
                 <div class="filter-actions">
-
                     <button type="button"
                             class="btn btn-outline-secondary"
-                            @onclick="ApplyCategoryFilter">
+                            @onclick="ApplyFilters">
                         Rechercher
                     </button>
 
@@ -97,12 +119,10 @@
                             @onclick="ToggleFilters">
                         Fermer
                     </button>
-
                 </div>
 
             </div>
         }
-
     </div>
 </div>
 
@@ -110,7 +130,8 @@
 {
     <div class="nullMessage">@error</div>
 }
-<br>
+
+<br />
 
 <div class="card-grid">
 
@@ -130,15 +151,18 @@
                       ImageUrl="@a.ImageRef"
                       Title="@a.Titre"
                       Date="@a.DateHeure.ToString("d MMMM yyyy")"
-                      AvailableSpots="@inscCount[a.Id]"
+                      AvailableSpots="@GetAvailableSpots(a.Id)"
                       Statut="@a.Statut"
                       OnDetailsClick="ShowDetail"
                       IsVisible="true">
 
                 @foreach (ActiviteCategorie ac in a.ActiviteCategories)
                 {
-                    <span class="categorie-tag">@ac.Categorie.Nom</span>
+                    <span class="categorie-tag">
+                        @ac.Categorie.Nom
+                    </span>
                 }
+
             </ListCard>
         }
     }
@@ -146,73 +170,148 @@
 </div>
 
 <Details SelectedActivite="selectedActivite"
-            Activites="activites"
-            IsVisible="showDetail"
-            OnClose="CloseDetail" 
-            OnSelectActivite="ShowDetail"/>
+        IsVisible="showDetail"
+        OnClose="CloseDetail" 
+        OnSelectActivite="CheckActivity"/>
 
 @code {
-    private List<Activite> activites = new List<Activite>();
+    // Données
+    private List<Activite> activites = new();
+    private List<string> categoriesDisponibles = new();
+    private List<Organization> organisations = new();
+
+    // Activité sélectionnée
     private Activite? selectedActivite;
+
+    // États de la page
     private bool isLoad = true;
     private bool showDetail = false;
     private bool showFilters = false;
-    private HubConnection? _hubConnection;
-    private Dictionary<int, int> inscCount = new();
+
+    // Recherche et filtres
+    private string searchText = string.Empty;
 
     private string selectedCategory = string.Empty;
     private string appliedCategory = string.Empty;
-    private string searchText = string.Empty;
 
+    private int selectedOrganization = 0;
+    private int appliedOrganization = 0;
+
+    // Gestion des erreurs
     private string? error;
-    // Ouvrir / fermer le panneau de filtres
-    private void ToggleFilters()
-    {
-        showFilters = !showFilters;
-    }
 
+    // Places disponibles
+    private Dictionary<int, int> inscCount = new();
+
+    // SignalR
+    private HubConnection? _hubConnection;
+
+    // Initialisation
     protected override async Task OnInitializedAsync()
     {
         try
         {
             activites = await activiteService.GetAllPublic();
-            categoriesDisponibles = await activiteService.GetAllCategorieNoms();
-            isLoad = false;
+
+            categoriesDisponibles =
+                await activiteService.GetAllCategorieNoms();
+
+            organisations =
+                await organizationService.GetAllAsync();
+
+            // Calcul des places disponibles
             foreach (Activite a in activites)
             {
-                inscCount[a.Id] = a.CapaciteMax - a.Inscriptions
-                    .Where(i => i.Statut != StatutInscription.Annulée)
-                    .Count();
-                
-                int placesPrises = a.Inscriptions.Count(i =>
-                i.Statut == StatutInscription.EnAttente ||
-                i.Statut == StatutInscription.Confirmée ||
-                i.Statut == StatutInscription.OffreListeAttente);
+                int placesPrises = a.Inscriptions?.Count(i =>
+                    i.Statut == StatutInscription.EnAttente ||
+                    i.Statut == StatutInscription.Confirmée ||
+                    i.Statut == StatutInscription.OffreListeAttente
+                ) ?? 0;
 
-                bool aListeAttenteOuOffre = a.Inscriptions.Any(i =>
+                bool aListeAttenteOuOffre = a.Inscriptions?.Any(i =>
                     i.Statut == StatutInscription.ListeAttente ||
-                i.Statut == StatutInscription.OffreListeAttente);
+                    i.Statut == StatutInscription.OffreListeAttente
+                ) ?? false;
 
                 int placesRestantes = a.CapaciteMax - placesPrises;
 
-            inscCount[a.Id] = aListeAttenteOuOffre
-                ? 0
-                : Math.Max(0, placesRestantes);
+                inscCount[a.Id] = aListeAttenteOuOffre
+                    ? 0
+                    : Math.Max(0, placesRestantes);
             }
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
-            error = ex.Message;
-            activites = new List<Activite>();
+            Console.WriteLine($"Erreur de chargement : {ex}");
+
+            error = "Une erreur est survenue lors du chargement des activités.";
+            activites = new();
         }
+        finally
+        {
+            isLoad = false;
+        }
+    }
+
+    // Ouvrir ou fermer les filtres
+    private void ToggleFilters()
+    {
+        showFilters = !showFilters;
+    }
+
+    // Appliquer les filtres
+    private void ApplyFilters()
+    {
+        appliedCategory = selectedCategory;
+        appliedOrganization = selectedOrganization;
+
+        showFilters = false;
+    }
+
+    // Recherche par titre
+    private IEnumerable<Activite> filteredActivites =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? activites
+            : activites.Where(a =>
+                a.Titre.Contains(
+                    searchText.Trim(),
+                    StringComparison.CurrentCultureIgnoreCase
+                ));
+
+    // Filtre combiné : catégorie et organisation
+    private IEnumerable<Activite> filteredByCategory =>
+        filteredActivites.Where(a =>
+
+            // Filtre par catégorie
+            (string.IsNullOrWhiteSpace(appliedCategory) ||
+             a.ActiviteCategories.Any(ac =>
+                 string.Equals(
+                     ac.Categorie.Nom?.Trim(),
+                     appliedCategory.Trim(),
+                     StringComparison.OrdinalIgnoreCase
+                 )))
+
+            &&
+
+            // Filtre par organisation
+            (appliedOrganization == 0 ||
+             a.ID_Organisation == appliedOrganization)
+        );
+
+    // Récupérer le nombre de places disponibles
+    private int GetAvailableSpots(int idActivite)
+    {
+        return inscCount.TryGetValue(idActivite, out int places)
+            ? places
+            : 0;
     }
 
     // Connexion SignalR
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
+        if (!firstRender)
+            return;
 
-        /// Connection to Hub ///
         try
         {
             _hubConnection = new HubConnectionBuilder()
@@ -227,7 +326,8 @@
                     Activite? activite =
                         activites.FirstOrDefault(a => a.Id == idActivite);
 
-                    if (activite is null) return;
+                    if (activite is null)
+                        return;
 
                     activite.Statut = nouveauStatut;
                     inscCount[idActivite] = numInsc;
@@ -238,11 +338,11 @@
             await _hubConnection.StartAsync();
             await _hubConnection.SendAsync("JoinActiviteMain");
         }
-        catch (Exception e)
+        catch (Exception ex)
         {
-            Console.WriteLine($"Hub connection failed: {e.Message}");
+            Console.WriteLine(
+                $"Hub connection failed: {ex.Message}");
         }
-        /// ### ///
     }
 
     // Afficher les détails d'une activité
@@ -250,7 +350,7 @@
     {
         selectedActivite = activites.FirstOrDefault(a => a.Id == id);
 
-        if (selectedActivite != null)
+        if (selectedActivite is not null)
         {
             showDetail = true;
         }
@@ -262,41 +362,17 @@
         showDetail = false;
     }
 
-    // Filtre par nom (conservé tel quel)
-    private IEnumerable<Activite> filteredActivites =>
-        string.IsNullOrWhiteSpace(searchText)
-            ? activites
-            : activites.Where(a =>
-                a.Titre.Contains(
-                    searchText.Trim(),
-                    StringComparison.CurrentCultureIgnoreCase));
-
-    // Filtre par catégorie combiné au filtre par nom
-    private IEnumerable<Activite> filteredByCategory =>
-        string.IsNullOrWhiteSpace(appliedCategory)
-            ? filteredActivites
-            : filteredActivites.Where(a =>
-                a.ActiviteCategories.Any(ac =>
-                    string.Equals(
-                        ac.Categorie.Nom?.Trim(),
-                        appliedCategory.Trim(),
-                        StringComparison.OrdinalIgnoreCase)));
-
-    // Appliquer le filtre par catégorie
-    private void ApplyCategoryFilter()
-    {
-        appliedCategory = selectedCategory;
-        showFilters = false;
-    }
-
-    // Fermer la connexion SignalR
+    // Fermer proprement la connexion SignalR
     public async ValueTask DisposeAsync()
     {
         if (_hubConnection is not null)
+        {
             await _hubConnection.DisposeAsync();
+        }
     }
 
-    private List<string> categoriesDisponibles = new();
-
-
+    private void CheckActivity(Activite a)
+    {
+        selectedActivite = a;
+    }
 }

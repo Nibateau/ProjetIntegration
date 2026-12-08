@@ -59,7 +59,7 @@
     private async Task Soumettre()
     {
         if (await Activation.DefinirMotDePasseAsync(Jeton, modele.MotDePasse))
-            Navigation.NavigateTo("/Login");
+            Navigation.NavigateTo("/home");
         else
             erreur = "Le lien est invalide ou a déjà été utilisé.";
     }

@@ -104,6 +104,7 @@
     overflow-y: auto;
     width: 100%;
     box-sizing: border-box;
+    overscroll-behavior: contain;
 }
 
 .panel-scroll-container {
@@ -222,6 +223,11 @@
     background: rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     padding: 1rem;
+}
+
+.reco-vide {
+    color: rgba(255, 255, 255, 0.7);
+    font-style: italic;
 }
 
 /* --------------------------------------------------

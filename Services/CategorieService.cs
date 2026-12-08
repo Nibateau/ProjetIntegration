@@ -119,10 +119,29 @@ public class CategorieService
         return await _dbContext.Activites
             .AsNoTracking()
             .Where(a => a.Id != activiteId)
+            .Where(a => a.Statut == StatutActivité.Ouverte || a.Statut == StatutActivité.Pleine)
             .Where(a => a.ActiviteCategories
                 .Any(ac => categorieIds.Contains(ac.Categorie.Id)))
             .OrderBy(a => a.DateHeure)
             .Take(nombre)
             .ToListAsync();
+    }
+
+    
+
+    public async Task<Categorie?> GetCategorieByActiviteAsync(int activiteId)
+    {
+        return await _dbContext.Categories
+            .FirstOrDefaultAsync(c => c.ActiviteCategories.Any(ac => ac.ID_Activite == activiteId));
+    }
+
+    public async Task<Organization?> GetOrganizationByIdAsync(int? organisationId)
+    {
+        if (organisationId is null)
+            return null;
+
+        return await _dbContext.Organizations
+            .AsNoTracking()
+            .FirstOrDefaultAsync(o => o.Id == organisationId);
     }
 }

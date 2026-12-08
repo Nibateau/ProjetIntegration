@@ -4,91 +4,117 @@
 @inject NavigationManager Navigation
 @inject CategorieService CategorieService
 
-<h3>Catégories</h3>
+<div class="org-container">
+    <header class="header-left-group">
+        <div class="header-left">
+            <a href="/Dashboard" class="back-btn" aria-label="Retour">
+                <i class="fa fa-arrow-left"></i>
+            </a>
+            <h1>Catégories</h1>
+        </div>
 
-<!-- Bouton Créer en haut de la page -->
-<div class="mb-3">
-    <button class="btn btn-success" @onclick="StartCreate">+ Créer une catégorie</button>
-</div>
+        <button type="button" class="confirm" @onclick="ToggleCreateForm">
+            @(isNew && categoryBeingEdited is not null ? "Annuler" : "+ Créer une catégorie")
+        </button>
+    </header>
 
-@if (!string.IsNullOrEmpty(errorMessage))
-{
-    <div class="alert alert-danger">@errorMessage</div>
-}
+    @if (!string.IsNullOrEmpty(feedbackMessage))
+    {
+        <div class="feedback @feedbackAlertClass" role="alert">
+            <span>@feedbackMessage</span>
+            <button type="button" class="feedback-close" aria-label="Fermer" @onclick="() => feedbackMessage = null">&times;</button>
+        </div>
+    }
 
-@if (categoryToDelete is not null)
-{
-    <div class="alert alert-warning d-flex justify-content-between align-items-center">
-        <span>Supprimer la catégorie « @categoryToDelete.Nom » ?</span>
-        <span>
-            <button class="btn btn-danger btn-sm" @onclick="ConfirmDeleteAsync">Oui, supprimer</button>
-            <button class="btn btn-secondary btn-sm" @onclick="() => categoryToDelete = null">Annuler</button>
-        </span>
-    </div>
-}
+    @if (categoryToDelete is not null)
+    {
+        <div class="feedback feedback-warning" role="alert">
+            <span>Supprimer la catégorie <strong>@categoryToDelete.Nom</strong> ?</span>
+            <div class="feedback-actions">
+                <button type="button" class="confirm delete-btn small-btn" @onclick="ConfirmDeleteAsync">Oui, supprimer</button>
+                <button type="button" class="confirm secondary-btn small-btn" @onclick="() => categoryToDelete = null">Annuler</button>
+            </div>
+        </div>
+    }
 
-@if (categoryBeingEdited is not null)
-{
-    <div class="form-panel">
-        <h5>@(isNew ? "Créer" : "Modifier") une catégorie</h5>
-
-        <EditForm Model="categoryBeingEdited" OnValidSubmit="SaveAsync">
-            <DataAnnotationsValidator />
-            <ValidationSummary />
-
-            <div class="mb-3">
-                <label class="form-label">Nom</label>
-                <InputText class="form-control" @bind-Value="categoryBeingEdited.Nom" />
+    @if (categoryBeingEdited is not null)
+    {
+        <div class="card-section create-card">
+            <div class="card-header-row">
+                <h3>@(isNew ? "Créer une nouvelle catégorie" : "Modifier la catégorie")</h3>
             </div>
 
-            <button type="submit" class="btn btn-success btn-sm">Enregistrer</button>
-            <button type="button" class="btn btn-secondary btn-sm" @onclick="CancelEdit">Annuler</button>
-        </EditForm>
-    </div>
-}
+            <EditForm Model="categoryBeingEdited" OnValidSubmit="SaveAsync" class="form">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
 
-@if (categories is null)
-{
-    <p>Chargement...</p>
-}
-else if (categories.Count == 0)
-{
-    <p>Aucune catégorie pour le moment.</p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th style="width:220px">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var c in categories)
-            {
-                <tr>
-                    <td>@c.Nom</td>
-                    <td>
-                        <button class="btn btn-primary btn-sm" @onclick="() => StartEdit(c)">Modifier</button>
-                        <button class="btn btn-danger btn-sm" @onclick="() => categoryToDelete = c">Supprimer</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+                <label for="categorieNom">Nom</label>
+                <InputText id="categorieNom" @bind-Value="categoryBeingEdited.Nom" placeholder="Entrez le nom de la catégorie..." />
+
+                <div class="buttons">
+                    <button type="submit" class="confirm">Enregistrer</button>
+                    <button type="button" class="confirm secondary-btn" @onclick="CancelEdit">Annuler</button>
+                </div>
+            </EditForm>
+        </div>
+    }
+
+    <div class="card-section">
+        @if (categories is null)
+        {
+            <p class="muted"><em>Chargement...</em></p>
+        }
+        else if (categories.Count == 0)
+        {
+            <p class="muted">Aucune catégorie pour le moment.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="cat-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th class="actions-col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in categories)
+                        {
+                            <tr>
+                                <td class="cat-name">@c.Nom</td>
+                                <td class="actions-col">
+                                    <div class="row-actions">
+                                        <button type="button" class="confirm secondary-btn small-btn" @onclick="() => StartEdit(c)">Modifier</button>
+                                        <button type="button" class="confirm delete-btn small-btn" @onclick="() => categoryToDelete = c">Supprimer</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
 
 @code {
     private List<Categorie>? categories;
     private Categorie? categoryToDelete;
     private Categorie? categoryBeingEdited;
     private bool isNew;
-    private string? errorMessage;
+    private string? feedbackMessage;
+    private string feedbackAlertClass = "feedback-success";
 
     protected override async Task OnInitializedAsync()
     {
         await LoadAsync();
+    }
+
+    private void Notifier(string message, string type = "success")
+    {
+        feedbackMessage = message;
+        feedbackAlertClass = $"feedback-{type}";
     }
 
     private async Task LoadAsync()
@@ -102,21 +128,34 @@ else
 
         try
         {
-            errorMessage = null;
+            feedbackMessage = null;
+            var nom = categoryToDelete.Nom;
             await CategorieService.Delete(categoryToDelete.Id);
             categoryToDelete = null;
             await LoadAsync();
+            Notifier($"La catégorie « {nom} » a été supprimée.", "warning");
         }
         catch (InvalidOperationException ex)
         {
-            errorMessage = ex.Message;
             categoryToDelete = null;
+            Notifier(ex.Message, "danger");
         }
+    }
+
+    private void ToggleCreateForm()
+    {
+        if (isNew && categoryBeingEdited is not null)
+        {
+            CancelEdit();
+            return;
+        }
+
+        StartCreate();
     }
 
     private void StartCreate()
     {
-        errorMessage = null;
+        feedbackMessage = null;
         categoryToDelete = null;
         isNew = true;
         categoryBeingEdited = new Categorie();
@@ -124,16 +163,16 @@ else
 
     private void StartEdit(Categorie c)
     {
-        errorMessage = null;
+        feedbackMessage = null;
         categoryToDelete = null;
         isNew = false;
-        // Copie, pour ne pas changer la ligne du tableau avant d'enregistrer
-        categoryBeingEdited = new Categorie (c.Id, c.Nom );
+        categoryBeingEdited = new Categorie(c.Id, c.Nom);
     }
 
     private void CancelEdit()
     {
         categoryBeingEdited = null;
+        isNew = false;
     }
 
     private async Task SaveAsync()
@@ -142,19 +181,22 @@ else
 
         try
         {
-            errorMessage = null;
+            feedbackMessage = null;
+            var wasNew = isNew;
 
-            if (isNew)
+            if (wasNew)
                 await CategorieService.Add(categoryBeingEdited);
             else
                 await CategorieService.Update(categoryBeingEdited);
 
             categoryBeingEdited = null;
+            isNew = false;
             await LoadAsync();
+            Notifier(wasNew ? "Catégorie créée avec succès." : "Catégorie mise à jour avec succès.", "success");
         }
         catch (InvalidOperationException ex)
         {
-            errorMessage = ex.Message;
+            Notifier(ex.Message, "danger");
         }
     }
 }

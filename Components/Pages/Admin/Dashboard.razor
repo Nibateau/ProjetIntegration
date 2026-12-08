@@ -5,11 +5,12 @@
 
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
+@using ProjetIntegration.Enums
 
 @attribute [Authorize(Roles = "Administrateur, Organisateur")]
 
-@inject NavigationManager Navigation
 @inject ActiviteService activiteService
+@inject OrganizationService organizationService
 
 <div class="container">
 
@@ -61,11 +62,38 @@
 
                 </div>
 
+                @* Filtre réservé aux administrateurs *@
+                <AuthorizeView Roles="Administrateur">
+                    <Authorized>
+
+                        <div class="filter-group">
+
+                            <label>Organisation</label>
+
+                            <select class="form-select"
+                                    @bind="selectedOrganization">
+
+                                <option value="0">Toutes les organisations</option>
+
+                                @foreach (Organization organisation in organisations)
+                                {
+                                    <option value="@organisation.Id">
+                                        @organisation.Nom
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+                    </Authorized>
+                </AuthorizeView>
+
                 <div class="filter-actions">
 
                     <button type="button"
                             class="btn btn-outline-secondary"
-                            @onclick="ApplyCategoryFilter">
+                            @onclick="ApplyFilters">
                         Rechercher
                     </button>
 
@@ -82,8 +110,12 @@
 
     </div>
 
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="nullMessage">@error</div>
+    }
+
     <div class="card-grid">
-        
 
         @if (isLoad)
         {
@@ -98,12 +130,13 @@
             @foreach (var a in filteredByCategory)
             {
                 <ListCard
+                    @key="a.Id"
                     Id="@a.Id"
                     Activite="@a"
                     ImageUrl="@a.ImageRef"
                     Title="@a.Titre"
-                    Date="@a.DateHeure.ToString("MMMM d, yyyy")"
-                    AvailableSpots="@a.CapaciteMax"
+                    Date="@a.DateHeure.ToString("d MMMM yyyy")"
+                    AvailableSpots="@GetAvailableSpots(a)"
                     Statut="@a.Statut"
                     IsVisible="false"
                 />
@@ -116,8 +149,18 @@
 
 @code {
 
+    // --------------------------------------------------
+    // DONNÉES
+    // --------------------------------------------------
+
     private List<Activite> activites = new();
     private List<string> categoriesDisponibles = new();
+    private List<Organization> organisations = new();
+
+
+    // --------------------------------------------------
+    // ÉTATS DE LA PAGE
+    // --------------------------------------------------
 
     private bool isLoad = true;
     private bool showFilters = false;
@@ -126,22 +169,80 @@
     private string appliedCategory = string.Empty;
     private string searchText = string.Empty;
 
+    private int selectedOrganization = 0;
+    private int appliedOrganization = 0;
+
+    private string? error;
+
+
+    // --------------------------------------------------
+    // CHARGEMENT DES DONNÉES
+    // --------------------------------------------------
+
     protected override async Task OnInitializedAsync()
     {
-        activites = await activiteService.GetAll();
+        try
+        {
+            activites = await activiteService.GetAll();
 
-        categoriesDisponibles =
-            await activiteService.GetAllCategorieNoms();
+            categoriesDisponibles =
+                await activiteService.GetAllCategorieNoms();
 
-        isLoad = false;
+            organisations =
+                await organizationService.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du chargement du Dashboard : {ex}");
+
+            error = "Une erreur est survenue lors du chargement des activités.";
+
+            activites = new List<Activite>();
+            categoriesDisponibles = new List<string>();
+            organisations = new List<Organization>();
+        }
+        finally
+        {
+            isLoad = false;
+        }
     }
+
+
+    // --------------------------------------------------
+    // GESTION DES FILTRES
+    // --------------------------------------------------
 
     private void ToggleFilters()
     {
         showFilters = !showFilters;
     }
 
-    // Recherche par titre
+    private void ApplyFilters()
+    {
+        appliedCategory = selectedCategory;
+        appliedOrganization = selectedOrganization;
+
+        showFilters = false;
+    }
+
+
+    // --------------------------------------------------
+    // CALCUL DES PLACES DISPONIBLES
+    // --------------------------------------------------
+
+    private int GetAvailableSpots(Activite a)
+    {
+        int inscrits = a.Inscriptions?
+            .Count(i => i.Statut != StatutInscription.Annulée) ?? 0;
+
+        return Math.Max(0, a.CapaciteMax - inscrits);
+    }
+
+
+    // --------------------------------------------------
+    // RECHERCHE PAR TITRE
+    // --------------------------------------------------
+
     private IEnumerable<Activite> filteredActivites =>
         string.IsNullOrWhiteSpace(searchText)
             ? activites
@@ -150,22 +251,27 @@
                     searchText.Trim(),
                     StringComparison.CurrentCultureIgnoreCase));
 
-    // Recherche par titre et catégorie
-    private IEnumerable<Activite> filteredByCategory =>
-        string.IsNullOrWhiteSpace(appliedCategory)
-            ? filteredActivites
-            : filteredActivites.Where(a =>
-                a.ActiviteCategories.Any(ac =>
-                    string.Equals(
-                        ac.Categorie.Nom?.Trim(),
-                        appliedCategory.Trim(),
-                        StringComparison.OrdinalIgnoreCase)));
 
-    // Appliquer le filtre
-    private void ApplyCategoryFilter()
-    {
-        appliedCategory = selectedCategory;
-        showFilters = false;
-    }
+    // --------------------------------------------------
+    // FILTRAGE DES ACTIVITÉS
+    // --------------------------------------------------
+
+    private IEnumerable<Activite> filteredByCategory =>
+        filteredActivites.Where(a =>
+
+            // Filtre par catégorie
+            (string.IsNullOrWhiteSpace(appliedCategory) ||
+             a.ActiviteCategories.Any(ac =>
+                 string.Equals(
+                     ac.Categorie.Nom?.Trim(),
+                     appliedCategory.Trim(),
+                     StringComparison.OrdinalIgnoreCase)))
+
+            &&
+
+            // Filtre par organisation
+            (appliedOrganization == 0 ||
+             a.ID_Organisation == appliedOrganization)
+        );
 
 }

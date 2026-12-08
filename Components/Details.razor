@@ -26,14 +26,27 @@
                     <!-- Left Column: Details & Actions -->
                     <div class="panel-info-column">
                         <div class="panel-details-list tt-hoves-medium">
+                            
+                                @if (currentOrganisation != null)
+                                {
+                                    <div>
+                                        <p><strong>Organisation : @currentOrganisation.Nom</strong></p>
+                                    </div>
+                                }
                             <p><strong>Lieu :</strong> <span class="text-underline">@currentActivite.Lieu</span></p>
                             <p><strong>Date :</strong> @currentActivite.DateHeure.ToString("d MMMM yyyy")</p>
                             <p><strong>Capacité maximum :</strong> @currentActivite.CapaciteMax</p>
 
                             @if (!string.IsNullOrWhiteSpace(currentActivite.Description))
                             {
+                                <div>
+                                    @if (currentCategorie != null)
+                                    {
+                                        <p><strong>Catégorie : @currentCategorie.Nom</strong></p>
+                                    }
+                                </div>
                                 <div class="description-block mt-3">
-                                    <p><strong>Description:</strong></p>
+                                    <p><strong>Description :</strong></p>
                                     <p>@currentActivite.Description</p>
                                 </div>
                             }
@@ -76,13 +89,17 @@
                                     <p> <strong>Lieu :</strong> @r.Lieu</p>
                                     <button type="button"
                                             class="btn text-white"
-                                            @onclick="() => OnSelectActivite.InvokeAsync(r.Id)">
+                                            @onclick="() => OnSelectActivite.InvokeAsync(r)">
                                         Voir
                                     </button>
                                 </div>
                             }
                         </div>
                     </div>
+                }
+                else
+                {
+                    <p class="reco-vide tt-hoves-medium">Aucune activité similaire pour le moment.</p>
                 }
             </div>
         </div>
@@ -91,6 +108,8 @@
 
 @code {
     private Activite? currentActivite;
+    private Categorie? currentCategorie;
+    private Organization? currentOrganisation;
 
     [Parameter]
     public Activite? SelectedActivite { get; set; }
@@ -105,7 +124,7 @@
     public List<Activite> Activites { get; set; } = new();
 
     [Parameter]
-    public EventCallback<int> OnSelectActivite { get; set; }
+    public EventCallback<Activite> OnSelectActivite { get; set; }
 
     private List<Activite> recommandations = new();
 
@@ -120,6 +139,8 @@
             if (lastLoadedId != currentActivite.Id)
             {
                 recommandations = await CategorieService.GetRecommandationsAsync(currentActivite.Id);
+                currentCategorie = await CategorieService.GetCategorieByActiviteAsync(currentActivite.Id);
+                currentOrganisation = await CategorieService.GetOrganizationByIdAsync(currentActivite.ID_Organisation);
                 lastLoadedId = currentActivite.Id;
             }
         }

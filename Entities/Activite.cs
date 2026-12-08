@@ -6,7 +6,7 @@ public class Activite : Entity
     public int Id { get; set; }
 
     [Required(ErrorMessage="Veuillez fournir un titre")]
-    [StringLength(32, MinimumLength=2, ErrorMessage = "Le maximum de caractères est de 32 et le minimum est de 2.")]
+    [StringLength(64, MinimumLength=2, ErrorMessage = "Le maximum de caractères est de 64 et le minimum est de 2.")]
     [RegularExpression(@"^[a-zA-ZÀ-ÿ ,'\-\.]+$", ErrorMessage = "Caractères invalides (spéciaux et chiffres) sur le titre.")]
     public string Titre { get; set; } = String.Empty;
 
@@ -18,7 +18,7 @@ public class Activite : Entity
     public DateTime DateHeure { get; set; } = DateTime.Now;
 
     [Required(ErrorMessage="Veuillez fournir le lieu")]
-    [StringLength(64, MinimumLength=2, ErrorMessage = "Le maximum de caractères est de 64 et le minimum est de 2.")]
+    [StringLength(128, MinimumLength=2, ErrorMessage = "Le maximum de caractères est de 128 et le minimum est de 2.")]
     [RegularExpression(@"^[a-zA-ZÀ-ÿ0-9 ,'\-\.]+$", ErrorMessage = "Caractères invalides (spéciaux et chiffres) sur le lieu.")]
     public string Lieu { get; set; } = String.Empty;
 
