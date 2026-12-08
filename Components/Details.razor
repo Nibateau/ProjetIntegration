@@ -89,13 +89,17 @@
                                     <p> <strong>Lieu :</strong> @r.Lieu</p>
                                     <button type="button"
                                             class="btn text-white"
-                                            @onclick="() => OnSelectActivite.InvokeAsync(r.Id)">
+                                            @onclick="() => OnSelectActivite.InvokeAsync(r)">
                                         Voir
                                     </button>
                                 </div>
                             }
                         </div>
                     </div>
+                }
+                else
+                {
+                    <p class="reco-vide tt-hoves-medium">Aucune activité similaire pour le moment.</p>
                 }
             </div>
         </div>
@@ -120,7 +124,7 @@
     public List<Activite> Activites { get; set; } = new();
 
     [Parameter]
-    public EventCallback<int> OnSelectActivite { get; set; }
+    public EventCallback<Activite> OnSelectActivite { get; set; }
 
     private List<Activite> recommandations = new();
 

@@ -170,8 +170,9 @@
 </div>
 
 <Details SelectedActivite="selectedActivite"
-         IsVisible="showDetail"
-         OnClose="CloseDetail" />
+        IsVisible="showDetail"
+        OnClose="CloseDetail" 
+        OnSelectActivite="CheckActivity"/>
 
 @code {
     // Données
@@ -368,5 +369,10 @@
         {
             await _hubConnection.DisposeAsync();
         }
+    }
+
+    private void CheckActivity(Activite a)
+    {
+        selectedActivite = a;
     }
 }
