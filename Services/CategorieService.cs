@@ -120,6 +120,7 @@ public class CategorieService
         return await _dbContext.Activites
             .AsNoTracking()
             .Where(a => a.Id != activiteId)
+            .Where(a => a.Statut == StatutActivité.Ouverte || a.Statut == StatutActivité.Pleine)
             .Where(a => a.ActiviteCategories
                 .Any(ac => categorieIds.Contains(ac.Categorie.Id)))
             .OrderBy(a => a.DateHeure)
